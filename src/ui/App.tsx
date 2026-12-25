@@ -6,6 +6,8 @@ import {
   SPECS,
   STEP,
   type BuildingType,
+  isDrop,
+  type FindId,
   type SiteId,
 } from '@/game/data';
 import {
@@ -21,12 +23,13 @@ import {
   storm,
   tick,
   toggle,
+  unlocked,
   type Station,
 } from '@/game/station';
 import { World, thumbnails } from '@/world/World';
 import { CardDialog, Detail, EndDialog, Flight, Forecast, NoteDialog, Stats } from './Panels';
 import { load, save } from './save';
-import { BUILDINGS, PLACE_PROBLEMS, SITES, task, threat } from './texts';
+import { BUILDINGS, MARKERS, PLACE_PROBLEMS, SITES, task, threat } from './texts';
 
 const SPEEDS = [
   { value: 0, label: 'Pauza', icon: 'M7 5h4v14H7zM13 5h4v14h-4z' },
@@ -51,7 +54,7 @@ export function App() {
   const [images, setImages] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [note, setNote] = useState<SiteId | null>(null);
+  const [note, setNote] = useState<FindId | null>(null);
   const [revealed, setRevealed] = useState(false);
   const refresh = useCallback(() => redraw((n) => n + 1), []);
 
@@ -204,12 +207,18 @@ export function App() {
           <button
             key={id}
             type="button"
-            className={`marker ${id}`}
+            className={isDrop(id) ? 'marker drop' : `marker ${id}`}
             ref={marker(id, PLACES[id].x, PLACES[id].z)}
             onClick={() => visit(id)}
           >
-            {SITES[id].signal}
-            <small>{id === 'anomaly' ? 'čo o nej vieme' : 'poslať vozidlo'}</small>
+            {MARKERS[id]}
+            <small>
+              {id === 'anomaly'
+                ? 'čo o nej vieme'
+                : isDrop(id)
+                  ? `+${PLACES[id].material + PLACES[id].fuel}, poslať vozidlo`
+                  : 'poslať vozidlo'}
+            </small>
           </button>
         ))}
 
@@ -247,6 +256,7 @@ export function App() {
           </section>
         )}
         <section className={danger ? 'task second' : 'task'}>
+          {now.step && <small>{now.step}</small>}
           <h2>{now.title}</h2>
           <p>{now.text}</p>
           {now.progress !== undefined && <progress value={now.progress} aria-label={now.title} />}
@@ -303,7 +313,7 @@ export function App() {
           <div className="build" role="group" aria-label="Stavanie">
             {BUILDABLE.map((type) => {
               const { cost, staff, power: watts } = SPECS[type];
-              const locked = type === 'drill' && s.sites.anomaly === 'hidden';
+              const locked = !unlocked(s, type);
               return (
                 <button
                   key={type}
@@ -319,7 +329,7 @@ export function App() {
                   <b>{BUILDINGS[type].name}</b>
                   <small>
                     {locked ? (
-                      'zatiaľ nie je kde'
+                      'zatiaľ netreba'
                     ) : (
                       <>
                         <i className={s.material < cost ? 'lack' : ''}>{cost} mat.</i>{' '}
@@ -348,7 +358,7 @@ export function App() {
           id={card}
           onChoose={(index) => {
             decide(s, index);
-            if (card === 'anomaly' || card === 'final')
+            if (card === 'anomaly' || card === 'plan')
               world.current?.focus(PLACES.anomaly.x, PLACES.anomaly.z);
             refresh();
           }}

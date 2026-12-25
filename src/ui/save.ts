@@ -6,7 +6,7 @@ const KEY = '90-south.stanica';
 export function load(): Station | null {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Station | null;
-    return s?.version === 4 && Array.isArray(s.buildings) ? s : null;
+    return s?.version === 5 && Array.isArray(s.buildings) ? s : null;
   } catch {
     return null;
   }

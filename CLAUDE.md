@@ -7,6 +7,8 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
   Simulácia ide v pevných krokoch `STEP`.
 - Herné čísla sú v `src/game/data.ts`. Po zmene spusti `npm run balance`: opatrný bot má vyhrať takmer vždy,
   priemerný asi v 2 z 3 až 4 z 5 hier, bot, ktorý len vŕta, nikdy. Hra sa nesmie zaseknúť bez výhry aj prehry.
+  Každá vyhratá hra má mať aspoň 20 minút herného času (želanie autora, stráži to test).
+- Príbeh má päť častí: 3 signály → vrt po kov → ďalšie 3 signály → tavič → dutina a koniec. Vrstvu drží `layer`.
 - Rozhodnutia sú v `src/game/cards.ts`, ich texty v `src/ui/texts.ts`. Každá karta musí mať voľbu zadarmo
   a text musí presne sedieť s následkom.
 - Nikto nezomrie, prehra je evakuácia.

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { CARDS, affordable, decide, type CardId } from '@/game/cards';
-import { CENTRE, PARKING, RULES, SIGNALS, SITES, SPECS, STEP } from '@/game/data';
+import { CARGO, CENTRE, PARKING, RULES, SIGNALS, SITES, SPECS, STEP } from '@/game/data';
 import { buildable, driveable, height } from '@/game/ground';
 import {
   buildingAt,
   canRemove,
   crew,
+  drillStop,
   flight,
   newStation,
   output,
@@ -18,6 +19,7 @@ import {
   repair,
   repairCost,
   route,
+  searching,
   season,
   send,
   storm,
@@ -169,11 +171,11 @@ describe('opotrebenie', () => {
     expect([ready(s, 'lab'), s.buildings.at(-1)!.wear]).toEqual([0, 1]);
   });
 
-  it('vŕtanie naplno je dvakrát rýchlejšie a po pätine príde otras', () => {
+  it('vŕtanie naplno je rýchlejšie a po každej desatine príde otras', () => {
     const drill = (drilling: Station['drilling']) => {
       const s = calm((x) => {
         x.drilling = drilling;
-        x.drilled = 0.19;
+        x.drilled = 0.0995;
         x.buildings.push({ id: 90, type: 'drill', x: 0, z: 0, built: 1, wear: 0, on: true });
         x.buildings.push({ id: 91, type: 'generator', x: 0, z: 0, built: 1, wear: 0, on: true });
         x.buildings.push({ id: 92, type: 'habitat', x: 0, z: 0, built: 1, wear: 0, on: true });
@@ -183,7 +185,7 @@ describe('opotrebenie', () => {
       return s;
     };
     const [careful, full] = [drill('careful'), drill('full')];
-    expect((full.drilled - 0.19) / (careful.drilled - 0.19)).toBeCloseTo(2);
+    expect((full.drilled - 0.0995) / (careful.drilled - 0.0995)).toBeCloseTo(RULES.fullSpeed);
     expect([careful.tremors, careful.buildings.at(-1)!.wear]).toEqual([1, expect.any(Number)]);
     expect(careful.buildings.at(-1)!.wear).toBeGreaterThan(0);
   });
@@ -228,6 +230,52 @@ describe('rozhodnutia', () => {
     const wreck = after('wreck', 0);
     run(wreck, 1);
     expect(wreck.vehicles).toHaveLength(2);
+  });
+});
+
+describe('príbeh', () => {
+  const digging = (layer: number, drilled: number, plan: boolean) =>
+    calm((x) => {
+      Object.assign(x, { layer, drilled });
+      x.perks.plan = plan;
+      const add = (type: 'drill' | 'melter' | 'habitat' | 'generator') =>
+        x.buildings.push({ id: x.nextId++, type, x: 0, z: 0, built: 1, wear: 0, on: true });
+      add('drill');
+      for (let i = 0; i < 2; i++) {
+        add('habitat');
+        add('generator');
+      }
+    });
+
+  it('prvá vrstva končí na kove a ozve sa druhá trojica signálov', () => {
+    const s = digging(0, 1 / 3 - 0.0001, false);
+    for (const id of ['cache', 'wreck', 'shard'] as const) s.sites[id] = 'done';
+    expect(searching(s)).toBe('dropWest');
+    run(s, 2);
+    expect([s.cards, s.layer]).toEqual([['metal'], 1]);
+    expect(searching(s)).toBe('camp');
+    decide(s, 1);
+    run(s, 5);
+    expect([drillStop(s), s.drilled]).toEqual(['plan', 1 / 3]);
+  });
+
+  it('druhá vrstva chce plán aj tavič, posledná je bez neho', () => {
+    const s = digging(1, 0.5, true);
+    expect(placeProblem(digging(1, 0.5, false), 'melter', 30, 32)).toBe('anomaly');
+    run(s, 3);
+    expect([drillStop(s), s.drilled]).toEqual(['melter', 0.5]);
+    s.buildings.push({ id: 99, type: 'melter', x: 0, z: 0, built: 1, wear: 0, on: true });
+    run(s, 3);
+    expect(s.drilled).toBeGreaterThan(0.5);
+    expect(drillStop(digging(2, 0.7, true))).toBeNull();
+  });
+
+  it('zhodené zásoby sa len privezú a neskôr sa nájdu ďalšie', () => {
+    const s = calm((x) => (x.sites.dropWest = 'found'));
+    expect(send(s, 'dropWest')).toBe(true);
+    run(s, 60);
+    expect([s.samples, s.sites.dropWest, s.vehicles[0]!.mode]).toEqual([[], 'hidden', 'idle']);
+    expect(s.material).toBe(500 + SITES.dropWest.material + CARGO.material.material);
   });
 });
 

@@ -153,7 +153,7 @@ export function Detail({ s, building: b, ...on }: DetailProps) {
             onClick={() => on.onDrilling('full')}
           >
             Naplno
-            <small>2× rýchlejšie, silné otrasy</small>
+            <small>o 40 % rýchlejšie, silné otrasy</small>
           </button>
         </div>
       )}

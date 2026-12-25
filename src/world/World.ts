@@ -1,8 +1,17 @@
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
-import { MAP, RULES, SIGNALS, SITES, SPECS, type BuildingType } from '@/game/data';
+import { DROPS, MAP, RULES, SIGNALS, SITES, SPECS, type BuildingType } from '@/game/data';
 import { distance, height, noise } from '@/game/ground';
-import { placeProblem, power, season, solved, storm, working, type Station } from '@/game/station';
+import {
+  drillStop,
+  placeProblem,
+  power,
+  season,
+  solved,
+  storm,
+  working,
+  type Station,
+} from '@/game/station';
 import {
   MATERIALS,
   TILE,
@@ -103,8 +112,7 @@ export class World {
     this.saucer.rotation.set(0.16, 0.4, -0.2);
     this.scene.add(this.shadowUnderIce, this.saucer, this.chopper);
 
-    for (const id of SIGNALS) {
-      if (id === 'anomaly') continue;
+    for (const id of [...SIGNALS, ...DROPS]) {
       const model = findModel(id);
       model.position.set(world(SITES[id].x), 0, world(SITES[id].z));
       this.finds.set(id, model);
@@ -401,8 +409,8 @@ export class World {
       const blades = model.getObjectByName('blades');
       if (blades && active && !storm(s)) blades.rotation.z -= seconds * 2.6;
       const bit = model.getObjectByName('bit');
-      if (bit && active && !solved(s)) {
-        bit.rotation.y += seconds * (s.drilling === 'full' ? 11 : 5);
+      if (bit && active && !solved(s) && !drillStop(s)) {
+        bit.rotation.y += seconds * (s.drilling === 'full' ? 9 : 5);
         bit.position.y = -0.4 + Math.sin(this.clock * 1.5) * 0.25;
       }
       const chimney = model.getObjectByName('chimney');
@@ -466,7 +474,10 @@ export class World {
   private drawSites(s: Station, seconds: number) {
     for (const [id, model] of this.finds) {
       const state = s.sites[id as 'cache'];
-      model.visible = state === 'found' || state === 'busy' || (state === 'done' && id === 'wreck');
+      model.visible =
+        state === 'found' ||
+        state === 'busy' ||
+        (state === 'done' && ['wreck', 'camp', 'antenna'].includes(id));
     }
     this.shadowUnderIce.visible = s.sites.anomaly !== 'hidden';
     (this.shadowUnderIce.material as THREE.MeshBasicMaterial).opacity = 0.3 + s.drilled * 0.55;
@@ -592,7 +603,7 @@ export class World {
     const { clientWidth: w, clientHeight: h } = this.renderer.domElement;
     const point = new THREE.Vector3();
     // Okraje, ktoré zakrývajú panely; na úzkej obrazovke je úloha hore, nie vľavo.
-    const [side, above] = w > 760 ? [360, 140] : [70, 320];
+    const [side, above] = w > 760 ? [370, 140] : [80, 330];
     for (const { element, x, y, z, pinned } of this.markers.values()) {
       point.set(world(x), y, world(z)).project(this.camera);
       const outside = Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
@@ -602,7 +613,7 @@ export class World {
         element.style.transform = `translate(${((point.x + 1) / 2) * w}px, ${((1 - point.y) / 2) * h}px) translate(-50%, -100%)`;
         continue;
       }
-      const left = Math.min(w - 70, Math.max(side, ((point.x + 1) / 2) * w));
+      const left = Math.min(w - 84, Math.max(side, ((point.x + 1) / 2) * w));
       const top = Math.min(h - 170, Math.max(above, ((1 - point.y) / 2) * h));
       element.style.transform = `translate(${left}px, ${top}px) translate(-50%, -100%)`;
     }

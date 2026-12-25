@@ -223,7 +223,7 @@ footer {
   overflow-x: auto;
 }
 .build button {
-  flex: 0 0 132px;
+  flex: 0 0 131px;
   padding: 0.3rem 0.4rem 0.5rem;
 }
 .build img,
@@ -471,6 +471,16 @@ header > .time {
 }
 .detail button:disabled {
   opacity: 0.55;
+}
+.marker.drop {
+  background: #2c6a4a;
+  padding: 0.3rem 0.7rem;
+}
+.marker.drop:hover {
+  background: #368259 !important;
+}
+.marker.drop::after {
+  border-top-color: #2c6a4a;
 }
 .marker.repair {
   background: #a87a08;

@@ -10,10 +10,13 @@ export const RULES = {
   summer: 330,
   winter: 170,
   supplyEvery: 45,
-  scan: 24,
+  scan: 30,
+  /** Hľadanie ďalších zásob, keď už netreba hľadať signály. */
+  scanSalvage: 40,
   collect: 8,
-  analyse: 18,
-  drill: 190,
+  analyse: 24,
+  /** Všetky tri vrstvy spolu. */
+  drill: 1220,
   speed: 2,
   /** Spotreba paliva jedného bežiaceho generátora za sekundu. */
   burn: 0.18,
@@ -22,16 +25,16 @@ export const RULES = {
   calmSummer: [65, 105],
   calmWinter: [35, 60],
   /** Najväčšie opotrebenie budovy jednou búrkou. */
-  stormWear: 0.45,
-  /** Otras príde po každej pätine vrtu. */
-  tremorEvery: 0.2,
+  stormWear: 0.55,
+  /** Otras príde po každej desatine vrtu. */
+  tremorEvery: 0.1,
   tremorWear: { careful: 0.22, full: 0.36 },
-  fullSpeed: 2,
+  fullSpeed: 1.4,
   /** O koľko percent za sekundu klesne teplo úplne bez energie. */
   cooling: 3,
   warming: 0.7,
   /** O koľko viac energie žerie veliteľstvo a každá ubytovňa v prvej zime. */
-  winterHeat: 3,
+  winterHeat: 4,
   /** Pod touto teplotou ide práca na polovicu. */
   cold: 40,
   workshop: 0.012,
@@ -44,7 +47,7 @@ export const RULES = {
 
 /** Čo si hráč objedná na ďalší let. */
 export const CARGO = {
-  material: { material: 30, fuel: 0 },
+  material: { material: 27, fuel: 0 },
   fuel: { material: 0, fuel: 35 },
   both: { material: 14, fuel: 16 },
 };
@@ -60,7 +63,8 @@ export type BuildingType =
   | 'habitat'
   | 'garage'
   | 'workshop'
-  | 'drill';
+  | 'drill'
+  | 'melter';
 
 export interface Spec {
   w: number;
@@ -84,6 +88,7 @@ export const SPECS: Record<BuildingType, Spec> = {
   garage: { w: 3, d: 3, cost: 25, staff: 2, power: -1, build: 8 },
   workshop: { w: 2, d: 2, cost: 25, staff: 1, power: -1, build: 8 },
   drill: { w: 3, d: 3, cost: 45, staff: 3, power: -4, build: 12 },
+  melter: { w: 2, d: 2, cost: 70, staff: 2, power: -6, build: 16 },
 };
 export const HABITAT_CREW = 4;
 export const BUILDABLE = [
@@ -95,19 +100,40 @@ export const BUILDABLE = [
   'workshop',
   'garage',
   'drill',
+  'melter',
 ] as const;
 /** Oprava heliportu a veliteľstva sa počíta z tejto ceny, stavať sa nedajú. */
 export const REPAIR_BASE = 20;
 
-export type SiteId = 'cache' | 'wreck' | 'shard' | 'anomaly';
-export const SITES: Record<SiteId, { x: number; z: number; loot: number }> = {
-  cache: { x: 7, z: 25, loot: 10 },
-  wreck: { x: 20, z: 5, loot: 10 },
-  shard: { x: 38, z: 12, loot: 0 },
-  anomaly: { x: 35, z: 33, loot: 0 },
+export type SiteId =
+  'cache' | 'wreck' | 'shard' | 'camp' | 'antenna' | 'pod' | 'anomaly' | 'dropWest' | 'dropEast';
+export const SITES: Record<SiteId, { x: number; z: number; material: number; fuel: number }> = {
+  cache: { x: 7, z: 25, material: 10, fuel: 0 },
+  wreck: { x: 20, z: 5, material: 10, fuel: 0 },
+  shard: { x: 38, z: 12, material: 0, fuel: 0 },
+  camp: { x: 7, z: 12, material: 10, fuel: 10 },
+  antenna: { x: 31, z: 4, material: 15, fuel: 0 },
+  pod: { x: 14, z: 39, material: 0, fuel: 0 },
+  anomaly: { x: 35, z: 33, material: 0, fuel: 0 },
+  dropWest: { x: 4, z: 34, material: 25, fuel: 0 },
+  dropEast: { x: 40, z: 22, material: 0, fuel: 25 },
 };
-/** Poradie, v akom vysielač signály zachytí. */
-export const SIGNALS: SiteId[] = ['cache', 'wreck', 'shard'];
+/** Signály v poradí, v akom ich vysielač zachytí. Druhá trojica sa ozve až po prvej vrstve vrtu. */
+export const SIGNALS = [
+  'cache',
+  'wreck',
+  'shard',
+  'camp',
+  'antenna',
+  'pod',
+] as const satisfies SiteId[];
+export const WAVE = 3;
+/** Zhodené zásoby: neskúmajú sa a po čase sa nájdu ďalšie. */
+export const DROPS = ['dropWest', 'dropEast'] as const satisfies SiteId[];
+/** Nálezy, ktoré sa skúmajú a zapisujú do denníka. */
+export type FindId = Exclude<SiteId, (typeof DROPS)[number]>;
+export const isDrop = (id: SiteId): id is (typeof DROPS)[number] => DROPS.some((one) => one === id);
+export const LAYERS = 3;
 
 export const CENTRE = { x: 22, z: 22 };
 export const BASE_RADIUS = 10.5;

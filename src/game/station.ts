@@ -1,7 +1,9 @@
 import {
   BUILDABLE,
   CARGO,
+  DROPS,
   HABITAT_CREW,
+  LAYERS,
   MAP,
   PARKING,
   REPAIR_BASE,
@@ -10,8 +12,11 @@ import {
   SITES,
   SPECS,
   STEP,
+  WAVE,
   type BuildingType,
   type Cargo,
+  isDrop,
+  type FindId,
   type SiteId,
 } from './data';
 import { EVENTS, tremor, type CardId } from './cards';
@@ -41,8 +46,12 @@ export interface Vehicle {
   timer: number;
 }
 
+/** Trvalé následky rozhodnutí. `plan` odomkne tavič. */
+export type Perk =
+  'maps' | 'vehicle' | 'shard' | 'stoves' | 'radio' | 'sample' | 'plan' | 'propped';
+
 export interface Station {
-  version: 4;
+  version: 5;
   rng: number;
   time: number;
   /** O koľko sekúnd skôr príde zima, než mala. */
@@ -57,10 +66,12 @@ export interface Station {
   sites: Record<SiteId, 'hidden' | 'found' | 'busy' | 'done'>;
   scan: number;
   /** Vzorky, ktoré čakajú na laboratórium; prvá sa práve skúma. */
-  samples: SiteId[];
+  samples: FindId[];
   analysis: number;
-  diary: SiteId[];
+  diary: FindId[];
   drilled: number;
+  /** Práve vŕtaná vrstva 0–2. */
+  layer: number;
   drilling: 'careful' | 'full';
   /** Začiatok najbližšej (alebo práve prebiehajúcej) búrky. */
   stormAt: number;
@@ -71,7 +82,7 @@ export interface Station {
   eventAt: number;
   sick: { people: number; until: number };
   parcels: { at: number; material: number; fuel: number }[];
-  perks: { maps: boolean; vehicle: boolean; shard: boolean };
+  perks: Record<Perk, boolean>;
   over: null | 'lost' | 'open' | 'seal' | 'report';
   nextId: number;
 }
@@ -104,7 +115,7 @@ const building = (
 
 export function newStation(seed: number): Station {
   return {
-    version: 4,
+    version: 5,
     rng: seed,
     time: 0,
     shift: 0,
@@ -118,12 +129,23 @@ export function newStation(seed: number): Station {
       building(3, 'generator', 16, 22, 1),
     ],
     vehicles: [vehicle(0)],
-    sites: { cache: 'hidden', wreck: 'hidden', shard: 'hidden', anomaly: 'hidden' },
+    sites: {
+      cache: 'hidden',
+      wreck: 'hidden',
+      shard: 'hidden',
+      camp: 'hidden',
+      antenna: 'hidden',
+      pod: 'hidden',
+      anomaly: 'hidden',
+      dropWest: 'hidden',
+      dropEast: 'hidden',
+    },
     scan: 0,
     samples: [],
     analysis: 0,
     diary: [],
     drilled: 0,
+    layer: 0,
     drilling: 'careful',
     stormAt: 95,
     tremors: 0,
@@ -132,7 +154,16 @@ export function newStation(seed: number): Station {
     eventAt: RULES.firstEvent,
     sick: { people: 0, until: 0 },
     parcels: [],
-    perks: { maps: false, vehicle: false, shard: false },
+    perks: {
+      maps: false,
+      vehicle: false,
+      shard: false,
+      stoves: false,
+      radio: false,
+      sample: false,
+      plan: false,
+      propped: false,
+    },
     over: null,
     nextId: 4,
   };
@@ -164,7 +195,9 @@ export function output(s: Station, type: BuildingType): number {
   if (type === 'hq' || type === 'habitat') {
     // Každá ďalšia zima je tuhšia, preto sa vŕtanie nedá odkladať donekonečna.
     const { winter, year } = season(s);
-    return base - (winter ? RULES.winterHeat + year : 0) - (storm(s) ? 1 : 0);
+    return (
+      base - (winter ? RULES.winterHeat + year - (s.perks.stoves ? 1 : 0) : 0) - (storm(s) ? 1 : 0)
+    );
   }
   return base;
 }
@@ -229,6 +262,10 @@ export const buildingAt = (s: Station, x: number, z: number) =>
     return x >= b.x && x < b.x + w && z >= b.z && z < b.z + d;
   });
 
+/** Vrt a tavič treba najprv odomknúť príbehom. */
+export const unlocked = (s: Station, type: BuildingType) =>
+  type === 'drill' ? s.sites.anomaly !== 'hidden' : type !== 'melter' || s.perks.plan;
+
 export type PlaceProblem = 'material' | 'crew' | 'taken' | 'terrain' | 'anomaly';
 
 export function placeProblem(
@@ -247,7 +284,8 @@ export function placeProblem(
     }
   }
   const away = distance(x + w / 2, z + d / 2, SITES.anomaly.x, SITES.anomaly.z);
-  if (type === 'drill' && (s.sites.anomaly === 'hidden' || away > RULES.drillMax)) return 'anomaly';
+  if ((type === 'drill' || type === 'melter') && (!unlocked(s, type) || away > RULES.drillMax))
+    return 'anomaly';
   if (away < RULES.drillMin) return 'taken';
   return null;
 }
@@ -391,8 +429,12 @@ function drive(s: Station, v: Vehicle) {
     v.mode = 'work';
     return;
   }
-  s.material += SITES[v.site!].loot;
-  s.samples.push(v.site!);
+  const site = v.site!;
+  s.material += SITES[site].material;
+  s.fuel += SITES[site].fuel;
+  // Zhodené zásoby sa neskúmajú a vysielač neskôr nájde ďalšie.
+  if (isDrop(site)) s.sites[site] = 'hidden';
+  else s.samples.push(site);
   v.site = null;
   v.mode = 'idle';
 }
@@ -409,7 +451,10 @@ function weather(s: Station) {
   if (s.time - STEP < s.stormAt) {
     for (const b of s.buildings) {
       if (b.type === 'hq' || b.built < 1) continue;
-      b.wear = Math.min(1, b.wear + (0.35 + 0.65 * random(s)) * RULES.stormWear);
+      b.wear = Math.min(
+        1,
+        b.wear + (0.35 + 0.65 * random(s)) * RULES.stormWear * (s.perks.radio ? 0.65 : 1),
+      );
     }
   }
   if (s.time < s.stormAt + RULES.stormLength) return;
@@ -440,42 +485,69 @@ function events(s: Station) {
   s.eventAt = s.time + between(s, RULES.eventGap);
 }
 
+/** Čo vysielač práve hľadá: najprv signály, potom zhodené zásoby. */
+export function searching(s: Station): SiteId | undefined {
+  const known = SIGNALS.slice(0, s.layer > 0 ? SIGNALS.length : WAVE);
+  const signal = known.find((id) => s.sites[id] === 'hidden');
+  if (signal) return signal;
+  return DROPS.some((id) => s.sites[id] === 'found')
+    ? undefined
+    : DROPS.find((id) => s.sites[id] === 'hidden');
+}
+
 function research(s: Station, speed: number) {
-  const signal = SIGNALS.find((id) => s.sites[id] === 'hidden');
-  if (signal && !storm(s)) {
-    s.scan += (ready(s, 'mast') * speed * (s.perks.maps ? 1.6 : 1) * STEP) / RULES.scan;
+  const target = searching(s);
+  if (target && !storm(s)) {
+    const length = isDrop(target) ? RULES.scanSalvage : RULES.scan;
+    s.scan += (Math.min(1, ready(s, 'mast')) * speed * (s.perks.maps ? 1.6 : 1) * STEP) / length;
     if (s.scan >= 1) {
       s.scan = 0;
-      s.sites[signal] = 'found';
+      s.sites[target] = 'found';
     }
   }
-  if (s.samples.length > 0) {
-    s.analysis += (ready(s, 'lab') * speed * STEP) / RULES.analyse;
-    if (s.analysis >= 1) {
-      s.analysis = 0;
-      const id = s.samples.shift()!;
-      s.diary.push(id);
-      s.cards.push(id);
-      // Až tri rozbory dokopy ukážu, odkiaľ signál vychádza.
-      if (s.diary.length === SIGNALS.length) {
-        s.sites.anomaly = 'found';
-        s.diary.push('anomaly');
-        s.cards.push('anomaly');
-      }
-    }
+  const sample = s.samples[0];
+  if (!sample) return;
+  s.analysis +=
+    (Math.min(1, ready(s, 'lab')) * speed * (s.perks.sample ? 1.4 : 1) * STEP) / RULES.analyse;
+  if (s.analysis < 1) return;
+  s.analysis = 0;
+  s.samples.shift();
+  s.diary.push(sample);
+  s.cards.push(sample);
+  // Prvé tri rozbory ukážu, kde vŕtať, druhé tri, ako sa dostať cez kov.
+  const done = SIGNALS.filter((id) => s.diary.includes(id)).length;
+  if (done === WAVE) {
+    s.sites.anomaly = 'found';
+    s.diary.push('anomaly');
+    s.cards.push('anomaly');
+  } else if (done === SIGNALS.length) {
+    s.perks.plan = true;
+    s.cards.push('plan');
   }
 }
 
+/** Prečo vrt stojí, alebo null, ak má ísť. */
+export function drillStop(s: Station): 'plan' | 'melter' | null {
+  if (s.layer !== 1) return null;
+  if (!s.perks.plan) return 'plan';
+  return ready(s, 'melter') ? null : 'melter';
+}
+
 function drill(s: Station, speed: number) {
+  if (drillStop(s)) return;
   const before = s.drilled;
+  const end = (s.layer + 1) / LAYERS;
   const rate = s.drilling === 'full' ? RULES.fullSpeed : 1;
   s.drilled = Math.min(
-    1,
+    end,
     before + (Math.min(1, ready(s, 'drill')) * speed * rate * STEP) / RULES.drill,
   );
-  if (s.drilled >= 1) s.cards.push('final');
-  else if (Math.floor(s.drilled / RULES.tremorEvery) > Math.floor(before / RULES.tremorEvery))
-    tremor(s);
+  if (s.drilled >= end) {
+    s.cards.push((['metal', 'hollow', 'final'] as const)[s.layer]!);
+    if (s.layer < LAYERS - 1) s.layer++;
+    return;
+  }
+  if (Math.floor(s.drilled / RULES.tremorEvery) > Math.floor(before / RULES.tremorEvery)) tremor(s);
 }
 
 /** Jeden krok simulácie dlhý `STEP`. Kým čaká rozhodnutie, čas stojí. */

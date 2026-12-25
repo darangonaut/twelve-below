@@ -356,6 +356,24 @@ const BUILDERS: Record<BuildingType, () => THREE.Group> = {
     k.group.add(bit);
     return k.done(bit);
   },
+  melter: () => {
+    const k = new Kit();
+    k.box(M.red, 2.2, 1.1, 1.5, -0.3, 0, -0.6);
+    k.box(M.white, 2.3, 0.14, 1.6, -0.3, 1.1, -0.6);
+    k.box(M.light, 0.7, 0.35, 0.06, -0.7, 0.5, 0.17);
+    for (const x of [-0.9, 0.1]) {
+      k.tube(M.yellow, 0.42, 1.5, x, 1.2, -0.6, 10);
+      k.tube(M.dark, 0.44, 0.12, x, 1.9, -0.6, 10);
+    }
+    k.beam(M.silver, 0.13, [0.1, 2.6, -0.6], [1.2, 2.6, 0.8]);
+    k.beam(M.silver, 0.13, [1.2, 2.6, 0.8], [1.2, 0.5, 0.8]);
+    for (const y of [0.7, 1.1, 1.5]) {
+      const coil = k.add(new THREE.TorusGeometry(0.36, 0.08, 6, 10), M.maroon, 1.2, y, 0.8);
+      coil.rotation.x = Math.PI / 2;
+    }
+    k.tube(M.beacon, 0.16, 0.45, 1.2, 0.08, 0.8);
+    return k.done();
+  },
 };
 export function buildingModel(type: BuildingType) {
   const model = BUILDERS[type]();
@@ -451,6 +469,17 @@ export function person(): THREE.Group {
   return k.done();
 }
 
+/** Debna na padáku. */
+function drop(material: Paint): THREE.Group {
+  const k = new Kit();
+  k.box(material, 1, 0.8, 0.9, 0, -0.05, 0).rotation.set(0.1, 0.5, 0.12);
+  k.box(material, 0.7, 0.6, 0.7, 0.95, -0.05, 0.4).rotation.y = -0.3;
+  const canopy = k.add(new THREE.ConeGeometry(1.2, 0.5, 8), M.red, -1.5, 0.15, -0.6);
+  canopy.rotation.set(0.25, 0, 0.3);
+  k.beam(M.grey, 0.02, [-1.2, 0.3, -0.4], [-0.3, 0.7, 0]);
+  return k.done();
+}
+
 const FINDS: Record<Exclude<SiteId, 'anomaly'>, () => THREE.Group> = {
   cache: () => {
     const k = new Kit();
@@ -469,6 +498,46 @@ const FINDS: Record<Exclude<SiteId, 'anomaly'>, () => THREE.Group> = {
     cat.scale.setScalar(1.15);
     return new THREE.Group().add(cat);
   },
+  camp: () => {
+    const k = new Kit();
+    for (const [x, z, turn] of [
+      [-1, -0.6, 0.4],
+      [1.1, -0.2, -0.5],
+      [0, 1.2, 1.2],
+    ] as const) {
+      const tent = k.add(
+        new THREE.ConeGeometry(0.95, 1.2, 4),
+        x > 0.5 ? M.yellow : M.red,
+        x,
+        0.45,
+        z,
+      );
+      tent.rotation.set(0.12, turn, x * 0.12);
+    }
+    k.beam(M.grey, 0.05, [-0.1, 0, -1.6], [0.2, 2.2, -1.7]);
+    k.crates(1.6, 1.2);
+    return k.done();
+  },
+  antenna: () => {
+    const k = new Kit();
+    k.lattice(3.4, 0.5, 0.2, 3, -0.2);
+    k.group.rotation.set(0, 0, 0.32);
+    k.dish(0, 3, 0, 0.7);
+    return new THREE.Group().add(k.done());
+  },
+  pod: () => {
+    const k = new Kit();
+    const hull = k.add(new THREE.SphereGeometry(1.1, 12, 8), M.silver, 0, 0.3, 0);
+    hull.scale.set(1.3, 0.75, 1);
+    hull.rotation.z = 0.25;
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      k.box(M.glow, 0.1, 0.12, 0.3, Math.cos(a) * 1.12, 0.62, Math.sin(a) * 0.86).rotation.y = -a;
+    }
+    return k.done();
+  },
+  dropWest: () => drop(M.yellow),
+  dropEast: () => drop(M.teal),
   shard: () => {
     const k = new Kit();
     const blade = k.add(new THREE.TetrahedronGeometry(1.5, 0), M.silver, 0, 0.7, 0);

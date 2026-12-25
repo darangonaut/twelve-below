@@ -1,12 +1,25 @@
 import type { CardId } from '@/game/cards';
-import { CARGO, RULES, SPECS, type BuildingType, type Cargo, type SiteId } from '@/game/data';
+import {
+  CARGO,
+  RULES,
+  SPECS,
+  type BuildingType,
+  type Cargo,
+  LAYERS,
+  SIGNALS,
+  isDrop,
+  type FindId,
+  type SiteId,
+} from '@/game/data';
 import {
   crew,
+  drillStop,
   idleVehicle,
   power,
   ready,
   season,
   solved,
+  searching,
   storm,
   type PlaceProblem,
   type Station,
@@ -21,7 +34,10 @@ export const BUILDINGS: Record<BuildingType, { name: string; text: string }> = {
   generator: { name: 'Generátor', text: 'Vyrába najviac energie, ale páli palivo.' },
   turbine: { name: 'Veterná turbína', text: 'Energia bez paliva a bez obsluhy. V búrke stojí.' },
   workshop: { name: 'Dielňa', text: 'Priebežne opravuje opotrebenie všetkých budov.' },
-  mast: { name: 'Vysielač', text: 'Počúva okolie a hľadá signály. Počas búrky nepočuje nič.' },
+  mast: {
+    name: 'Vysielač',
+    text: 'Hľadá signály a zhodené zásoby v okolí. Počas búrky nepočuje nič.',
+  },
   lab: { name: 'Laboratórium', text: 'Skúma všetko, čo vozidlá privezú.' },
   habitat: {
     name: 'Ubytovňa',
@@ -29,6 +45,10 @@ export const BUILDINGS: Record<BuildingType, { name: string; text: string }> = {
   },
   garage: { name: 'Garáž', text: 'Pridá ďalšie pásové vozidlo.' },
   drill: { name: 'Vrtná veža', text: 'Prevŕta sa ľadom. Musí stáť hneď vedľa anomálie.' },
+  melter: {
+    name: 'Tavič',
+    text: 'Roztaví to, na čo vrták nestačí. Stojí hneď vedľa anomálie a žerie veľa energie.',
+  },
 };
 
 export const PLACE_PROBLEMS: Record<PlaceProblem, string> = {
@@ -36,27 +56,47 @@ export const PLACE_PROBLEMS: Record<PlaceProblem, string> = {
   crew: 'Nemá tu kto pracovať. Postav ubytovňu.',
   taken: 'Toto miesto musí ostať voľné.',
   terrain: 'Tu je svah, stavať sa dá len na rovine.',
-  anomaly: 'Vrtná veža patrí hneď vedľa anomálie.',
+  anomaly: 'Toto patrí hneď vedľa anomálie.',
 };
 
-export const SITES: Record<SiteId, { signal: string; title: string; text: string }> = {
+export const MARKERS: Record<SiteId, string> = {
+  cache: 'Slabý signál',
+  wreck: 'Kovový odraz',
+  shard: 'Teplé miesto',
+  camp: 'Zhasnuté svetlo',
+  antenna: 'Cudzie vysielanie',
+  pod: 'Tlkot pod snehom',
+  anomaly: 'Anomália',
+  dropWest: 'Zhodený materiál',
+  dropEast: 'Zhodené palivo',
+};
+
+export const SITES: Record<FindId, { title: string; text: string }> = {
   cache: {
-    signal: 'Slabý signál',
     title: 'Debny z roku 1958',
     text: 'V snehu ležali zásoby výpravy, o ktorej nie je zmienka v žiadnom archíve. V denníku je posledná veta: „Ľad pod táborom v noci hučí.“',
   },
   wreck: {
-    signal: 'Kovový odraz',
     title: 'Opustené vozidlo',
     text: 'Motor je v poriadku a kľúč ostal v zapaľovaní. Posádka jednoducho vystúpila a odišla pešo. V kabíne je mapa s krížikom juhovýchodne od nás.',
   },
   shard: {
-    signal: 'Teplé miesto',
     title: 'Kus kovu',
     text: 'Nemá zvary ani stopy po nástrojoch. A je o jedenásť stupňov teplejší než ľad, v ktorom ležal.',
   },
+  camp: {
+    title: 'Tábor bez ľudí',
+    text: 'Stany stoja, ako by ich opustili pred hodinou, a kachle sú ešte vlažné. Na stole leží rozohraná partia šachu. Dátum na novinách: 3. marca 1958.',
+  },
+  antenna: {
+    title: 'Anténa, ktorá nevysiela von',
+    text: 'Je otočená dole, do ľadu. Na páske je päťdesiat rokov toho istého hučania a každý rok o niečo rýchlejšieho.',
+  },
+  pod: {
+    title: 'Zavretá schránka',
+    text: 'Je veľká ako auto a zvnútra niečo pravidelne ťuká. Kov je ten istý, na akom sa zastavil náš vrták.',
+  },
   anomaly: {
-    signal: 'Anomália',
     title: 'Všetko ukazuje na jedno miesto',
     text: 'Mapa, hučanie aj teplo smerujú do tej istej doliny na juhovýchode. Pod ľadom je niečo okrúhle a veľké ako celá naša základňa.',
   },
@@ -79,7 +119,7 @@ interface CardText {
   text: string;
   options: { label: string; effect: string }[];
 }
-const found = (id: SiteId) => ({ title: SITES[id].title, text: SITES[id].text });
+const found = (id: FindId) => ({ title: SITES[id].title, text: SITES[id].text });
 
 export const CARDS: Record<CardId, CardText> = {
   cache: {
@@ -109,6 +149,107 @@ export const CARDS: Record<CardId, CardText> = {
   anomaly: {
     ...found('anomaly'),
     options: [{ label: 'Pripraviť vrt', effect: 'odomkne vrtnú vežu' }],
+  },
+  camp: {
+    ...found('camp'),
+    options: [
+      {
+        label: 'Vziať kachle',
+        effect: 'veliteľstvo aj ubytovne potrebujú v zime o 1 energiu menej',
+      },
+      { label: 'Odčerpať nádrže', effect: '+35 paliva' },
+    ],
+  },
+  antenna: {
+    ...found('antenna'),
+    options: [
+      { label: 'Počúvať počasie', effect: 'búrky poškodia budovy o tretinu menej' },
+      { label: 'Rozobrať ju', effect: '+40 materiálu' },
+    ],
+  },
+  pod: {
+    ...found('pod'),
+    options: [
+      { label: 'Otvoriť schránku', effect: '+70 materiálu, ale príde silný otras' },
+      { label: 'Nechať ju zavretú', effect: 'nič sa nezmení' },
+    ],
+  },
+  metal: {
+    title: 'Vrták narazil na kov',
+    text: 'Pod prvou vrstvou ľadu je hladká platňa a vrták po nej len škriabe. V tej istej chvíli sa v okolí ozvali tri nové signály.',
+    options: [
+      { label: 'Vzorku si nechať', effect: 'laboratórium skúma o 40 % rýchlejšie' },
+      { label: 'Predať ju ústavu', effect: '+40 materiálu' },
+    ],
+  },
+  plan: {
+    title: 'Vieme, ako cez kov',
+    text: 'Kov zmäkne, keď ho dlho zahrievame na teplotu ľudského tela. Presne takú teplotu má schránka. Potrebujeme tavič a veľa energie.',
+    options: [{ label: 'Pripraviť tavič', effect: 'odomkne novú budovu' }],
+  },
+  hollow: {
+    title: 'Pod kovom je dutina',
+    text: 'Kamera zišla do tmy a svetlo nenašlo stenu. Strop nad dutinou praská. Posledná vrstva bude najhoršia.',
+    options: [
+      { label: 'Spevniť strop', effect: '−40 materiálu, otrasy ostanú rovnaké' },
+      { label: 'Vŕtať hneď ďalej', effect: 'otrasy v poslednej vrstve budú o 40 % silnejšie' },
+    ],
+  },
+  birthday: {
+    title: 'Kuchár má narodeniny',
+    text: 'Navrhuje rozkúriť v jedálni a na jeden večer zabudnúť, kde sme.',
+    options: [
+      { label: 'Oslavujeme', effect: '−8 paliva, +35 % tepla' },
+      { label: 'Teraz nie je čas', effect: 'nič sa nezmení' },
+    ],
+  },
+  guest: {
+    title: 'Návšteva z univerzity',
+    text: 'Traja profesori by sa radi pozreli na stanicu. Niekto sa im však bude musieť venovať.',
+    options: [
+      { label: 'Pozvať ich', effect: '+30 materiálu, na 60 sekúnd o 2 ľudí menej' },
+      { label: 'Ospravedlniť sa', effect: 'nič sa nezmení' },
+    ],
+  },
+  crack: {
+    title: 'Trhlina medzi budovami',
+    text: 'Ráno bola na prst, na obed sa do nej zmestí topánka.',
+    options: [
+      { label: 'Zasypať a spevniť', effect: '−20 materiálu' },
+      { label: 'Nechať tak', effect: 'jedna náhodná budova sa pokazí' },
+    ],
+  },
+  short: {
+    title: 'Skrat v rozvodoch',
+    text: 'Elektrikárka chce vypnúť celú stanicu a nájsť chybu. Mechanik tvrdí, že to vydrží.',
+    options: [
+      { label: 'Vypnúť a opraviť', effect: '−20 % tepla' },
+      { label: 'Veriť mechanikovi', effect: 'v polovici prípadov sa pokazia všetky generátory' },
+    ],
+  },
+  tanker: {
+    title: 'Uviaznutá cisterna',
+    text: 'Pár kilometrov od nás zapadla cisterna. Vodič sa rozdelí, keď ho vytiahneme.',
+    options: [
+      { label: 'Poslať ľudí', effect: '+40 paliva, na 45 sekúnd o 2 ľudí menej' },
+      { label: 'Nemáme koho', effect: 'nič sa nezmení' },
+    ],
+  },
+  voice: {
+    title: 'Hlas vo vysielačke',
+    text: 'Niekto číta čísla. Naše súradnice. Hlas nepoznáme.',
+    options: [
+      { label: 'Odpovedať', effect: 'príde 45 materiálu, alebo búrka' },
+      { label: 'Mlčať', effect: 'nič sa nezmení' },
+    ],
+  },
+  tired: {
+    title: 'Ľudia sú na dne',
+    text: 'Niekoľko nocí nikto poriadne nespal. Hučanie počuť aj cez vankúš.',
+    options: [
+      { label: 'Dať im voľno', effect: 'na 40 sekúnd o 3 ľudí menej' },
+      { label: 'Zlepšiť ubytovanie', effect: '−25 materiálu' },
+    ],
   },
   flu: {
     title: 'Chrípka na stanici',
@@ -203,6 +344,8 @@ export const clock = (seconds: number) => {
 };
 
 export interface Task {
+  /** Kde v príbehu sme. */
+  step?: string;
   title: string;
   text: string;
   /** 0–1, ak sa na niečo čaká. */
@@ -247,64 +390,111 @@ export function threat(s: Station): Task | null {
 
 /** Čo má hráč práve robiť. Odvodené zo stavu, nič sa neukladá. */
 export function task(s: Station): Task {
+  const step =
+    s.sites.anomaly === 'hidden'
+      ? 1
+      : s.layer === 0
+        ? 2
+        : s.layer === 1
+          ? s.perks.plan
+            ? 4
+            : 3
+          : 5;
+  return { step: `Časť ${step} z 5`, ...current(s) };
+}
+
+function current(s: Station): Task {
   const has = (type: BuildingType) => s.buildings.some((b) => b.type === type);
-  const building = (type: BuildingType): Task => ({
-    title: `Stavia sa ${BUILDINGS[type].name.toLowerCase()}`,
-    text: 'O chvíľu to bude hotové.',
-    progress: s.buildings.find((b) => b.type === type)!.built,
-  });
+  const building = (type: BuildingType): Task | null => {
+    const b = s.buildings.find((one) => one.type === type)!;
+    const name = BUILDINGS[type].name;
+    if (b.built < 1)
+      return {
+        title: `Stavia sa ${name.toLowerCase()}`,
+        text: 'O chvíľu to bude hotové.',
+        progress: b.built,
+      };
+    if (ready(s, type)) return null;
+    return b.on
+      ? { title: `${name}: porucha`, text: 'Bez opravy to ďalej nepôjde.' }
+      : { title: `${name}: vypnuté`, text: 'Klikni na budovu a zapni ju, bez nej to nepôjde.' };
+  };
+  /** Čo treba, aby budova stála a pracovala; null = všetko v poriadku. */
+  const need = (type: BuildingType, title: string, text: string): Task | null => {
+    if (has(type)) return building(type);
+    const { staff } = SPECS[type];
+    if (crew(s).free < staff) {
+      const habitat = s.buildings.find((b) => b.type === 'habitat' && b.built < 1);
+      return {
+        title: 'Treba viac ľudí',
+        text: habitat
+          ? 'Ubytovňa sa už stavia.'
+          : `${BUILDINGS[type].name} potrebuje ľudí: ${staff}. Postav ubytovňu alebo niečo vypni.`,
+        progress: habitat?.built,
+      };
+    }
+    return { title, text };
+  };
+
   if (solved(s)) return { title: 'Našli sme to', text: 'Vrt je hotový.' };
-  if (!has('mast'))
-    return {
-      title: 'Počúvaj okolie',
-      text: 'V okolí sa ozýva niečo, čo tu nemá byť. Postav vysielač.',
-    };
-  if (!ready(s, 'mast')) return building('mast');
-  if (s.sites.anomaly === 'hidden') {
-    if (Object.values(s.sites).includes('found'))
+  const mast = need(
+    'mast',
+    'Počúvaj okolie',
+    'V okolí sa ozýva niečo, čo tu nemá byť. Postav vysielač.',
+  );
+  if (s.sites.anomaly === 'hidden' || drillStop(s) === 'plan') {
+    const signals = SIGNALS.map((id) => s.sites[id]);
+    if (signals.includes('found'))
       return idleVehicle(s)
         ? { title: 'Máme signál', text: 'Klikni na značku na mape a pošli tam vozidlo.' }
         : { title: 'Vozidlo je na ceste', text: 'Ďalší signál počká, kým sa vráti.' };
-    if (s.samples.length > 0) {
-      if (!has('lab'))
-        return { title: 'Vzorky čakajú', text: 'Postav laboratórium, aby ich mal kto preskúmať.' };
-      if (!ready(s, 'lab')) return building('lab');
-      return {
-        title: 'Laboratórium pracuje',
-        text: 'Skúma, čo vozidlo priviezlo.',
-        progress: s.analysis,
-      };
-    }
-    if (Object.values(s.sites).includes('busy'))
+    if (s.samples.length > 0)
+      return (
+        need('lab', 'Vzorky čakajú', 'Postav laboratórium, aby ich mal kto preskúmať.') ?? {
+          title: 'Laboratórium pracuje',
+          text: 'Skúma, čo vozidlo priviezlo.',
+          progress: s.analysis,
+        }
+      );
+    if (signals.includes('busy'))
       return { title: 'Vozidlo je na ceste', text: 'Naloží nález a privezie ho na stanicu.' };
+    if (mast) return mast;
     return storm(s)
       ? {
           title: 'Búrka ruší príjem',
           text: 'Vysielač bude hľadať ďalej, keď prejde.',
           progress: s.scan,
         }
-      : { title: 'Vysielač hľadá', text: 'Zatiaľ môžeš stavať.', progress: s.scan };
+      : {
+          title: 'Vysielač hľadá',
+          text:
+            s.layer === 0
+              ? 'Zatiaľ môžeš stavať.'
+              : 'Cez kov sa nedostaneme, kým nepochopíme, čo to je. Vrt zatiaľ môžeš vypnúť.',
+          progress: searching(s) && !isDrop(searching(s)!) ? s.scan : undefined,
+        };
   }
-  if (!has('drill')) {
-    if (crew(s).free < SPECS.drill.staff)
-      return has('habitat') && !ready(s, 'habitat')
-        ? building('habitat')
-        : {
-            title: 'Treba viac ľudí',
-            text: `Vrtnú vežu obsluhujú ${SPECS.drill.staff} ľudia. Postav ubytovňu.`,
-          };
-    return {
-      title: 'Prevŕtaj sa dole',
-      text: 'Postav vrtnú vežu vedľa tmavého kruhu na juhovýchode.',
-    };
+  const drill = need(
+    'drill',
+    'Prevŕtaj sa dole',
+    'Postav vrtnú vežu vedľa tmavého kruhu na juhovýchode.',
+  );
+  if (drill) return drill;
+  if (s.layer === 1) {
+    const melter = need(
+      'melter',
+      'Roztav kov',
+      'Postav tavič vedľa tmavého kruhu. Priprav si na to energiu.',
+    );
+    if (melter) return melter;
   }
-  if (!ready(s, 'drill')) return building('drill');
+  const layer = `Vrstva ${s.layer + 1} z ${LAYERS}.`;
   return {
-    title: 'Vŕtame',
+    title: s.layer === 1 ? 'Tavíme kov' : 'Vŕtame',
     text:
       s.drilling === 'full'
-        ? 'Naplno ide vrták dvakrát rýchlejšie, otrasy však viac ničia budovy.'
-        : 'Po každej pätine vrtu príde otras. Budovy maj radšej opravené.',
+        ? `${layer} Naplno to ide o 40 % rýchlejšie, otrasy však viac ničia budovy.`
+        : `${layer} Otrasy sa opakujú, budovy maj radšej opravené.`,
     progress: s.drilled,
   };
 }

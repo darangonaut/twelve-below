@@ -22,14 +22,14 @@ async function resume(page: Page, change: (s: Station) => void) {
     if (!localStorage.getItem('90-south.stanica')) localStorage.setItem('90-south.stanica', data);
   }, JSON.stringify(s));
   await page.goto('/');
-  await expect(page.locator('.build img')).toHaveCount(8);
+  await expect(page.locator('.build img')).toHaveCount(9);
 }
 
 /** Rozrastená stanica na posúdenie vzhľadu. */
 const grown = (s: Station) => {
   s.material = 120;
   s.time = 5;
-  s.sites = { cache: 'done', wreck: 'done', shard: 'done', anomaly: 'found' };
+  Object.assign(s.sites, { cache: 'done', wreck: 'done', shard: 'done', anomaly: 'found' });
   s.diary = ['cache', 'wreck', 'shard', 'anomaly'];
   const add = (type: Station['buildings'][number]['type'], x: number, z: number) =>
     s.buildings.push({ id: s.nextId++, type, x, z, built: 1, wear: 0, on: true });
@@ -102,7 +102,8 @@ test('vrt odhalí, čo leží pod ľadom', async ({ page }) => {
       wear: 0,
       on: true,
     });
-    s.drilled = 0.98;
+    s.drilled = 0.995;
+    s.layer = 2;
     s.fuel = 90;
   });
   await expect(page.getByText('Našli sme to')).toBeVisible({ timeout: 20_000 });
@@ -113,6 +114,51 @@ test('vrt odhalí, čo leží pod ľadom', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Dvere sa otvorili samy' })).toBeVisible();
   await button(page, /Založiť novú/).click();
   await expect(page.getByText('Počúvaj okolie')).toBeVisible();
+});
+
+test('druhá vlna: tábor, tavič a zhodené zásoby', async ({ page }) => {
+  await resume(page, (s) => {
+    grown(s);
+    s.layer = 1;
+    s.drilled = 1 / 3;
+    s.perks.plan = true;
+    Object.assign(s.sites, {
+      camp: 'found',
+      antenna: 'found',
+      pod: 'found',
+      dropWest: 'found',
+      dropEast: 'found',
+    });
+    s.buildings.push(
+      {
+        id: 98,
+        type: 'drill',
+        x: SITES.anomaly.x - 6,
+        z: SITES.anomaly.z - 1,
+        built: 1,
+        wear: 0,
+        on: true,
+      },
+      {
+        id: 99,
+        type: 'melter',
+        x: SITES.anomaly.x - 2,
+        z: SITES.anomaly.z - 6,
+        built: 1,
+        wear: 0,
+        on: true,
+      },
+    );
+  });
+  await expect(page.getByText('Časť 4 z 5')).toBeVisible();
+  await expect(page.getByText('Tavíme kov')).toBeVisible();
+  // Oddialenie, aby bolo vidno celé okolie.
+  await page.mouse.move(640, 350);
+  await page.mouse.wheel(0, 900);
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: 'test-results/wave2.png' });
+  await button(page, /Zhodený materiál/).click();
+  await expect(button(page, /Zhodený materiál/)).toBeHidden();
 });
 
 test('oprava, objednávka paliva a vypnutie budovy', async ({ page }) => {
