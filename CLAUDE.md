@@ -22,12 +22,18 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
   Dvanásty dole je Adam, zradcov brat, ktorého poslal ústav v roku 2003 a drží dvere otvorené.
   Koniec (`hold`) závisí od skorších volieb: kus kovu mimo siete, odpustenie zradcovi, dôvera Adamovi. Voľná cesta je vždy.
 - Každý zápis denníka má obrázok: nález z mapy z `models.ts`, ostatné sú scény v `src/world/pictures.ts`.
+- Zostup pod ľad je v `src/game/trek.ts` (ťahový, čas stanice stojí), kreslí ho `src/world/Cave.ts`, ovláda `src/ui/Trek.tsx`.
+  Dvojica, v ktorej je zradca, sa vráti s prerezaným lanom; je to druhá cesta, ako ho odhaliť, popri stopách.
+- Úpravy, ktoré hráč spozná, zapíš do `CHANGELOG.md` (želanie autora). Hra ho ukazuje ako Novinky:
+  nadpis `## dátum: názov`, pod ním odrážky v jednom riadku, civilne a z pohľadu hráča.
+- Ladenie: hru treba zahrať ako človek cez obrazovku, nielen botmi. Potom postrehy, úprava a znova.
+- `tests/unit/variety.test.ts` stráži, že vyhrá aj hráč s náhodným vkusom a že sa dá dôjsť k rôznym koncom.
 - Rozhodnutia sú v `src/game/cards.ts`, ich texty v `src/ui/texts.ts`. Každá karta musí mať voľbu zadarmo
   a text musí presne sedieť s následkom.
 - Nikto nezomrie, prehra je evakuácia.
 - `src/world/` len kreslí stav, nič v ňom nemení. Modely sú z jednoduchých tvarov v `models.ts`, žiadne súbory s grafikou.
   Časti, ktoré sa hýbu, majú meno a neprechádzajú zlučovaním v `Kit.done()`.
 - Texty sú v `src/ui/texts.ts`, slovenčina.
-- Zmena tvaru `Station`: zvýš `version`, staré uloženie sa zahodí.
+- Zmena tvaru `Station`: zvýš `version`. Staré uloženie sa zahodí, alebo sa v `save.ts` doplní, keď pribudli len nové polia.
 - Overenie: `npm run typecheck && npm run lint && npm test`, pri zmene vzhľadu aj `npm run test:e2e`
   a pozri snímky v `test-results/`.
