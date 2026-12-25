@@ -127,11 +127,11 @@ const TRACES: Record<Trait, { find: string; short: string; fake: string; doubt: 
   left: {
     find: 'Káble sú prestrihnuté zľava a kliešte nechali odtlačok naopak. Takto ich drží len ľavák.',
     short: 'kliešte držal ľavák',
-    fake: 'Kliešte ležia uprostred chodby, úhľadne, ľavou rukoväťou ku dverám. Námraza pod nimi je neporušená. Neodhodil ich tam nikto v behu, niekto ich tam položil.',
+    fake: 'Uprostred chodby ležia kliešte pre ľaváka, úhľadne, rukoväťou ku dverám. Námraza pod nimi je neporušená. Neodhodil ich tam nikto v behu, niekto ich tam položil.',
     doubt: 'kliešte pre ľaváka ležali úhľadne uprostred chodby',
   },
   night: {
-    find: 'Dvere si pamätajú každú kartu. O tretej ráno ich otvorila tá, ktorú má len nočná služba.',
+    find: 'Dvere si pamätajú každú kartu. O tretej ráno ich otvorila karta, ktorú má len nočná služba.',
     short: 'dvere o tretej otvorila karta nočnej služby',
     fake: 'V zápisníku služieb je nočná smena podčiarknutá červeným. Služba bola pred týždňom, ale atrament sa ešte rozmazáva.',
     doubt: 'nočnú smenu v zápisníku niekto podčiarkol čerstvým atramentom',
@@ -280,7 +280,7 @@ export const NOTES: Record<NoteId, { title: string; text: Text }> = {
   },
   camp: {
     title: 'Tábor bez ľudí',
-    text: 'Stany stoja, ako by ich opustili pred hodinou, a kachle sú ešte vlažné. Na stole je rozohraná partia šachu. V kalendári je posledný preškrtnutý deň 2. marec 1958.',
+    text: 'Stany stoja, akoby ich opustili pred hodinou, a kachle sú ešte vlažné. Na stole je rozohraná partia šachu. V kalendári je posledný preškrtnutý deň 2. marec 1958.',
   },
   antenna: {
     title: 'Hučanie je hlas',
@@ -312,12 +312,11 @@ export const NOTES: Record<NoteId, { title: string; text: Text }> = {
   },
   list: {
     title: 'Zoznam mien',
-    text: 'Vo vytavenom kove bola plechovka s papierom. Jedenásť mien, pri každom jedlo na tri dni, a dole vetička: „Keby nás niekto hľadal, nevŕtajte naplno. Všetko sa tu trasie.“ Odteraz ich každý otras pri vŕtaní naplno vystraší.',
+    text: 'V otvore, ktorý sme vytavili do kovu, bola plechovka s papierom. Jedenásť mien, pri každom jedlo na tri dni, a dole vetička: „Keby nás niekto hľadal, nevŕtajte naplno. Všetko sa tu trasie.“ Odteraz ich každý otras pri vŕtaní naplno vystraší.',
   },
   photo: {
     title: 'Kamera ich vidí',
-    text: (s) =>
-      `Stoja v kruhu a pozerajú hore do nášho svetla. Eva ich počíta tretíkrát. ${s.asleep > 0 ? `Podľa zoznamu ich tam má byť už len ${EXPEDITION - s.asleep}` : 'Na zozname je jedenásť mien'}, ale o jedného je tam viac. Stojí bokom a opiera sa o dvere.`,
+    text: 'Stoja v kruhu a pozerajú hore do nášho svetla. Eva ich počíta tretíkrát a vždy jej vyjde o jedného viac, než by ich tam malo byť. Ten navyše stojí bokom a opiera sa o dvere.',
   },
   cable: {
     title: 'Prvá veta',
@@ -465,7 +464,7 @@ export const CARDS: Record<CardId, CardText> = {
   },
   tanker: {
     title: 'Uviaznutá cisterna',
-    text: 'Pár kilometrov od nás zapadla cisterna. Vodič sa rozdelí, keď ho vytiahneme.',
+    text: 'Pár kilometrov od nás zapadla cisterna. Keď ho vytiahneme, vodič sa s nami podelí.',
     options: [
       { label: 'Poslať ľudí', effect: '+40 paliva, na 45 sekúnd o 2 ľudí menej' },
       { label: 'Nemáme koho', effect: 'nič sa nezmení' },
@@ -516,7 +515,7 @@ export const CARDS: Record<CardId, CardText> = {
   },
   silent: {
     title: 'Dole prestali počítať',
-    text: 'Už hodinu je ticho. Možno im je zima, možno si myslia, že sme odišli.',
+    text: 'Hučanie stíchlo, prvý raz, odkedy sme tu. Možno im je zima, možno si myslia, že sme odišli.',
     options: [
       { label: 'Hnať im dole teplý vzduch', effect: '−30 paliva, začnú znova počítať' },
       { label: 'Počkať', effect: less((loss) => loss) },
@@ -653,7 +652,7 @@ export const CARDS: Record<CardId, CardText> = {
   },
   hinge: {
     title: 'Dvere niekto drží',
-    text: 'Teraz je to jasné. Dvere sa chcú zavrieť od roku 1958 a dvanásty muž ich podopiera vlastným ramenom. Keď pustí, zavrú sa. V závese chýba kus kovu, asi taký veľký ako ten, čo sme našli na začiatku.',
+    text: 'Teraz je to jasné. Dvere sa od roku 1958 kúsok po kúsku zatvárajú. Dvanásty muž sa do nich oprel ramenom a drží ich. Keď pustí, zavrú sa. V závese chýba kus kovu, asi taký veľký ako ten, čo sme našli na začiatku.',
     options: [
       {
         label: 'Rozumieme',
@@ -721,7 +720,8 @@ export const CARDS: Record<CardId, CardText> = {
     options: [
       {
         label: 'Zaklopať späť',
-        effect: 'uveria nám dvaja ľudia, s Evinou rukavicou až štyria, ale príde otras',
+        effect: (s) =>
+          `uveria nám dvaja ľudia, s Evinou rukavicou až štyria, ale príde otras${s.choices.pod === 1 ? '; zavretú schránku už smieme otvoriť, +40 materiálu' : ''}`,
       },
       { label: 'Neodpovedať', effect: 'nič sa nezmení' },
     ],
@@ -756,7 +756,7 @@ export const CARDS: Record<CardId, CardText> = {
   cable: {
     ...found('cable'),
     options: [
-      { label: 'Povedať im pravdu', effect: more((gain) => `${gain}, ale príde otras`) },
+      { label: 'Povedať im pravdu', effect: more((gain) => `teraz príde otras, ${gain}`) },
       { label: 'Povedať len, že ideme', effect: 'nič sa nezmení' },
     ],
   },
@@ -938,7 +938,7 @@ function home(s: Station) {
   if (saved === EXPEDITION - 1)
     return {
       title: 'Jeden ostal vo dverách',
-      text: `Vyšli desiati. Anton si Evu pomýlil s jej babkou. Jedenásty sa na prahu zastavil a pokrútil hlavou. ${s.asleep + s.trust > saved ? 'Videl, že preňho už nemáme posteľ.' : 'Neveril nám.'}`,
+      text: `Vyšli desiati. Anton si Evu pomýlil s jej babkou. Irena pustila všetkých pred seba a na prahu sa zastavila. ${s.asleep + s.trust > saved ? 'Videla, že máme o posteľ menej, než treba.' : 'Pokrútila hlavou. Neverila nám.'}`,
     };
   if (saved >= 6)
     return {
@@ -987,7 +987,9 @@ const short = (s: Station) => Math.max(0, s.trust - places(s));
 export const trustShort = (s: Station) =>
   `Teraz zachránime ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, chýbajú postele: ${short(s)}` : rescued(s) < EXPEDITION ? ', ostatní nám neveria' : ''}`;
 export const trustText = (s: Station) =>
-  `${s.asleep > 0 ? `Hore ${s.asleep === 2 ? 'spia dvaja' : s.asleep === 4 ? 'spia štyria' : `spí ${s.asleep} ľudí`}, zvyšných je ${EXPEDITION - s.asleep}. ` : ''}Verí nám ${s.trust} z ${EXPEDITION - s.asleep}, postele máme pre ${places(s)}`;
+  `${s.asleep > 0 ? `Hore ${s.asleep === 2 ? 'spia dvaja' : s.asleep === 4 ? 'spia štyria' : `spí ${s.asleep} ľudí`}, zvyšných je ${EXPEDITION - s.asleep}. ` : ''}${believe(s.trust)} nám ${s.trust} z ${EXPEDITION - s.asleep}, postele máme pre ${places(s)}`;
+/** Dvaja až štyria „veria“, ostatné počty „verí“. */
+const believe = (n: number) => (n > 1 && n < 5 ? 'Veria' : 'Verí');
 
 export const clock = (seconds: number) => {
   const whole = Math.ceil(seconds);
@@ -1211,7 +1213,7 @@ function current(s: Station): Task {
     title: `${s.layer === 1 ? 'Tavíme' : 'Vŕtame'}, ${contact(s) && short(s) > 0 ? `chýbajú postele: ${short(s)}` : `nález o ${clock(left)}`}`,
     text:
       contact(s) && s.trust > places(s)
-        ? `Sme v hĺbke ${Math.floor(s.drilled * DEPTH)} m, ďalší nález o ${clock(left)}. Miesto máme len pre ${places(s)} z ${s.trust} ľudí, ktorí nám veria. Postelí je toľko, koľko je voľných ľudí posádky: pomôže ubytovňa alebo automatizácia.`
+        ? `Sme v hĺbke ${Math.floor(s.drilled * DEPTH)} m, ďalší nález o ${clock(left)}. Verí nám viac ľudí, než máme postelí. Pomôže ubytovňa alebo automatizácia.`
         : `Sme v hĺbke ${Math.floor(s.drilled * DEPTH)} m.${['', ' Vrtáky sa o kov lámu a tavič páli naftu.', ' Vrtáky sa lámu, berú materiál.'][s.layer]}`,
     progress,
   };

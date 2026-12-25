@@ -44,7 +44,10 @@ export function Start({ images, saved, onContinue, onNew }: StartProps) {
           Nikto nenašiel telá, tábor ani jedinú správu. Postav na tom mieste polárnu stanicu,
           prevŕtaj sa ľadom a zisti, čo sa im stalo. Ak sa ešte dá, priveď ich domov.
         </p>
-        <p>Dávaj si však pozor. Niekto z tvojej posádky nechce, aby sa ti to podarilo.</p>
+        <p>
+          Po boku máš Evu, jej dedo Anton bol medzi nimi. Lety ti platí ústav, ktorý výpravu kedysi
+          poslal a nerád o nej hovorí. A niekto z tvojej posádky nechce, aby sa ti to podarilo.
+        </p>
         <div className="go">
           {saved && (
             <button type="button" className="main" onClick={onContinue}>

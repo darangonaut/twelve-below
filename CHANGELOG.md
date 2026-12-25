@@ -6,6 +6,8 @@
 - Spiace dvojice sú tri a každá je v inej chodbe. Na zvyšných piatich ľuďoch záleží o to viac.
 - Keď už teplo na návrat nestačí, tlačidlo pod ľadom to povie rovno.
 - Kratšie texty pri voľbách.
+- Úvod povie, kto je Eva a kto platí lety. Opravených je niekoľko miest, kde si príbeh protirečil.
+- Kto nechal schránku z ľadu zavretú, dočká sa, keď sa výprava ozve.
 - Keď stanica začne mrznúť, hra sa zastaví, povie, koľko energie chýba, a dá na výber, čo s tým.
 - Pri vŕtaní vidno rovno v nadpise, kedy príde ďalší nález alebo koľko postelí chýba.
 

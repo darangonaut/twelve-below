@@ -279,6 +279,8 @@ export const CARDS: Record<CardId, Option[]> = {
     {
       apply: (s) => {
         gainTrust(s, (s.perks.eva ? 4 : 2) - (s.perks.grudge ? 1 : 0));
+        // „Neotvárať, kým nezaklopeme“: kto schránku nechal zavretú, teraz sa dočkal.
+        if (s.choices.pod === 1) s.material += 40;
         s.tremors++;
         damage(s, 0.4);
       },

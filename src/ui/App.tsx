@@ -575,7 +575,11 @@ export function App() {
                     }}
                   >
                     {s.material >= bill ? 'Opraviť všetko' : 'Opraviť, na čo je materiál'}
-                    <small>{Math.ceil(bill)} materiálu</small>
+                    <small>
+                      {s.material >= bill
+                        ? `${Math.ceil(bill)} materiálu`
+                        : `treba ${Math.ceil(bill)}, máme ${Math.floor(s.material)}`}
+                    </small>
                   </button>
                 )}
               </div>
