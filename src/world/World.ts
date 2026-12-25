@@ -744,14 +744,13 @@ export class World {
       const outside = Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
       element.style.visibility = outside && !pinned && !cave ? 'hidden' : '';
       // Značka mimo obrazu ostane pri okraji a ukazuje smer.
-      if (!pinned && !cave) {
-        element.style.transform = `translate(${((point.x + 1) / 2) * w}px, ${((1 - point.y) / 2) * h}px) translate(-50%, -100%)`;
-        continue;
-      }
-      const left = Math.min(w - 84, Math.max(side, ((point.x + 1) / 2) * w));
-      let top = Math.min(cave ? h - 20 : below, Math.max(above, ((1 - point.y) / 2) * h));
-      // Štítky susedných miestností sa nesmú prekryť, inak sa na ten spodný nedá ťuknúť.
-      if (cave) {
+      const held = pinned || cave;
+      const px = ((point.x + 1) / 2) * w;
+      const py = ((1 - point.y) / 2) * h;
+      const left = held ? Math.min(w - 84, Math.max(side, px)) : px;
+      let top = held ? Math.min(cave ? h - 20 : below, Math.max(above, py)) : py;
+      // Štítky sa nesmú prekryť, inak sa na ten spodný nedá ťuknúť.
+      if (held || !outside) {
         const size = { w: element.offsetWidth, h: element.offsetHeight + 4 };
         for (const one of [...taken].sort((a, b) => a.top - b.top))
           if (

@@ -1,5 +1,13 @@
 # Novinky
 
+## 25. december 2026: Ešte chvíľu pri dverách
+
+- Pred koncom hra povie, koľkých ľudí by sme práve zachránili a koľkým chýba posteľ. Dvere sa dajú raz podržať 90 sekúnd a pripraviť sa.
+- Každá spiaca dvojica zaspala inde: v pokojnej chodbe, za závalmi, za trhlinami alebo pod padajúcim stropom.
+- Pri iných zostupoch sa cesta za nami zasype len niekedy.
+- Značky na mape sa už neprekrývajú.
+- Na telefóne ukazuje jaskyňa miestnosti, do ktorých sa dá ísť, a tlačidlo Zostúpiť je vidno stále.
+
 ## 25. december 2026: Druhé vylepšenie
 
 - Keď sa vrt dostane ku kovu, každá budova sa dá vylepšiť aj druhým spôsobom, za dvojnásobok.

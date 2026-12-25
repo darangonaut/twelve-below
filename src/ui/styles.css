@@ -1124,7 +1124,7 @@ footer > button.fixall {
     background: var(--panel);
   }
   .build button {
-    flex-basis: 84px;
+    flex-basis: 100px;
   }
   .build img,
   .build .blank {
@@ -1175,4 +1175,21 @@ aside > button.diary {
 .game dialog {
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Tlačidlo Zostúpiť je vidno vždy, aj keď sa výber nezmestí. */
+@media (max-width: 760px) {
+  .setup .go {
+    position: sticky;
+    bottom: -1.2rem;
+    margin: 0.8rem -0.4rem 0;
+    padding: 0.6rem 0.4rem;
+    background: var(--panel);
+    gap: 6px;
+  }
+  .setup .go button {
+    flex: 1 1 auto;
+    padding: 0.4rem 0.7rem;
+    font-size: 1rem;
+  }
 }

@@ -15,6 +15,8 @@ export const TREK = {
   fall: 0.4,
   fallHeat: 3,
   rope: 2,
+  /** Ako často sa po vyzdvihnutí veci zasype cesta, ktorou prišli. */
+  collapse: 0.5,
   /** Zradca sa bojí, preto sa neprezradí zakaždým. */
   sabotage: 0.6,
   /** Koľko sekúnd po návrate oddychujú tí, čo boli dole. Ostatní môžu ísť hneď. */
@@ -100,12 +102,20 @@ const KINDS: RoomKind[] = [
   'hall',
 ];
 
+/** Každá zatúlaná dvojica zaspala inde: pokojná chodba, závaly, trhliny, padajúci strop. */
+const STRAY_KINDS: RoomKind[][] = [
+  KINDS,
+  ['rubble', 'rubble', 'rubble', 'rubble', 'rubble', 'warm', 'warm', 'hall', 'voice'],
+  ['gap', 'gap', 'gap', 'gap', 'gap', 'warm', 'warm', 'warm', 'hall', 'hall', 'rubble', 'voice'],
+  KINDS,
+];
+
 /** Chodby: vchod vľavo, cieľ vpravo, medzi nimi stĺpce po troch miestnostiach. */
 function rooms(s: Station, target: Target): Room[] {
   // Každý ďalší zostup ide o kus ďalej, ľudia sú bližšie.
   const columns =
-    target === 'people' ? (s.strays > 2 ? 4 : 3) : Math.min(5, 3 + Math.floor(s.treks / 2));
-  const kinds = KINDS.slice();
+    target === 'people' ? (s.strays === 3 ? 4 : 3) : Math.min(5, 3 + Math.floor(s.treks / 2));
+  const kinds = ((target === 'people' && STRAY_KINDS[s.strays - 1]) || KINDS).slice();
   const list: Room[] = [{ col: 0, row: 1, kind: 'entrance', seen: true, visited: true, links: [] }];
   for (let col = 1; col <= columns; col++)
     for (let row = 0; row < ROWS; row++) {
@@ -303,9 +313,14 @@ function enter(s: Station, t: Trek, room: Room) {
   if (room.kind === 'relic') collapse(s, t);
 }
 
-/** Vyzdvihnutie cieľa pohne ľadom a chodba, ktorou prišli, sa zasype. Iná cesta vždy ostane. */
+/** Vyzdvihnutie cieľa môže pohnúť ľadom a zasypať chodbu, ktorou prišli. Iná cesta vždy ostane. */
 function collapse(s: Station, t: Trek) {
-  if (s.treks === 0) return;
+  // Pri ľuďoch to vopred prezradí karta: padá len strop nad poslednou dvojicou.
+  const falls =
+    t.target === 'people'
+      ? s.strays === STRAY_KINDS.length
+      : s.treks > 0 && random(s) < TREK.collapse;
+  if (!falls) return;
   const [next] = pathHome(t);
   const here = t.rooms[t.at]!;
   if (next === undefined || here.links.length < 2) return;

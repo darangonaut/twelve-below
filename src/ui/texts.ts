@@ -223,6 +223,13 @@ const more =
 
 /** Dvojice, ktoré zablúdili od dverí. */
 const STRAYS = ['Viktor a Marta', 'Jozef a Ladislav', 'Oľga a Emil', 'Pavol a Zuzana'];
+/** Kde ktorá dvojica zaspala; sedí s miestnosťami v `STRAY_KINDS`. */
+const STRAY_PLACES = [
+  'Pri dverách chýbajú ľudia. Sonda zachytila dve postavy v bočnej chodbe, kde čas ešte celkom nestojí. Sedia opretí o seba a spia.',
+  'Títo dvaja sa chceli prekopať von sami. Chodba k nim je samý zával a pri nich leží zlomená lopata.',
+  'Títo dvaja zašli najďalej. Pod chodbou k nim sú trhliny a mostíky z dosiek, ktoré tam položili sami.',
+  'Poslední dvaja ostali kúsok od dverí. Strop nad nimi praská a len čo ich zdvihneme, cesta za nami sa zasype.',
+];
 
 /** Čo vieme o zradcovi. Závery necháva na hráča, stopa môže byť nastražená. */
 const known = (s: Station) =>
@@ -752,7 +759,7 @@ export const CARDS: Record<CardId, CardText> = {
   stray: {
     title: (s) => `Zaspali v ľade: ${STRAYS[s.strays - 1]}`,
     text: (s) =>
-      `${s.strays === 1 ? 'Pri dverách chýbajú ľudia. Sonda zachytila dve postavy v bočnej chodbe, kde čas ešte celkom nestojí. Sedia opretí o seba a spia.' : 'Sonda našla ďalšiu dvojicu, ktorá sa pokúsila odísť sama. Sedia v chodbe a spia.'} Chodba zamŕza, dlho otvorená neostane. Hore sa zobudia, až keď sa dvere zavrú, dovtedy potrebujú posteľ.`,
+      `${STRAY_PLACES[s.strays - 1]} Chodba zamŕza, dlho otvorená neostane. Hore sa zobudia, až keď sa dvere zavrú, dovtedy potrebujú posteľ.`,
     options: [
       {
         label: 'Zostúpiť po nich',
@@ -829,9 +836,20 @@ export const CARDS: Record<CardId, CardText> = {
     title: 'Toto nepostavili ľudia',
     text: 'Z ľadu sa vynoril trup bez jediného zvaru. V strede má dvere a za nimi stojí výprava z roku 1958. O pár minút sa zavrú a znova sa už neotvoria.',
     options: [
-      { label: 'Priviesť ich domov', effect: 'treba podržať dvere, kým vyjdú' },
+      {
+        label: 'Priviesť ich domov',
+        effect: (s) =>
+          `treba podržať dvere; teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, pre ${short(s)} nemáme posteľ` : ''}`,
+      },
       { label: 'Zísť za nimi', effect: 'dvere sa zavrú a my ostaneme s nimi' },
       { label: 'Zavrieť dvere', effect: 'ostanú dole a svet sa o nich nedozvie' },
+      {
+        label: 'Ešte sa pripraviť',
+        effect: (s) =>
+          s.choices.final === undefined
+            ? `dvere vydržia otvorené ${clock(RULES.doorWait)}, stihneme postaviť postele a zohnať materiál`
+            : 'nedá sa, dvere sa už zatvárajú',
+      },
     ],
   },
 };
@@ -909,6 +927,9 @@ const institute = (s: Station) => {
 /** Kým sa dole nikto neozval, hra neprezradí, že je komu veriť. */
 export const contact = (s: Station) => s.diary.includes('knock');
 /** Krátko pod denník. */
+/** Koľkých by sme zachránili, keby sa dvere otvorili teraz, a koľkým chýba posteľ. */
+const rescued = (s: Station) => s.asleep + Math.min(s.trust, places(s));
+const short = (s: Station) => Math.max(0, s.trust - places(s));
 export const trustShort = (s: Station) =>
   `${s.asleep > 0 ? `Hore ${s.asleep}, verí` : 'Verí'} nám ${s.trust}, miesto pre ${places(s)}`;
 export const trustText = (s: Station) =>
@@ -1017,6 +1038,12 @@ const CHAPTERS = [
 
 /** Čo má hráč práve robiť. Odvodené zo stavu, nič sa neukladá. */
 export function task(s: Station): Task {
+  if (s.doorUntil !== null)
+    return {
+      title: `Dvere sa zavrú o ${clock(s.doorUntil - s.time)}`,
+      text: `Teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}. ${short(s) > 0 ? `Ešte ${short(s)} nemajú posteľ, pomôže ubytovňa alebo automatizácia.` : 'Posteľ má každý, kto nám verí.'} Na zaklinenie dverí treba 40 materiálu.`,
+      progress: 1 - (s.doorUntil - s.time) / RULES.doorWait,
+    };
   const step =
     s.sites.anomaly === 'hidden'
       ? 1
@@ -1121,7 +1148,7 @@ function current(s: Station): Task {
   }
   const { progress, left } = nextFind(s);
   return {
-    title: `${s.layer === 1 ? 'Tavíme kov' : 'Vŕtame'}, ${Math.floor(s.drilled * DEPTH)} m`,
+    title: `${s.layer === 1 ? 'Tavíme kov' : 'Vŕtame'}, ${Math.floor(s.drilled * DEPTH)} m${s.layer === 2 && short(s) > 0 ? `, chýbajú postele: ${short(s)}` : ''}`,
     text:
       contact(s) && s.trust > places(s)
         ? `Ďalší nález o ${clock(left)}. Miesto máme len pre ${places(s)} z ${s.trust} ľudí, ktorí nám veria. Postelí je toľko, koľko je voľných ľudí posádky: pomôže ubytovňa alebo automatizácia.`

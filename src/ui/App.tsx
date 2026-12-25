@@ -427,7 +427,7 @@ export function App() {
                 Zostúpiť pod ľad
                 <small>
                   {trekProblem(s) === 'rest'
-                    ? `ľudia oddychujú, ďalší o ${clock(nextPair(s))}`
+                    ? `oddych ešte ${clock(nextPair(s))}`
                     : trekProblem(s) === 'fuel'
                       ? `treba ${TREK.fuel} paliva`
                       : 'vyber dvojicu a cieľ'}

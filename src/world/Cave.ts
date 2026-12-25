@@ -174,6 +174,8 @@ export class Cave {
   private level = new THREE.Group();
   private tiles: Tile[] = [];
   private team: THREE.Group[] = [];
+  /** Kam sa na úzkej obrazovke pozerá kamera. */
+  private eye = 0;
   private bridges: { a: number; b: number; mesh: THREE.Mesh }[] = [];
   private readonly place = new THREE.Vector3();
   private clock = 0;
@@ -249,6 +251,7 @@ export class Cave {
     this.scene.add(this.level, ...this.team);
     const [x, z] = Cave.spot(t.rooms[t.at]!);
     this.place.set(x, 0, z);
+    this.eye = x;
     this.rooms = t.rooms;
   }
 
@@ -291,9 +294,13 @@ export class Cave {
     // Vľavo je panel, mapa preto sedí vpravo od stredu. Na úzkej obrazovke by bola pridrobná,
     // tam sa kamera drží dvojice.
     const last = t.rooms[t.rooms.length - 1]!.col;
+    // V strede sú miestnosti, do ktorých sa práve dá ísť.
+    const near = [t.at, ...t.rooms[t.at]!.links].map((id) => Cave.spot(t.rooms[id]!)[0]);
+    const middle = (Math.min(...near) + Math.max(...near)) / 2;
+    this.eye += (middle - this.eye) * Math.min(1, seconds * 6);
     const zoom = this.narrow ? 1 : 4.8 / Math.max(4.8, last + 0.9);
     const look = this.narrow
-      ? new THREE.Vector3(this.place.x + 1.5, 0, this.place.z - 5)
+      ? new THREE.Vector3(this.eye, 0, this.place.z - 5)
       : new THREE.Vector3((last / 2 - 2.5) * GAP.x - 5.7 / zoom, 0, -0.5);
     this.camera.position.set(9, 38, 30).add(look);
     this.camera.lookAt(look);

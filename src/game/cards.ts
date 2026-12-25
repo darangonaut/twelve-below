@@ -399,6 +399,11 @@ export const CARDS: Record<CardId, Option[]> = {
     { apply: (s) => void s.cards.unshift('hold') },
     { apply: (s) => void (s.over = 'stay') },
     { apply: (s) => void (s.over = 'seal') },
+    // Čaká sa len raz, potom sa už rozhodnúť musí.
+    {
+      need: (s) => s.choices.final === undefined,
+      apply: (s) => void (s.doorUntil = s.time + RULES.doorWait),
+    },
   ],
 };
 

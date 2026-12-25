@@ -464,3 +464,17 @@ test('búrka', async ({ page }) => {
   await page.waitForTimeout(2600);
   await page.screenshot({ path: 'test-results/storm.png' });
 });
+
+test('pred koncom hra povie, koľkým chýba posteľ, a dá čas na prípravu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await resume(page, (s) => {
+    grown(s);
+    Object.assign(s, { layer: 2, drilled: 1, trust: 9, cards: ['final'] });
+    s.diary.push('knock');
+  });
+  await expect(page.getByText(/pre \d+ nemáme posteľ/)).toBeVisible();
+  await page.screenshot({ path: 'test-results/dvere.png' });
+  await button(page, /Ešte sa pripraviť/).click();
+  await expect(page.getByRole('heading', { name: /Dvere sa zavrú o/ })).toBeVisible();
+  await page.screenshot({ path: 'test-results/dvere-cakanie.png' });
+});

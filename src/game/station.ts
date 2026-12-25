@@ -119,6 +119,8 @@ export interface Station {
   /** Koľká zatúlaná dvojica sa už ozvala a dokedy sa dá ísť po tú poslednú. */
   strays: number;
   strayUntil: number | null;
+  /** Dokedy sa čaká pri otvorených dverách, kým sa hore pripravia postele. */
+  doorUntil: number | null;
   /** Od posledného otrasu: aká časť sa vŕtala naplno. */
   strain: number;
   /** V akom poradí sa nájdu stopy; inak by už prvá prezradila zradcu. */
@@ -222,6 +224,7 @@ export function newStation(seed: number): Station {
     asleep: 0,
     strays: 0,
     strayUntil: null,
+    doorUntil: null,
     strain: 0,
     swapped: Math.floor(seed / SUSPECTS.length) % 2 === 1,
     planted: Math.floor(seed / 6) % 2 === 1,
@@ -840,5 +843,9 @@ export function tick(s: Station) {
   if (s.strayUntil !== null && s.time >= s.strayUntil) {
     s.strayUntil = null;
     s.cards.push('late');
+  }
+  if (s.doorUntil !== null && s.time >= s.doorUntil) {
+    s.doorUntil = null;
+    s.cards.push('final');
   }
 }

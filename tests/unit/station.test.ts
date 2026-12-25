@@ -706,3 +706,22 @@ it('rovnaké číslo a rovnaké kroky dajú rovnakú hru', () => {
   expect(play(3, 'careful')).toEqual(play(3, 'careful'));
   expect(STEP).toBeGreaterThan(0);
 });
+
+describe('čakanie pri dverách', () => {
+  it('dá sa raz, čas beží ďalej a potom sa treba rozhodnúť', () => {
+    const s = newStation(5);
+    Object.assign(s, { cards: ['final'], drilled: 1, layer: 2, fuel: 150, material: 100 });
+    expect(decide(s, 3)).toBe(true);
+    expect([s.over, s.cards.length]).toEqual([null, 0]);
+    for (let i = 0; i < (RULES.doorWait + 5) / STEP; i++) {
+      if (s.cards[0] && s.cards[0] !== 'final')
+        CARDS[s.cards[0]].some((_, index) => decide(s, index));
+      tick(s);
+    }
+    expect(s.cards).toContain('final');
+    s.cards = ['final'];
+    expect(decide(s, 3)).toBe(false);
+    expect(decide(s, 2)).toBe(true);
+    expect(s.over).toBe('seal');
+  });
+});

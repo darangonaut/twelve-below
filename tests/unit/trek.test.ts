@@ -86,20 +86,45 @@ describe('zostup', () => {
     expect([s.trek!.done, s.material, s.sick?.people]).toEqual(['cold', before, TREK.lost.people]);
   });
 
-  it('po prvom zostupe sa za cieľom zasype chodba, no iná cesta ostane vždy', () => {
+  it('po prvom zostupe sa za cieľom niekedy zasype chodba, no iná cesta ostane vždy', () => {
+    const fell = { first: 0, later: 0 };
     for (let seed = 1; seed <= 60; seed++) {
       s.rng = seed;
-      s.treks = seed % 7;
+      s.treks = seed % 2;
       s.trek = null;
       s.restUntil = {};
       s.fuel = 100;
       go(['eva', 'karol'], 'warm');
       for (const id of middle()) step(s, id);
       const t = s.trek!;
-      expect(t.news.includes('collapse')).toBe(s.treks > 0);
-      if (s.treks > 0) expect(wayBack(t)).toBe(Infinity);
+      if (t.news.includes('collapse')) {
+        fell[s.treks > 0 ? 'later' : 'first']++;
+        expect(wayBack(t)).toBe(Infinity);
+      }
       expect(pathHome(t, false).at(-1)).toBe(0);
     }
+    expect(fell.first).toBe(0);
+    expect(fell.later).toBeGreaterThan(5);
+    expect(fell.later).toBeLessThan(25);
+  });
+
+  it('chodby k zatúlaným dvojiciam sú také, ako hovorí karta', () => {
+    const kinds = [1, 2, 3, 4].map((nth) => {
+      s.trek = null;
+      s.restUntil = {};
+      s.fuel = 100;
+      s.strays = nth;
+      s.strayUntil = s.time + 100;
+      startTrek(s, ['eva', 'karol'], 'people', false);
+      const list = s.trek!.rooms.map((room) => room.kind);
+      s.trek!.heat = 50;
+      for (const room of s.trek!.rooms) if (room.kind !== 'relic') room.kind = 'hall';
+      for (const id of middle()) step(s, id);
+      return { list, fell: s.trek!.news.includes('collapse') };
+    });
+    expect(kinds.map(({ fell }) => fell)).toEqual([false, false, false, true]);
+    expect(kinds[1]!.list.filter((kind) => kind === 'rubble')).toHaveLength(5);
+    expect(kinds[2]!.list.filter((kind) => kind === 'gap')).toHaveLength(5);
   });
 
   it('zradca prereže lano, nevinná dvojica sa vráti celá', () => {
