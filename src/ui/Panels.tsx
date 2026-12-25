@@ -321,6 +321,7 @@ export function CardDialog({
       <div className="options">
         {RULES_OF[id].map((rule, i) => {
           const can = affordable(s, rule);
+          if (rule.hidden && !rule.need?.(s)) return null;
           return (
             <button key={i} type="button" disabled={!can} onClick={() => onChoose(i)}>
               {say(s, options[i]!.label)}

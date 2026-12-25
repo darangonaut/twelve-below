@@ -120,13 +120,11 @@ test('postaví vysielač a pošle vozidlo za signálom', async ({ page }) => {
   await page.screenshot({ path: 'test-results/start.png' });
   await button(page, /Vysielač/).click();
   const { width, height } = page.viewportSize()!;
-  // Najprv na veliteľstvo, to sa nesmie dať.
-  await page.mouse.click(width / 2 - 20, height / 2 - 60);
-  await expect(page.getByRole('alert')).toContainText('niečo stojí');
   await page.mouse.move(width / 2 + 60, height / 2 + 130, { steps: 3 });
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/ghost.png' });
-  await page.mouse.click(width / 2 + 60, height / 2 + 130);
+  // Klik na okraj veliteľstva: vysielač sa sám prichytí vedľa.
+  await page.mouse.click(width / 2 + 60, height / 2);
   await expect(page.getByText('Stavia sa vysielač')).toBeVisible();
   await button(page, /Trojnásobná/).click();
   await button(page, /Slabý signál/).click({ timeout: 20_000 });

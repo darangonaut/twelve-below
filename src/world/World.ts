@@ -15,6 +15,7 @@ import { distance, height, noise } from '@/game/ground';
 import {
   drillStop,
   placeProblem,
+  snap,
   type PlaceProblem,
   power,
   season,
@@ -365,8 +366,9 @@ export class World {
   /** Pri stavaní vráti roh budovy so stredom pod kurzorom, inak samotné políčko. */
   private corner([x, z]: [number, number]): [number, number] {
     if (!this.ghost) return [Math.floor(x), Math.floor(z)];
-    const { w, d } = SPECS[this.ghost.type];
-    return [Math.round(x - w / 2), Math.round(z - d / 2)];
+    const { type } = this.ghost;
+    const { w, d } = SPECS[type];
+    return snap(this.options.station(), type, Math.round(x - w / 2), Math.round(z - d / 2));
   }
 
   private buildingUnder(clientX: number, clientY: number): number | null {

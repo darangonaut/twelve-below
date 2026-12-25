@@ -123,6 +123,8 @@ export interface Station {
   doorUntil: number | null;
   /** Od posledného otrasu: aká časť sa vŕtala naplno. */
   strain: number;
+  /** Koľko ďalších otrasov nám výprava vopred ohlási; prejaví sa, keď nám už veria všetci. */
+  calm: number;
   /** V akom poradí sa nájdu stopy; inak by už prvá prezradila zradcu. */
   swapped: boolean;
   /** Druhú stopu zradca nastražil: ukazuje na vlastnosť, ktorú sám nemá. */
@@ -226,6 +228,7 @@ export function newStation(seed: number): Station {
     strayUntil: null,
     doorUntil: null,
     strain: 0,
+    calm: 0,
     swapped: Math.floor(seed / SUSPECTS.length) % 2 === 1,
     planted: Math.floor(seed / 6) % 2 === 1,
     drops: 0,
@@ -465,6 +468,23 @@ export function placeProblem(
   return null;
 }
 
+/** Najbližšie miesto, kam sa budova zmestí; hráč tak nemusí hľadať rovinu po políčkach. */
+export function snap(s: Station, type: BuildingType, x: number, z: number): [number, number] {
+  const problem = placeProblem(s, type, x, z);
+  if (!problem || problem === 'material' || problem === 'crew') return [x, z];
+  const reach = problem === 'anomaly' ? RULES.snapFar : RULES.snap;
+  let best: [number, number] = [x, z];
+  let least = Infinity;
+  for (let i = -reach; i <= reach; i++)
+    for (let j = -reach; j <= reach; j++) {
+      const away = Math.hypot(i, j);
+      if (away > reach || away >= least || placeProblem(s, type, x + i, z + j)) continue;
+      best = [x + i, z + j];
+      least = away;
+    }
+  return best;
+}
+
 export function place(s: Station, type: BuildingType, x: number, z: number): boolean {
   if (!BUILDABLE.some((t) => t === type) || placeProblem(s, type, x, z)) return false;
   s.material -= SPECS[type].cost;
@@ -663,8 +683,9 @@ function supplies(s: Station, before: number) {
 
 function events(s: Station) {
   if (s.time < s.eventAt || solved(s)) return;
-  if (s.deck.length === 0) s.deck = [...EVENTS];
-  const fitting = s.deck.filter((id) => FITS[id as (typeof EVENTS)[number]]?.(s) ?? true);
+  const fits = (id: CardId) => FITS[id as (typeof EVENTS)[number]]?.(s) ?? true;
+  if (!s.deck.some(fits)) s.deck = [...EVENTS];
+  const fitting = s.deck.filter(fits);
   const card = fitting[Math.floor(random(s) * fitting.length)];
   s.deck = s.deck.filter((id) => id !== card);
   if (card) s.cards.push(card);

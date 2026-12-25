@@ -47,9 +47,12 @@ export const RULES = {
   cold: 40,
   workshop: 0.012,
   firstEvent: 70,
-  eventGap: [45, 60],
+  eventGap: [55, 75],
   /** Po každom rozhodnutí je aspoň toľko sekúnd pokoj, príhody tak vypĺňajú ticho medzi nálezmi. */
   eventRest: 25,
+  /** Na koľko políčok sa budova prichytí k voľnému miestu; vrtná veža a tavič idú k anomálii aj zďaleka. */
+  snap: 4,
+  snapFar: 14,
   /** Viac sa do skladu nezmestí, zásoby treba míňať priebežne. */
   store: 170,
   /** Pri akej časti vrtu sa ozvú zatúlaní ľudia z výpravy a koľko sekúnd je na zostup po nich. */

@@ -5,7 +5,7 @@ import { fill, type Station } from './station';
 
 /** Zostup pod ľad: ťahová výprava dvojice po chodbách. Kým trvá, čas na stanici stojí. */
 export const TREK = {
-  fuel: 10,
+  fuel: 20,
   stove: 15,
   heat: 8,
   stoveHeat: 3,

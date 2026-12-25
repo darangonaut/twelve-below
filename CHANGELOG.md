@@ -1,5 +1,12 @@
 # Novinky
 
+## 26. december 2026: Stavanie bez hľadania
+
+- Budova sa pri stavaní sama prichytí na najbližšie voľné miesto.
+- Zostup pod ľad stojí 20 paliva a prevŕtať sa k spiacej dvojici je drahšie. Zásoby sa tak menej hromadia.
+- Keď ti už verí celá výprava, ďalšia pomoc nie je zbytočná: ohlási ti najbližší otras a ten bude slabší.
+- Príhody prídu len vtedy, keď ponúkajú niečo, čo sa dá naozaj využiť.
+
 ## 25. december 2026: Aj tvrdá cesta má svoju cenu
 
 - Kto výprave nepomáha, stratí jej dôveru, a keď mu už neverí nikto, začne reptať vlastná posádka.

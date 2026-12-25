@@ -33,6 +33,7 @@ import {
   pace,
   place,
   placeProblem,
+  snap,
   power,
   ready,
   remove,
@@ -755,4 +756,36 @@ describe('tvrdá cesta', () => {
     expect(spot.some(([x, z]) => placeProblem(s, 'habitat', x, z) === null)).toBe(true);
     expect(spot.some(([x, z]) => placeProblem(s, 'lab', x, z) === null)).toBe(false);
   });
+});
+
+describe('prichytenie budovy', () => {
+  it('z obsadeného miesta skočí na najbližšie voľné, z voľného sa nehne', () => {
+    const s = newStation(5);
+    s.material = 100;
+    const hq = s.buildings.find((b) => b.type === 'hq')!;
+    const [x, z] = snap(s, 'turbine', hq.x, hq.z);
+    expect([x, z]).not.toEqual([hq.x, hq.z]);
+    expect(placeProblem(s, 'turbine', x, z)).toBeNull();
+    expect(snap(s, 'turbine', x, z)).toEqual([x, z]);
+  });
+  it('bez materiálu nikam neskáče, aby bolo vidno dôvod', () => {
+    const s = newStation(5);
+    s.material = 0;
+    expect(snap(s, 'turbine', 23, 23)).toEqual([23, 23]);
+  });
+});
+
+it('kto má dôveru všetkých, dostane za ďalšiu pomoc slabší otras', () => {
+  const wear = (calm: number) => {
+    const s = newStation(5);
+    Object.assign(s, { trust: 11, calm });
+    tremor(s);
+    expect(s.calm).toBe(0);
+    return s.buildings.reduce((sum, b) => sum + b.wear, 0);
+  };
+  expect(wear(1)).toBeCloseTo(wear(0) * 0.4);
+  const s = newStation(5);
+  Object.assign(s, { trust: 11, cards: ['photo'] });
+  decide(s, 0);
+  expect([s.trust, s.calm]).toEqual([11, 1]);
 });

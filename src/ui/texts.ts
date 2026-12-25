@@ -79,7 +79,7 @@ export const BUILDINGS: Record<BuildingType, { name: string; text: string }> = {
 export const PLACE_PROBLEMS: Record<PlaceProblem, string> = {
   material: 'Chýba materiál. Ďalší privezie vrtuľník.',
   crew: 'Nemá tu kto pracovať. Postav ubytovňu.',
-  taken: 'Tu už niečo stojí, alebo tu ide chodník k heliportu či nález.',
+  taken: 'Tu už niečo stojí alebo tadiaľ vedie chodník.',
   terrain: 'Tu je svah, stavať sa dá len na rovine.',
   anomaly: 'Toto patrí hneď vedľa anomálie.',
 };
@@ -149,7 +149,7 @@ const ROSTER: Record<Suspect, string> = {
 };
 export const EXPLORER: Record<Explorer, { name: string; skill: string }> = {
   eva: { name: 'Eva', skill: 'rozumie hlasom v ľade' },
-  karol: { name: 'Karol', skill: 'cez závaly prejde bez straty tepla' },
+  karol: { name: 'Karol', skill: 'zával ho nestojí teplo navyše' },
   nina: { name: 'Nina', skill: '+2 teplo na začiatku' },
   oskar: { name: 'Oskar', skill: 'zistí, čo je o miestnosť ďalej' },
 };
@@ -226,7 +226,11 @@ const less = (rest: (loss: string) => string) => (s: Station) =>
 const more =
   (rest: (gain: string) => string, gain = 'uverí nám ďalší človek') =>
   (s: Station) =>
-    rest(s.trust >= EXPEDITION - s.asleep ? 'dole nám už veria všetci' : gain);
+    rest(
+      s.trust >= EXPEDITION - s.asleep
+        ? 'dole nám už veria všetci a ohlásia nám ďalší otras, bude slabší'
+        : gain,
+    );
 
 /** Dvojice, ktoré zablúdili od dverí. */
 const STRAYS = ['Viktor a Marta', 'Jozef a Ladislav', 'Oľga a Emil', 'Pavol a Zuzana'];
@@ -235,7 +239,7 @@ const STRAY_PLACES = [
   'Pri dverách chýbajú ľudia. Sonda zachytila dve postavy v bočnej chodbe, kde čas ešte celkom nestojí. Sedia opretí o seba a spia.',
   'Títo dvaja sa chceli prekopať von sami. Chodba k nim je samý zával a pri nich leží zlomená lopata.',
   'Títo dvaja zašli najďalej. Pod chodbou k nim sú trhliny a mostíky z dosiek, ktoré tam položili sami.',
-  'Poslední dvaja ostali kúsok od dverí. Strop nad nimi praská a len čo ich zdvihneme, cesta za nami sa zasype.',
+  'Títo dvaja ostali kúsok od dverí. Strop nad nimi praská a len čo ich zdvihneme, cesta za nami sa zasype.',
 ];
 
 /** Čo vieme o zradcovi. Závery necháva na hráča, stopa môže byť nastražená. */
@@ -420,7 +424,8 @@ export const CARDS: Record<CardId, CardText> = {
   },
   hollow: {
     title: 'Pod kovom je dutina',
-    text: 'Kamera zišla do tmy a hlboko pod ňou svieti jedenásť malých svetiel. Strop nad dutinou praská. Posledná vrstva bude najhoršia.',
+    text: (s) =>
+      `Kamera zišla do tmy a hlboko pod ňou svietia malé svetlá, je ich ${EXPEDITION - s.asleep}. Strop nad dutinou praská. Posledná vrstva bude najhoršia.`,
     options: [
       { label: 'Spevniť strop', effect: '−40 materiálu, otrasy ostanú rovnaké' },
       { label: 'Vŕtať hneď ďalej', effect: 'otrasy v poslednej vrstve budú o 40 % silnejšie' },
@@ -557,10 +562,7 @@ export const CARDS: Record<CardId, CardText> = {
     options: [
       {
         label: 'Hľadať stopy',
-        effect: (s) =>
-          s.traces < 2
-            ? 'generátory treba opraviť, na 40 sekúnd o 2 ľudí menej, nájdeme stopu'
-            : 'ďalšie stopy tu nie sú, obe už máme',
+        effect: 'generátory treba opraviť, na 40 sekúnd o 2 ľudí menej, nájdeme stopu',
       },
       { label: 'Len to opraviť', effect: 'generátory treba opraviť' },
     ],
@@ -644,7 +646,7 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Veriť Irene',
         effect: (s) =>
-          `${s.trust < EXPEDITION - s.asleep ? 'z výpravy nám uverí ďalší človek' : 'výprava nám bude veriť ďalej'}, Adam nám prestane odpovedať`,
+          `${s.trust < EXPEDITION - s.asleep ? 'z výpravy nám uverí ďalší človek' : 'výprava nám ohlási ďalší otras, bude slabší'}, Adam nám prestane odpovedať`,
       },
       { label: 'Veriť Adamovi', effect: less((loss) => `${loss}, Adam bude pri dverách`) },
     ],
@@ -777,7 +779,7 @@ export const CARDS: Record<CardId, CardText> = {
             `na zostup je ${clock(RULES.strayTime)}, treba dvoch oddýchnutých ľudí; ak to nestihneme, ${loss}`,
         ),
       },
-      { label: 'Prevŕtať sa k nim', effect: '−50 materiálu, −30 paliva, obaja budú hneď hore' },
+      { label: 'Prevŕtať sa k nim', effect: '−60 materiálu, −40 paliva, obaja budú hneď hore' },
       { label: 'Nechať ich tam', effect: less((loss) => loss) },
     ],
   },
@@ -1026,7 +1028,7 @@ export function threat(s: Station): Task | null {
       text: 'Chýba energia a stanica bude chladnúť. Treba ho opraviť.',
       urgent,
     };
-  if (used > made && s.warmth < 90)
+  if (used > made && s.warmth < 97)
     return {
       title: 'Stanica chladne',
       text: 'Chýba energia. Pridaj zdroj, vylepši ten, čo máš, alebo niečo vypni.',
@@ -1054,7 +1056,7 @@ export function threat(s: Station): Task | null {
     const missing = Math.ceil(used + winterExtra(s) - made);
     const fuel = Math.ceil(fuelUse(s) * left + fuelUse(s, winterExtra(s)) * RULES.winter - s.fuel);
     const needs = [
-      missing > 0 && `energia +${missing} (nový zdroj, vylepšenie alebo niečo vypni)`,
+      missing > 0 && `energia +${missing} aj s kúrením (nový zdroj, vylepšenie alebo niečo vypni)`,
       fuel > 0 && `palivo +${fuel}`,
     ].filter(Boolean);
     if (needs.length > 0)

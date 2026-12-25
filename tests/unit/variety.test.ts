@@ -14,7 +14,7 @@ import {
   canSwitch,
   crew,
 } from '@/game/station';
-import { available, startTrek, targets, trekProblem, type Explorer } from '@/game/trek';
+import { TREK, available, startTrek, targets, trekProblem, type Explorer } from '@/game/trek';
 import { build, explore, run } from '../bot';
 
 /** Hráč s náhodným, ale stálym vkusom: iné poradie stavieb, iné voľby, iné vylepšenia. */
@@ -56,7 +56,7 @@ function taste(seed: number, treks: boolean, stats: { go: number; relic: number;
     for (const b of s.buildings)
       if (b.type === 'drill' && b.on === (drillStop(s) !== null) && canSwitch(s, b))
         toggle(s, b.id);
-    if (treks && !trekProblem(s) && s.fuel > 30 && rnd() < 0.2) {
+    if (treks && !trekProblem(s) && s.fuel > TREK.fuel + TREK.stove && rnd() < 0.2) {
       const team = available(s)
         .sort(() => rnd() - 0.5)
         .slice(0, 2) as [Explorer, Explorer];

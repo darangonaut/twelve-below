@@ -25,6 +25,9 @@ export const EVENTS = [
 ] as const;
 /** Kedy má príhoda zmysel; bez podmienky vždy. */
 export const FITS: Partial<Record<(typeof EVENTS)[number], (s: Station) => boolean>> = {
+  neighbour: (s) => s.material < 110 && s.fuel > 30,
+  pipe: (s) => s.layer === 0,
+  trader: (s) => s.material < 90 || s.fuel < 90,
   birthday: (s) => s.warmth < 75,
   volunteers: (s) => s.layer > 0 && s.choices.volunteers !== 0,
   guest: (s) => s.material < 110 && !season(s).winter,
@@ -34,7 +37,9 @@ export const FITS: Partial<Record<(typeof EVENTS)[number], (s: Station) => boole
   choir: (s) => s.diary.includes('knock') && s.trust < EXPEDITION - s.asleep,
   silent: (s) => s.diary.includes('knock') && s.trust > 0,
   leak: (s) => s.fuel > 80,
-  penguin: (s) => s.buildings.some((b) => b.type === 'garage' && b.built >= 1),
+  penguin: (s) =>
+    s.buildings.some((b) => b.type === 'garage' && b.built >= 1) &&
+    s.buildings.some((b) => b.wear > 0.3),
   ministry: (s) => !season(s).winter && season(s).left > 60 && s.material < 110,
   short: (s) => s.buildings.some((b) => b.type === 'generator' && b.built >= 1),
 };
@@ -59,6 +64,8 @@ interface Option {
   /** Podmienka z predošlých rozhodnutí. */
   need?: (s: Station) => boolean;
   apply?: (s: Station) => void;
+  /** Keď neplatí `need`, voľba sa ani neukáže; inak ostane sivá aj s dôvodom. */
+  hidden?: boolean;
 }
 
 const damage = (s: Station, amount: number) => {
@@ -80,6 +87,8 @@ const rest = (people: number, seconds: number) => (s: Station) => {
 
 /** Koľko ľudí z výpravy nám verí. Na konci vyjdú von len oni. */
 export function gainTrust(s: Station, people: number) {
+  // Komu už veria všetci, tomu výprava pomáha: ohlási ďalší otras.
+  if (people > 0 && s.trust >= EXPEDITION - s.asleep) s.calm++;
   s.trust = Math.max(0, Math.min(EXPEDITION - s.asleep, s.trust + people));
 }
 /** Privezie na stanicu ďalšiu spiacu dvojicu; dole ostane o to menej ľudí, ktorí nám môžu veriť. */
@@ -172,6 +181,7 @@ export const CARDS: Record<CardId, Option[]> = {
   again: [
     {
       need: (s) => s.traces < 2,
+      hidden: true,
       apply: (s) => {
         broken(s, 'generator');
         rest(2, 40)(s);
@@ -291,7 +301,7 @@ export const CARDS: Record<CardId, Option[]> = {
   hollow: [{ material: 40, apply: (s) => void (s.perks.propped = true) }, {}],
   stray: [
     { apply: (s) => void (s.strayUntil = s.time + RULES.strayTime) },
-    { material: 50, fuel: 30, apply: bringUp },
+    { material: 60, fuel: 40, apply: bringUp },
     { apply: harden },
   ],
   late: [{ apply: harden }],
@@ -440,8 +450,10 @@ export function tremor(s: Station) {
       (s.perks.shard ? 1.5 : 1) *
       (s.buildings.some((b) => b.upgrades.includes('damper')) ? 0.6 : 1) *
       (s.relics.includes('braces') ? 0.5 : 1) *
+      (s.calm > 0 ? 0.4 : 1) *
       (s.layer === 2 && !s.perks.propped ? 1.4 : 1),
   );
   s.strain = 0;
+  s.calm = Math.max(0, s.calm - 1);
 }
 export { damage };
