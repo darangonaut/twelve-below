@@ -100,6 +100,7 @@ export function App() {
       tool.current = type;
       world.current?.setGhost(type);
       setSelected(null);
+      setOpen(null);
       refresh();
     },
     [refresh],

@@ -141,6 +141,9 @@ describe('teplo, palivo a zima', () => {
     expect([s.fuel, power(s).made]).toEqual([0, 0]);
     expect(s.warmth).toBeLessThan(100);
     run(s, 60);
+    expect(s.cards).toEqual(['freeze']);
+    decide(s, 2);
+    run(s, 60);
     expect([s.warmth, s.over]).toEqual([0, 'lost']);
     const { time } = s;
     tick(s);
@@ -814,5 +817,43 @@ describe('drobné ponuky', () => {
   });
   it('každá ponuka sa dá odmietnuť bez následkov, zmiznutie teda nikoho nepoškodí', () => {
     for (const id of OFFERS) expect(CARDS[id].some((o) => Object.keys(o).length === 0)).toBe(true);
+  });
+});
+
+describe('poplach pri mrznutí', () => {
+  const cold = () => {
+    const s = newStation(5);
+    s.eventAt = Infinity;
+    s.stormAt = Infinity;
+    for (const type of ['lab', 'workshop', 'garage', 'drill'] as const)
+      s.buildings.push({
+        ...{ id: s.nextId++, type, x: 5, z: 5, built: 1 },
+        ...{ wear: 0, on: true, upgrades: [] },
+      });
+    s.fuel = 0;
+    s.warmth = RULES.freezing - 1;
+    tick(s);
+    return s;
+  };
+  it('ozve sa raz a potom chvíľu mlčí', () => {
+    const s = cold();
+    expect(s.cards).toEqual(['freeze']);
+    decide(s, 2);
+    for (let i = 0; i < 5 / STEP; i++) tick(s);
+    expect(s.cards).toEqual([]);
+  });
+  it('vypínanie začne pohodlím a vrt nechá na koniec', () => {
+    const s = cold();
+    decide(s, 1);
+    const on = (type: BuildingType) => s.buildings.find((b) => b.type === type)!.on;
+    expect(on('workshop')).toBe(false);
+    if (on('drill')) expect(power(s).used).toBeLessThanOrEqual(power(s).made);
+  });
+  it('nafta z nádrže stanicu zohreje', () => {
+    const s = cold();
+    s.fuel = 50;
+    const before = s.warmth;
+    decide(s, 0);
+    expect([s.fuel, s.warmth]).toEqual([10, before + 40]);
   });
 });

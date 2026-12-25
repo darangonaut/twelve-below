@@ -1,6 +1,6 @@
 import { CARGO, EXPEDITION, PLOT, RULES, SUSPECTS, type NoteId } from './data';
 import { random } from './random';
-import { crew, fill, season, type Station } from './station';
+import { crew, fill, saveEnergy, season, type Station } from './station';
 
 export const EVENTS = [
   'flu',
@@ -71,6 +71,8 @@ export type CardId =
   /** Dvojica z výpravy zaspala v pomalom ľade; `late` = nestihli sme to. */
   | 'stray'
   | 'late'
+  /** Stanica mrzne, treba sa rozhodnúť hneď. */
+  | 'freeze'
   | 'hold'
   | 'metal'
   | 'plan'
@@ -324,6 +326,11 @@ export const CARDS: Record<CardId, Option[]> = {
     { apply: harden },
   ],
   late: [{ apply: harden }],
+  freeze: [
+    { fuel: 40, apply: (s) => void (s.warmth = Math.min(100, s.warmth + 40)) },
+    { apply: saveEnergy },
+    {},
+  ],
   flu: [{ apply: rest(2, 45) }, { apply: (s) => void (s.warmth = Math.max(5, s.warmth - 30)) }],
   neighbour: [
     { fuel: 15, apply: (s) => void s.parcels.push({ at: s.time + 60, material: 45, fuel: 0 }) },

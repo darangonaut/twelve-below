@@ -146,6 +146,8 @@ export interface Station {
   cards: CardId[];
   deck: CardId[];
   eventAt: number;
+  /** Odkedy sa smie znova ozvať poplach pri mrznutí. */
+  freezeAt: number;
   /** Drobná ponuka, ktorá čaká na hráča. */
   offer: { id: CardId; until: number } | null;
   sick: { people: number; until: number };
@@ -245,6 +247,7 @@ export function newStation(seed: number): Station {
     cards: [],
     deck: [],
     eventAt: RULES.firstEvent,
+    freezeAt: 0,
     offer: null,
     sick: { people: 0, until: 0 },
     parcels: [],
@@ -432,6 +435,18 @@ export function toggle(s: Station, id: number): boolean {
   if (!b || !canSwitch(s, b)) return false;
   b.on = !b.on;
   return true;
+}
+
+/** Čo sa pri nedostatku energie vypína skôr: najprv pohodlie, vrt až nakoniec. */
+const SPARE: BuildingType[] = ['workshop', 'garage', 'lab', 'mast', 'melter', 'drill'];
+/** Vypína budovy, kým energia nevystačí alebo už niet čo vypnúť. */
+export function saveEnergy(s: Station) {
+  for (const type of SPARE)
+    for (const b of s.buildings) {
+      const { made, used } = power(s);
+      if (used <= made) return;
+      if (b.type === type && b.on && working(b)) b.on = false;
+    }
 }
 
 const inside = (b: { x: number; z: number; w: number; d: number }, x: number, z: number) =>
@@ -843,6 +858,11 @@ export function tick(s: Station) {
     s.warmth = 0;
     s.over = 'lost';
     return;
+  }
+
+  if (efficiency < 1 && s.warmth < RULES.freezing && s.time >= s.freezeAt) {
+    s.freezeAt = s.time + RULES.freezeRest;
+    s.cards.push('freeze');
   }
 
   for (const b of s.buildings) {

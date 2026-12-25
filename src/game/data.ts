@@ -50,6 +50,9 @@ export const RULES = {
   eventGap: [55, 75],
   /** Po každom rozhodnutí je aspoň toľko sekúnd pokoj, príhody tak vypĺňajú ticho medzi nálezmi. */
   eventRest: 25,
+  /** Pod koľkými percentami tepla sa hra zastaví a spýta, čo ďalej, a ako dlho potom mlčí. */
+  freezing: 55,
+  freezeRest: 240,
   /** Koľko sekúnd čaká drobná ponuka, kým sama zmizne. */
   offerTime: 45,
   /** Na koľko políčok sa budova prichytí k voľnému miestu; vrtná veža a tavič idú k anomálii aj zďaleka. */

@@ -33,6 +33,7 @@ import {
   nextFind,
   idleVehicle,
   power,
+  repairCost,
   ready,
   season,
   solved,
@@ -784,6 +785,21 @@ export const CARDS: Record<CardId, CardText> = {
     text: 'Prišli sme neskoro. Dvojica ostala za stenou ľadu, no dýcha. Možno sa k dverám dostanú sami.',
     options: [{ label: 'Pokračovať', effect: less((loss) => loss) }],
   },
+  freeze: {
+    title: 'Stanica mrzne',
+    text: (s) => {
+      const broken = s.buildings.some((b) => b.type === 'generator' && b.wear >= 1);
+      return `Voda v pohároch dostáva ľadovú kôrku. Chýba energia: ${lacking(s)}. ${broken ? 'Generátor je pokazený, jeho oprava pomôže najviac.' : s.fuel <= 0 ? 'Generátory stoja bez paliva.' : 'Treba nový zdroj, alebo menej budov.'} Keď teplo klesne na nulu, musíme odísť.`;
+    },
+    options: [
+      { label: 'Kúriť naftou z nádrže', effect: '−40 paliva, +40 % tepla; energia chýba ďalej' },
+      {
+        label: 'Vypnúť, čo sa dá',
+        effect: 'budovy sa vypínajú, kým energia nevystačí; vrt a tavič až nakoniec',
+      },
+      { label: 'Vyriešim to inak', effect: 'nič sa nezmení' },
+    ],
+  },
   flu: {
     title: 'Chrípka na stanici',
     text: 'Dvaja ľudia majú horúčku. Lekárka ich chce nechať v posteli, ale práce je veľa.',
@@ -871,7 +887,7 @@ export function ending(s: Station): { title: string; text: string } {
   if (s.over === 'lost')
     return {
       title: 'Stanicu sme opustili',
-      text: 'V budovách mrzla voda v pohároch a nebolo čím kúriť. Vrtuľník odviezol všetkých do bezpečia. Dole niekto ďalej počíta do troch.',
+      text: 'Energia došla a v budovách zamrzla voda v pohároch. Vrtuľník odviezol všetkých do bezpečia. Dole niekto ďalej počíta do troch.',
     };
   if (s.over === 'stay')
     return {
@@ -991,6 +1007,12 @@ export interface Task {
   building?: Station['buildings'][number];
 }
 
+/** Koľko energie chýba. */
+const lacking = (s: Station) => {
+  const { made, used } = power(s);
+  return Math.max(0, Math.ceil(used - made));
+};
+
 /** Najvážnejšia hrozba, má prednosť pred úlohou. */
 export function threat(s: Station): Task | null {
   const { made, used } = power(s);
@@ -1020,14 +1042,14 @@ export function threat(s: Station): Task | null {
   if (used > made && dead)
     return {
       building: dead,
-      title: 'Generátor je pokazený',
-      text: 'Chýba energia a stanica bude chladnúť. Treba ho opraviť.',
+      title: `Pokazený generátor, chýba energia ${lacking(s)}`,
+      text: `Stanica chladne. Oprava stojí ${Math.ceil(repairCost(s, dead))} materiálu.`,
       urgent,
     };
   if (used > made && s.warmth < 97)
     return {
-      title: 'Stanica chladne',
-      text: 'Chýba energia. Pridaj zdroj, vylepši ten, čo máš, alebo niečo vypni.',
+      title: `Mrzneme, chýba energia ${lacking(s)}`,
+      text: 'Pridaj zdroj, vylepši ten, čo máš, alebo niečo vypni.',
       urgent,
     };
   if (crew(s).free < 0)
@@ -1039,7 +1061,7 @@ export function threat(s: Station): Task | null {
   if (s.layer > 0 && !drillStop(s) && ready(s, 'drill') > 0 && s.material < 1)
     return {
       title: 'Došli náhradné vrtáky',
-      text: 'Bez materiálu ide vrt o polovicu pomalšie. Objednaj ho, alebo choď po zásoby pod ľad.',
+      text: `Bez materiálu ide vrt o polovicu pomalšie. ${winter ? 'Vrtuľník v zime nelieta, zásoby sú pod ľadom alebo ich nájde vysielač.' : 'Objednaj ho vrtuľníkom, alebo choď po zásoby pod ľad.'}`,
       urgent,
     };
   if (s.strayUntil !== null)
@@ -1186,11 +1208,11 @@ function current(s: Station): Task {
   }
   const { progress, left } = nextFind(s);
   return {
-    title: `${s.layer === 1 ? 'Tavíme kov' : 'Vŕtame'}, ${Math.floor(s.drilled * DEPTH)} m${s.layer === 2 && short(s) > 0 ? `, chýbajú postele: ${short(s)}` : ''}`,
+    title: `${s.layer === 1 ? 'Tavíme' : 'Vŕtame'}, ${contact(s) && short(s) > 0 ? `chýbajú postele: ${short(s)}` : `nález o ${clock(left)}`}`,
     text:
       contact(s) && s.trust > places(s)
-        ? `Ďalší nález o ${clock(left)}. Miesto máme len pre ${places(s)} z ${s.trust} ľudí, ktorí nám veria. Postelí je toľko, koľko je voľných ľudí posádky: pomôže ubytovňa alebo automatizácia.`
-        : `Ďalší nález o ${clock(left)}.${['', ' Vrtáky sa o kov lámu a tavič páli naftu.', ' Vrtáky sa lámu, berú materiál.'][s.layer]}`,
+        ? `Sme v hĺbke ${Math.floor(s.drilled * DEPTH)} m, ďalší nález o ${clock(left)}. Miesto máme len pre ${places(s)} z ${s.trust} ľudí, ktorí nám veria. Postelí je toľko, koľko je voľných ľudí posádky: pomôže ubytovňa alebo automatizácia.`
+        : `Sme v hĺbke ${Math.floor(s.drilled * DEPTH)} m.${['', ' Vrtáky sa o kov lámu a tavič páli naftu.', ' Vrtáky sa lámu, berú materiál.'][s.layer]}`,
     progress,
   };
 }

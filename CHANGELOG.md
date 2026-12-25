@@ -6,6 +6,8 @@
 - Spiace dvojice sú tri a každá je v inej chodbe. Na zvyšných piatich ľuďoch záleží o to viac.
 - Keď už teplo na návrat nestačí, tlačidlo pod ľadom to povie rovno.
 - Kratšie texty pri voľbách.
+- Keď stanica začne mrznúť, hra sa zastaví, povie, koľko energie chýba, a dá na výber, čo s tým.
+- Pri vŕtaní vidno rovno v nadpise, kedy príde ďalší nález alebo koľko postelí chýba.
 
 ## 26. december 2026: Stavanie bez hľadania
 

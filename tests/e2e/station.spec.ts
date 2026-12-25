@@ -237,7 +237,7 @@ test('druhá vlna: tábor, tavič a zhodené zásoby', async ({ page }) => {
     );
   });
   await expect(page.getByText('Je tam niekto?')).toBeVisible();
-  await expect(page.getByText(/Tavíme kov/)).toBeVisible();
+  await expect(page.getByText(/Tavíme, nález/)).toBeVisible();
   await expect(page.getByText(/Ďalší nález o/)).toBeVisible();
   await expect(page.getByText(/Teraz zachránime/)).toBeVisible();
   // Oddialenie, aby bolo vidno celé okolie.
@@ -413,6 +413,11 @@ test('zima a chladnúca stanica', async ({ page }) => {
     s.fuel = 0;
     s.warmth = 45;
   });
+  await expect(page.locator('dialog')).toContainText('Stanica mrzne');
+  await expect(button(page, /Kúriť naftou/)).toBeDisabled();
+  await page.screenshot({ path: 'test-results/mrzneme.png' });
+  await button(page, /Vyriešim to inak/).click();
+
   await expect(page.getByText('Došlo palivo')).toBeVisible();
   await page.waitForTimeout(4500);
   await page.screenshot({ path: 'test-results/winter.png' });

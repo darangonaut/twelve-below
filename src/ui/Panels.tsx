@@ -141,7 +141,7 @@ export function Flight({ s, open, onOpen, onChange }: FlightProps) {
   return (
     <section className={open ? 'flight open' : 'flight'}>
       <button type="button" className="fold" aria-expanded={open} onClick={onOpen}>
-        <b>Vrtuľník {left === null ? 'v lete' : clock(left)}</b>
+        <b>Vrtuľník {left === null ? 'až po zime' : clock(left)}</b>
         <span>{CARGO_NAMES[s.cargo]}</span>
       </button>
       <h3>
