@@ -1,4 +1,4 @@
-import { CARGO, RULES, type FindId } from './data';
+import { CARGO, EXPEDITION, RULES, type NoteId } from './data';
 import { random } from './random';
 import type { Station } from './station';
 
@@ -19,9 +19,10 @@ export const EVENTS = [
   'tired',
 ] as const;
 export type CardId =
-  | FindId
+  | NoteId
   | (typeof EVENTS)[number]
-  /** Predely príbehu: prvá vrstva, plán tavenia, dutina a koniec. */
+  /** Predely príbehu: úvod, prvá vrstva, plán tavenia, dutina a koniec. */
+  | 'intro'
   | 'metal'
   | 'plan'
   | 'hollow'
@@ -45,6 +46,11 @@ const rest = (people: number, seconds: number) => (s: Station) => {
   s.sick = { people, until: s.time + seconds };
 };
 
+/** Koľko ľudí z výpravy nám verí. Na konci vyjdú von len oni. */
+const trust = (people: number) => (s: Station) => {
+  s.trust = Math.max(0, Math.min(EXPEDITION, s.trust + people));
+};
+
 /** `material` a `fuel` sú cena voľby. Každá karta má aspoň jednu voľbu zadarmo. */
 export const CARDS: Record<CardId, Option[]> = {
   cache: [{ apply: gain(25, 0) }, { apply: (s) => void (s.perks.maps = true) }],
@@ -58,10 +64,47 @@ export const CARDS: Record<CardId, Option[]> = {
         s.material += 70;
         s.tremors++;
         damage(s, 0.6);
+        trust(-1)(s);
       },
     },
     {},
   ],
+  intro: [{}],
+  glove: [{ apply: (s) => void (s.perks.eva = true) }, { apply: gain(30, 0) }],
+  steps: [{ apply: trust(1) }, { apply: gain(30, 0) }],
+  lamp: [{ fuel: 10, apply: trust(1) }, {}],
+  knock: [{ apply: (s) => trust(s.perks.eva ? 4 : 2)(s) }, {}],
+  slow: [{ material: 15, apply: trust(2) }, {}],
+  list: [
+    {
+      material: 20,
+      apply: (s) => {
+        s.perks.warned = true;
+        trust(1)(s);
+      },
+    },
+    { apply: (s) => void (s.perks.warned = true) },
+  ],
+  photo: [
+    { apply: trust(1) },
+    {
+      apply: (s) => {
+        s.material += 40;
+        trust(-1)(s);
+      },
+    },
+  ],
+  cable: [
+    {
+      apply: (s) => {
+        s.tremors++;
+        damage(s, 0.4);
+        trust(2)(s);
+      },
+    },
+    {},
+  ],
+  door: [{ fuel: 25, apply: trust(1) }, {}],
   anomaly: [{}],
   metal: [{ apply: (s) => void (s.perks.sample = true) }, { apply: gain(40, 0) }],
   plan: [{}],
@@ -156,9 +199,9 @@ export const CARDS: Record<CardId, Option[]> = {
   ],
   tired: [{ apply: rest(3, 40) }, { material: 25 }],
   final: [
-    { apply: (s) => void (s.over = 'open') },
+    { apply: (s) => void (s.over = 'home') },
+    { apply: (s) => void (s.over = 'stay') },
     { apply: (s) => void (s.over = 'seal') },
-    { apply: (s) => void (s.over = 'report') },
   ],
 };
 
@@ -179,6 +222,8 @@ export function decide(s: Station, index: number): boolean {
 /** Otras z vrtu poškodí všetko; kus kovu v sieti a nespevnená dutina ho zosilnia. */
 export function tremor(s: Station) {
   s.tremors++;
+  // Výprava poprosila, aby sme nevŕtali naplno.
+  if (s.perks.warned && s.drilling === 'full') trust(-1)(s);
   damage(
     s,
     RULES.tremorWear[s.drilling] *

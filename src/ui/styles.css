@@ -172,6 +172,11 @@ aside > :not(.diary) {
 .diary {
   padding: 0.8rem 1.1rem 0.9rem;
 }
+.task small {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #ffd84a;
+}
 .task p {
   margin-top: 0.2rem;
 }
@@ -200,7 +205,17 @@ progress::-moz-progress-bar {
   min-height: 0;
   overflow-y: auto;
   display: grid;
+  grid-auto-rows: max-content;
   gap: 4px;
+}
+.diary h3 small {
+  display: block;
+  font-size: 0.85rem;
+  color: #ffd84a;
+}
+.trust {
+  font-weight: 600;
+  color: #ffd84a;
 }
 .diary button {
   text-align: left;

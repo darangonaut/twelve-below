@@ -10,6 +10,10 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
   Boti sú šikovnejší než ľudia: keď autor povie, že je hra ťažká, uber. Hra sa nesmie zaseknúť bez výhry aj prehry.
   Každá vyhratá hra má mať aspoň 20 minút herného času (želanie autora, stráži to test).
 - Príbeh má päť častí: 3 signály → vrt po kov → ďalšie 3 signály → tavič → dutina a koniec. Vrstvu drží `layer`.
+- Cieľ hry: nájsť výpravu z roku 1958 a priviesť domov všetkých jedenásť. Dole ide čas asi 12 000× pomalšie,
+  pre nich prešli dva dni a hučanie je ich spomalený hlas. Nové texty s tým musia sedieť.
+  `trust` = koľko ľudí nám verí, toľko ich na konci vyjde. Pred nálezom `knock` hra neprezradí, že niekto žije.
+- Po každej desatine vrtu príde nález zo `STORY`. Hra nemá mať dlhé čakanie bez príbehu.
 - Rozhodnutia sú v `src/game/cards.ts`, ich texty v `src/ui/texts.ts`. Každá karta musí mať voľbu zadarmo
   a text musí presne sedieť s následkom.
 - Nikto nezomrie, prehra je evakuácia.

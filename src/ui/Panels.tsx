@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { CARDS as RULES_OF, affordable, type CardId } from '@/game/cards';
-import { CARGO, type Cargo } from '@/game/data';
+import { CARGO, type Cargo, DEPTH, EXPEDITION, STORY } from '@/game/data';
 import {
   canRemove,
   canSwitch,
@@ -14,7 +14,16 @@ import {
   type Building,
   type Station,
 } from '@/game/station';
-import { BUILDINGS, CARDS, CARGO_NAMES, ENDINGS, cargoText, clock } from './texts';
+import {
+  BUILDINGS,
+  CARDS,
+  CARGO_NAMES,
+  ending,
+  cargoText,
+  clock,
+  contact,
+  trustText,
+} from './texts';
 
 function Stat({
   label,
@@ -49,7 +58,11 @@ export function Stats({ s }: { s: Station }) {
         <path d="M3 7l9 5l9-5M12 12v10" stroke="#8a6b0f" strokeWidth="1.6" fill="none" />
       </Stat>
       <Stat
-        label={use > 0 && s.fuel > 0 ? `Palivo na ${clock(s.fuel / use)}` : 'Palivo'}
+        label={
+          use > 0 && s.fuel > 0 && s.fuel / use < 600
+            ? `Palivo na ${clock(s.fuel / use)}`
+            : 'Palivo'
+        }
         value={String(Math.ceil(s.fuel))}
         bad={s.fuel < 12}
       >
@@ -216,6 +229,8 @@ function Dialog({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+const isStory = (id: CardId) => id === 'final' || STORY.some((one) => one === id);
+
 export function CardDialog({
   s,
   id,
@@ -230,6 +245,7 @@ export function CardDialog({
     <Dialog label={title}>
       <h2>{title}</h2>
       <p>{text}</p>
+      {contact(s) && isStory(id) && <p className="trust">{trustText(s)}</p>}
       <div className="options">
         {RULES_OF[id].map((rule, i) => {
           const can = affordable(s, rule);
@@ -269,7 +285,7 @@ export function NoteDialog({
 }
 
 export function EndDialog({ s, onRestart }: { s: Station; onRestart: () => void }) {
-  const { title, text } = ENDINGS[s.over!];
+  const { title, text } = ending(s);
   const winters = season(s).year + (season(s).winter ? 1 : 0);
   return (
     <Dialog label={title}>
@@ -285,8 +301,12 @@ export function EndDialog({ s, onRestart }: { s: Station; onRestart: () => void 
           <dd>{winters}</dd>
         </div>
         <div>
-          <dt>Vrt</dt>
-          <dd>{Math.floor(s.drilled * 100)} %</dd>
+          <dt>{s.over === 'home' ? 'Zachránení' : 'Hĺbka'}</dt>
+          <dd>
+            {s.over === 'home'
+              ? `${s.trust} z ${EXPEDITION}`
+              : `${Math.floor(s.drilled * DEPTH)} m`}
+          </dd>
         </div>
       </dl>
       <button type="button" className="main" onClick={onRestart}>

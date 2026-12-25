@@ -5,16 +5,18 @@ import {
   SPECS,
   type BuildingType,
   type Cargo,
-  LAYERS,
   SIGNALS,
   isDrop,
-  type FindId,
+  type NoteId,
+  DEPTH,
+  EXPEDITION,
   type SiteId,
 } from '@/game/data';
 import {
   crew,
   drillStop,
   fuelUse,
+  nextFind,
   idleVehicle,
   power,
   ready,
@@ -76,14 +78,14 @@ export const MARKERS: Record<SiteId, string> = {
   dropEast: 'Zhodené palivo',
 };
 
-export const SITES: Record<FindId, { title: string; text: string }> = {
+export const NOTES: Record<NoteId, { title: string; text: string }> = {
   cache: {
     title: 'Debny z roku 1958',
-    text: 'V snehu ležali zásoby výpravy, o ktorej nie je zmienka v žiadnom archíve. V denníku je posledná veta: „Ľad pod táborom v noci hučí.“',
+    text: 'Zásoby stratenej výpravy, nedotknuté. V denníku vedúcej Ireny je posledná veta: „Ľad pod táborom v noci hučí. Zajtra ideme dole.“',
   },
   wreck: {
     title: 'Opustené vozidlo',
-    text: 'Motor je v poriadku a kľúč ostal v zapaľovaní. Posádka jednoducho vystúpila a odišla pešo. V kabíne je mapa s krížikom juhovýchodne od nás.',
+    text: 'Motor je v poriadku a kľúč ostal v zapaľovaní. Jedenásť ľudí jednoducho vystúpilo a odišlo pešo. V kabíne je mapa s krížikom juhovýchodne od nás.',
   },
   shard: {
     title: 'Kus kovu',
@@ -91,15 +93,51 @@ export const SITES: Record<FindId, { title: string; text: string }> = {
   },
   camp: {
     title: 'Tábor bez ľudí',
-    text: 'Stany stoja, ako by ich opustili pred hodinou, a kachle sú ešte vlažné. Na stole leží rozohraná partia šachu. Dátum na novinách: 3. marca 1958.',
+    text: 'Stany stoja, ako by ich opustili pred hodinou, a kachle sú ešte vlažné. Na stole je rozohraná partia šachu. V kalendári je posledný preškrtnutý deň 2. marec 1958.',
   },
   antenna: {
-    title: 'Anténa, ktorá nevysiela von',
-    text: 'Je otočená dole, do ľadu. Na páske je päťdesiat rokov toho istého hučania a každý rok o niečo rýchlejšieho.',
+    title: 'Hučanie je hlas',
+    text: 'Anténa mieri dole, do ľadu, a na páske sú desiatky rokov hučania. Eva ju pustila dvanásťtisíckrát rýchlejšie a všetci stíchli. Je to muž. Počíta do troch a znova od začiatku.',
   },
   pod: {
     title: 'Zavretá schránka',
-    text: 'Je veľká ako auto a zvnútra niečo pravidelne ťuká. Kov je ten istý, na akom sa zastavil náš vrták.',
+    text: 'Je veľká ako auto a na veku má kriedou napísané: „Pre tých, čo prídu po nás. Neotvárať, kým nezaklopeme.“ Kov je ten istý, na akom sa zastavil náš vrták.',
+  },
+  glove: {
+    title: 'Rukavica v ľade',
+    text: 'Uprostred ľadového jadra je zamrznutá rukavica. V podšívke sú vyšité písmená A. B. Eva ich spoznala hneď. Vyšívala ich jej babka.',
+  },
+  steps: {
+    title: 'Schody',
+    text: 'Vedľa vrtu sú v ľade vysekané schody, široké akurát pre jedného. Stopy na nich vedú len dole. Je ich jedenásť párov.',
+  },
+  lamp: {
+    title: 'Lampa, ktorá svieti',
+    text: 'V bočnej chodbe visí petrolejka a horí. Nikto z nás ju nezapálil. Podľa hladiny petroleja svieti asi dva dni.',
+  },
+  knock: {
+    title: 'Niekto klope',
+    text: 'Vypli sme tavič a vtedy sme to počuli. Tri údery do kovu, ticho, tri údery. Medzi prvým a druhým ubehlo dvadsať minút.',
+  },
+  slow: {
+    title: 'Hodiny dole meškajú',
+    text: 'Spustili sme do vrtu hodinky. Hore prešla hodina, na nich neprešla ani sekunda. Pre výpravu dole je stále marec 1958. Zišli tam predvčerom.',
+  },
+  list: {
+    title: 'Zoznam mien',
+    text: 'Vo vytavenom kove bola plechovka s papierom. Jedenásť mien, pri každom jedlo na tri dni, a dole vetička: „Keby nás niekto hľadal, nevŕtajte naplno. Všetko sa tu trasie.“ Odteraz ich každý otras pri vŕtaní naplno vystraší.',
+  },
+  photo: {
+    title: 'Kamera ich vidí',
+    text: 'Stoja v kruhu a pozerajú hore do nášho svetla. Nehýbu sa. Až na zábere z ďalšieho dňa má Irena ruku o kúsok vyššie. Zakrýva si oči.',
+  },
+  cable: {
+    title: 'Prvá veta',
+    text: 'Spustili sme dole mikrofón a dva dni skladali jednu vetu. Je od Antona, Evinho deda. „Kto ste? Včera tu ešte nikto nebol.“',
+  },
+  door: {
+    title: 'Dvere sa zatvárajú',
+    text: 'Hučanie sa zrýchľuje, lebo čas dole dobieha ten náš. Keď sa stretnú, dvere sa zavrú navždy. Tam dole im začína byť zima.',
   },
   anomaly: {
     title: 'Všetko ukazuje na jedno miesto',
@@ -124,7 +162,7 @@ interface CardText {
   text: string;
   options: { label: string; effect: string }[];
 }
-const found = (id: FindId) => ({ title: SITES[id].title, text: SITES[id].text });
+const found = (id: NoteId) => ({ title: NOTES[id].title, text: NOTES[id].text });
 
 export const CARDS: Record<CardId, CardText> = {
   cache: {
@@ -175,7 +213,10 @@ export const CARDS: Record<CardId, CardText> = {
   pod: {
     ...found('pod'),
     options: [
-      { label: 'Otvoriť schránku', effect: '+70 materiálu, ale príde silný otras' },
+      {
+        label: 'Otvoriť schránku',
+        effect: '+70 materiálu, ale príde silný otras a stojí nás to dôveru jedného človeka',
+      },
       { label: 'Nechať ju zavretú', effect: 'nič sa nezmení' },
     ],
   },
@@ -194,7 +235,7 @@ export const CARDS: Record<CardId, CardText> = {
   },
   hollow: {
     title: 'Pod kovom je dutina',
-    text: 'Kamera zišla do tmy a svetlo nenašlo stenu. Strop nad dutinou praská. Posledná vrstva bude najhoršia.',
+    text: 'Kamera zišla do tmy a hlboko pod ňou svieti jedenásť malých svetiel. Strop nad dutinou praská. Posledná vrstva bude najhoršia.',
     options: [
       { label: 'Spevniť strop', effect: '−40 materiálu, otrasy ostanú rovnaké' },
       { label: 'Vŕtať hneď ďalej', effect: 'otrasy v poslednej vrstve budú o 40 % silnejšie' },
@@ -256,6 +297,83 @@ export const CARDS: Record<CardId, CardText> = {
       { label: 'Zlepšiť ubytovanie', effect: '−25 materiálu' },
     ],
   },
+  intro: {
+    title: 'Jedenásť ľudí a žiadna stopa',
+    text: 'V marci 1958 tu zmizla celá výprava. Nikto nenašiel telá, tábor ani jedinú správu. Eva z našej posádky je vnučka ich radistu Antona. Nájdi ich, zisti, čo sa stalo, a ak sa ešte dá, priveď ich domov.',
+    options: [{ label: 'Začať pátrať', effect: 'najprv treba postaviť vysielač' }],
+  },
+  glove: {
+    ...found('glove'),
+    options: [
+      { label: 'Nechať ju Eve', effect: 'Eva sa začne učiť dedovu morzeovku, neskôr sa zíde' },
+      { label: 'Poslať ju ústavu', effect: '+30 materiálu' },
+    ],
+  },
+  steps: {
+    ...found('steps'),
+    options: [
+      { label: 'Obísť ich', effect: 'schody ostanú celé, neskôr sa zídu' },
+      { label: 'Rozobrať výstuhy', effect: '+30 materiálu' },
+    ],
+  },
+  lamp: {
+    ...found('lamp'),
+    options: [
+      { label: 'Doliať petrolej', effect: '−10 paliva, niekomu tam dole ostane svetlo' },
+      { label: 'Nechať ju tak', effect: 'nič sa nezmení' },
+    ],
+  },
+  knock: {
+    ...found('knock'),
+    options: [
+      {
+        label: 'Zaklopať späť',
+        effect: 'uveria nám dvaja ľudia, a ak má Eva dedovu rukavicu, až štyria',
+      },
+      { label: 'Neodpovedať', effect: 'nič sa nezmení' },
+    ],
+  },
+  slow: {
+    ...found('slow'),
+    options: [
+      {
+        label: 'Poslať im dnešné noviny',
+        effect: '−15 materiálu na puzdro, uveria nám ďalší dvaja',
+      },
+      { label: 'Zatiaľ im to nehovoriť', effect: 'nič sa nezmení' },
+    ],
+  },
+  list: {
+    ...found('list'),
+    options: [
+      { label: 'Spustiť im jedlo', effect: '−20 materiálu, uverí nám ďalší človek' },
+      { label: 'Vŕtať ďalej', effect: 'nič nestojí ani nepridá' },
+    ],
+  },
+  photo: {
+    ...found('photo'),
+    options: [
+      { label: 'Zhasnúť reflektor', effect: 'uverí nám ďalší človek' },
+      {
+        label: 'Svietiť a predať zábery',
+        effect: '+40 materiálu, jeden človek nám prestane veriť',
+      },
+    ],
+  },
+  cable: {
+    ...found('cable'),
+    options: [
+      { label: 'Povedať im pravdu', effect: 'uveria nám ďalší dvaja, ale príde otras' },
+      { label: 'Povedať len, že ideme', effect: 'nič sa nezmení' },
+    ],
+  },
+  door: {
+    ...found('door'),
+    options: [
+      { label: 'Spustiť im kachle', effect: '−25 paliva, uverí nám ďalší človek' },
+      { label: 'Len vŕtať', effect: 'nič sa nezmení' },
+    ],
+  },
   flu: {
     title: 'Chrípka na stanici',
     text: 'Dvaja ľudia majú horúčku. Lekárka ich chce nechať v posteli, ale práce je veľa.',
@@ -315,33 +433,55 @@ export const CARDS: Record<CardId, CardText> = {
   },
   final: {
     title: 'Toto nepostavili ľudia',
-    text: 'Vrták sa zastavil v štyridsiatich metroch. Ľad okolo sa začal topiť sám a z hĺbky sa vynoril trup bez jediného zvaru. V oknách sa rozsvietilo svetlo. Všetci čakajú, čo povieš.',
+    text: 'Z ľadu sa vynoril trup bez jediného zvaru. V strede má dvere a za nimi stojí výprava z roku 1958. O pár minút sa dvere zavrú a znova sa už neotvoria.',
     options: [
-      { label: 'Otvoriť ho', effect: 'ideme dnu, hneď a sami' },
-      { label: 'Zasypať vrt', effect: 'niektoré veci majú ostať pod ľadom' },
-      { label: 'Povedať to svetu', effect: 'pošleme správu všetkým staniciam' },
+      { label: 'Priviesť ich domov', effect: 'von vyjde každý, kto nám verí' },
+      { label: 'Zísť za nimi', effect: 'dvere sa zavrú a my ostaneme s nimi' },
+      { label: 'Zavrieť dvere', effect: 'ostanú dole a svet sa o nich nedozvie' },
     ],
   },
 };
 
-export const ENDINGS: Record<NonNullable<Station['over']>, { title: string; text: string }> = {
-  lost: {
-    title: 'Stanicu sme opustili',
-    text: 'V budovách mrzla voda v pohároch a nebolo čím kúriť. Vrtuľník odviezol všetkých do bezpečia. Hučanie pod ľadom počuť ďalej.',
-  },
-  open: {
-    title: 'Dvere sa otvorili samy',
-    text: 'Vnútri bolo teplo a na stene mapa oblohy, na ktorej svietilo jediné miesto. Naša stanica. Posádka z roku 1958 tam nechala odkaz: „Meškáte.“',
-  },
-  seal: {
-    title: 'Vrt je zasypaný',
-    text: 'Do hlásenia sme napísali, že sme našli len skalu. Hučanie prestalo v tú istú noc. Odvtedy nám generátor ide aj bez paliva a nikto sa na to nepýta.',
-  },
-  report: {
-    title: 'Správa išla do sveta',
-    text: 'Do rána odpovedalo štyridsať staníc. Na poludnie pristálo prvé lietadlo. Večer prišla ešte jedna odpoveď, ktorá nevyšla zo Zeme.',
-  },
-};
+export function ending(s: Station): { title: string; text: string } {
+  if (s.over === 'lost')
+    return {
+      title: 'Stanicu sme opustili',
+      text: 'V budovách mrzla voda v pohároch a nebolo čím kúriť. Vrtuľník odviezol všetkých do bezpečia. Dole niekto ďalej počíta do troch.',
+    };
+  if (s.over === 'stay')
+    return {
+      title: 'Zišli sme za nimi',
+      text: 'Irena nám naliala čaj a Anton dlho držal Evu za ruky. Keď sme druhý deň otvorili dvere, stanicu nad nami prikrýval sneh z mnohých zím. Niekto na ne práve klopal.',
+    };
+  if (s.over === 'seal')
+    return {
+      title: 'Dvere ostali zavreté',
+      text: 'Do hlásenia sme napísali, že je tam len skala. Hučanie prestalo v tú istú noc. Eva s nami odvtedy neprehovorila.',
+    };
+  if (s.trust === EXPEDITION)
+    return {
+      title: 'Všetci sú doma',
+      text: 'Vyšli po schodoch všetci jedenásti a žmurkali do slnka. Anton sa Evy spýtal, či nevidela jeho dcéru, vraj má šesť rokov. „Čaká ťa,“ povedala Eva. „Má sedemdesiatštyri.“',
+    };
+  if (s.trust >= 6)
+    return {
+      title: 'Väčšina je doma',
+      text: 'Anton vyšiel prvý a Evu si pomýlil s jej babkou. Ostatní sa vo dverách zastavili. Neverili nám dosť, aby urobili posledný krok.',
+    };
+  if (s.trust > 0)
+    return {
+      title: 'Vyšlo ich len pár',
+      text: 'Tí, čo nám verili, prebehli von tesne pred koncom. Ostatní sa nás báli viac než tmy. Dvere sa zavreli a pod ľadom je ticho.',
+    };
+  return {
+    title: 'Nikto nevyšiel',
+    text: 'Volali sme na nich, kým sa dvere nezavreli. Stáli a pozerali na nás ako na cudzích. Nikdy sme im nepovedali, kto sme.',
+  };
+}
+
+/** Kým sa dole nikto neozval, hra neprezradí, že je komu veriť. */
+export const contact = (s: Station) => s.diary.includes('knock');
+export const trustText = (s: Station) => `Z výpravy nám verí ${s.trust} z ${EXPEDITION}`;
 
 export const clock = (seconds: number) => {
   const whole = Math.ceil(seconds);
@@ -413,6 +553,15 @@ export function threat(s: Station): Task | null {
   return null;
 }
 
+/** Otázka, na ktorú sa v danej časti hľadá odpoveď. */
+const CHAPTERS = [
+  'Kam zmizlo jedenásť ľudí?',
+  'Čo je pod ľadom?',
+  'Čo to dole hučí?',
+  'Je tam niekto?',
+  'Dostaneme ich domov?',
+];
+
 /** Čo má hráč práve robiť. Odvodené zo stavu, nič sa neukladá. */
 export function task(s: Station): Task {
   const step =
@@ -425,7 +574,7 @@ export function task(s: Station): Task {
             ? 4
             : 3
           : 5;
-  return { step: `Časť ${step} z 5`, ...current(s) };
+  return { step: `${step}/5 ${CHAPTERS[step - 1]}`, ...current(s) };
 }
 
 function current(s: Station): Task {
@@ -513,13 +662,10 @@ function current(s: Station): Task {
     );
     if (melter) return melter;
   }
-  const layer = `Vrstva ${s.layer + 1} z ${LAYERS}.`;
+  const { progress, left } = nextFind(s);
   return {
-    title: s.layer === 1 ? 'Tavíme kov' : 'Vŕtame',
-    text:
-      s.drilling === 'full'
-        ? `${layer} Naplno to ide o 40 % rýchlejšie, otrasy však viac ničia budovy.`
-        : `${layer} Otrasy sa opakujú, budovy maj radšej opravené.`,
-    progress: s.drilled,
+    title: `${s.layer === 1 ? 'Tavíme kov' : 'Vŕtame'}, ${Math.floor(s.drilled * DEPTH)} m`,
+    text: `Ďalší nález o ${clock(left)}.${s.drilling === 'full' ? ' Vŕtame naplno, otrasy viac ničia budovy.' : ''}`,
+    progress,
   };
 }

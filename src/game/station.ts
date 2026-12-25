@@ -2,6 +2,7 @@ import {
   BUILDABLE,
   CARGO,
   DROPS,
+  STORY,
   HABITAT_CREW,
   LAYERS,
   MAP,
@@ -17,6 +18,7 @@ import {
   type Cargo,
   isDrop,
   type FindId,
+  type NoteId,
   type SiteId,
 } from './data';
 import { EVENTS, tremor, type CardId } from './cards';
@@ -48,10 +50,19 @@ export interface Vehicle {
 
 /** Trvalé následky rozhodnutí. `plan` odomkne tavič. */
 export type Perk =
-  'maps' | 'vehicle' | 'shard' | 'stoves' | 'radio' | 'sample' | 'plan' | 'propped';
+  | 'maps'
+  | 'vehicle'
+  | 'shard'
+  | 'stoves'
+  | 'radio'
+  | 'sample'
+  | 'plan'
+  | 'propped'
+  | 'eva'
+  | 'warned';
 
 export interface Station {
-  version: 5;
+  version: 6;
   rng: number;
   time: number;
   /** O koľko sekúnd skôr príde zima, než mala. */
@@ -68,7 +79,9 @@ export interface Station {
   /** Vzorky, ktoré čakajú na laboratórium; prvá sa práve skúma. */
   samples: FindId[];
   analysis: number;
-  diary: FindId[];
+  diary: NoteId[];
+  /** Koľko ľudí z výpravy nám verí. */
+  trust: number;
   drilled: number;
   /** Práve vŕtaná vrstva 0–2. */
   layer: number;
@@ -83,7 +96,7 @@ export interface Station {
   sick: { people: number; until: number };
   parcels: { at: number; material: number; fuel: number }[];
   perks: Record<Perk, boolean>;
-  over: null | 'lost' | 'open' | 'seal' | 'report';
+  over: null | 'lost' | 'home' | 'stay' | 'seal';
   nextId: number;
 }
 
@@ -115,7 +128,7 @@ const building = (
 
 export function newStation(seed: number): Station {
   return {
-    version: 5,
+    version: 6,
     rng: seed,
     time: 0,
     shift: 0,
@@ -144,12 +157,13 @@ export function newStation(seed: number): Station {
     samples: [],
     analysis: 0,
     diary: [],
+    trust: 0,
     drilled: 0,
     layer: 0,
     drilling: 'careful',
     stormAt: 95,
     tremors: 0,
-    cards: [],
+    cards: ['intro'],
     deck: [],
     eventAt: RULES.firstEvent,
     sick: { people: 0, until: 0 },
@@ -163,6 +177,8 @@ export function newStation(seed: number): Station {
       sample: false,
       plan: false,
       propped: false,
+      eva: false,
+      warned: false,
     },
     over: null,
     nextId: 4,
@@ -549,6 +565,18 @@ export function drillStop(s: Station): 'plan' | 'melter' | null {
   return ready(s, 'melter') ? null : 'melter';
 }
 
+/** Cesta k ďalšiemu nálezu vo vrte: kde je a o koľko sekúnd tam pri tejto rýchlosti budeme. */
+export function nextFind(s: Station): { progress: number; left: number } {
+  const from = Math.floor(s.drilled / RULES.tremorEvery) * RULES.tremorEvery;
+  const start = Math.max(from, s.layer / LAYERS);
+  const end = Math.min(from + RULES.tremorEvery, (s.layer + 1) / LAYERS);
+  const rate = pace(s) * (s.drilling === 'full' ? RULES.fullSpeed : 1);
+  return {
+    progress: (s.drilled - start) / (end - start),
+    left: ((end - s.drilled) * RULES.drill) / rate,
+  };
+}
+
 function drill(s: Station, speed: number) {
   if (drillStop(s)) return;
   const before = s.drilled;
@@ -563,7 +591,12 @@ function drill(s: Station, speed: number) {
     if (s.layer < LAYERS - 1) s.layer++;
     return;
   }
-  if (Math.floor(s.drilled / RULES.tremorEvery) > Math.floor(before / RULES.tremorEvery)) tremor(s);
+  const step = Math.floor(s.drilled / RULES.tremorEvery);
+  if (step === Math.floor(before / RULES.tremorEvery)) return;
+  tremor(s);
+  const find = STORY[step - 1]!;
+  s.diary.push(find);
+  s.cards.push(find);
 }
 
 /** Jeden krok simulácie dlhý `STEP`. Kým čaká rozhodnutie, čas stojí. */

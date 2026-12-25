@@ -7,7 +7,9 @@ import {
   STEP,
   type BuildingType,
   isDrop,
-  type FindId,
+  type NoteId,
+  STORY,
+  SIGNALS,
   type SiteId,
 } from '@/game/data';
 import {
@@ -29,7 +31,16 @@ import {
 import { World, thumbnails } from '@/world/World';
 import { CardDialog, Detail, EndDialog, Flight, Forecast, NoteDialog, Stats } from './Panels';
 import { load, save } from './save';
-import { BUILDINGS, MARKERS, PLACE_PROBLEMS, SITES, task, threat } from './texts';
+import {
+  BUILDINGS,
+  MARKERS,
+  PLACE_PROBLEMS,
+  NOTES,
+  task,
+  threat,
+  contact,
+  trustText,
+} from './texts';
 
 const SPEEDS = [
   { value: 0, label: 'Pauza', icon: 'M7 5h4v14H7zM13 5h4v14h-4z' },
@@ -38,6 +49,9 @@ const SPEEDS = [
 ];
 /** Od tohto opotrebenia svieti pri budove značka. */
 const WORN = 0.6;
+
+/** Všetky zápisky: signály, anomália a nálezy z vrtu. */
+const CLUES = SIGNALS.length + 1 + STORY.length;
 
 const fresh = () => newStation(crypto.getRandomValues(new Uint32Array(1))[0]!);
 const loadOnce = { station: null as Station | null };
@@ -54,8 +68,9 @@ export function App() {
   const [images, setImages] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [note, setNote] = useState<FindId | null>(null);
+  const [note, setNote] = useState<NoteId | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const [ended, setEnded] = useState(false);
   const refresh = useCallback(() => redraw((n) => n + 1), []);
 
   const choose = useCallback(
@@ -148,6 +163,13 @@ export function App() {
     const timer = window.setTimeout(() => setRevealed(true), 5000);
     return () => window.clearTimeout(timer);
   }, [finale]);
+  const rescued = s.over === 'home';
+  useEffect(() => {
+    if (!rescued) return;
+    // Najprv nech vidno, kto vyšiel von.
+    const timer = window.setTimeout(() => setEnded(true), 6500);
+    return () => window.clearTimeout(timer);
+  }, [rescued]);
 
   const marker =
     (key: string, x: number, z: number, y = 3.4, pinned = true) =>
@@ -169,6 +191,7 @@ export function App() {
     save(station.current);
     speed.current = 1;
     setRevealed(false);
+    setEnded(false);
     world.current?.focus(23, 23.5);
     choose(null);
   };
@@ -270,12 +293,16 @@ export function App() {
         />
         {s.diary.length > 0 && (
           <section className="diary">
-            <h3>Denník</h3>
+            <h3>
+              Pátranie: {s.diary.length} z {CLUES} stôp
+              {contact(s) && <small>{trustText(s)}</small>}
+            </h3>
             {s.diary
               .filter((id) => !s.cards.includes(id))
+              .reverse()
               .map((id) => (
                 <button key={id} type="button" onClick={() => setNote(id)}>
-                  {SITES[id].title}
+                  {NOTES[id].title}
                 </button>
               ))}
           </section>
@@ -366,12 +393,12 @@ export function App() {
       )}
       {note && (
         <NoteDialog
-          title={SITES[note].title}
-          text={SITES[note].text}
+          title={NOTES[note].title}
+          text={NOTES[note].text}
           onClose={() => setNote(null)}
         />
       )}
-      {s.over && <EndDialog s={s} onRestart={restart} />}
+      {s.over && (s.over !== 'home' || ended) && <EndDialog s={s} onRestart={restart} />}
     </div>
   );
 }

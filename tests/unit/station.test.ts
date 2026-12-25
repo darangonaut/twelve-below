@@ -1,7 +1,17 @@
-import { threat } from '@/ui/texts';
+import { ending, threat } from '@/ui/texts';
 import { describe, expect, it } from 'vitest';
-import { CARDS, affordable, decide, type CardId } from '@/game/cards';
-import { CARGO, CENTRE, PARKING, RULES, SIGNALS, SITES, SPECS, STEP } from '@/game/data';
+import { CARDS, affordable, decide, tremor, type CardId } from '@/game/cards';
+import {
+  CARGO,
+  CENTRE,
+  EXPEDITION,
+  PARKING,
+  RULES,
+  SIGNALS,
+  SITES,
+  SPECS,
+  STEP,
+} from '@/game/data';
 import { buildable, driveable, height } from '@/game/ground';
 import {
   buildingAt,
@@ -11,6 +21,7 @@ import {
   fuelUse,
   flight,
   newStation,
+  nextFind,
   output,
   pace,
   place,
@@ -34,6 +45,7 @@ import { build, play, run } from '../bot';
 /** Pokojná stanica bez príhod a búrok, aby sa dalo merať jedno pravidlo. */
 const calm = (change: (s: Station) => void = () => {}) => {
   const s = newStation(1);
+  s.cards = [];
   s.eventAt = s.stormAt = 1e9;
   s.material = 500;
   s.fuel = 500;
@@ -212,7 +224,7 @@ describe('opotrebenie', () => {
     const drill = (drilling: Station['drilling']) => {
       const s = calm((x) => {
         x.drilling = drilling;
-        x.drilled = 0.0995;
+        x.drilled = 0.05;
         x.buildings.push({ id: 90, type: 'drill', x: 0, z: 0, built: 1, wear: 0, on: true });
         x.buildings.push({ id: 91, type: 'generator', x: 0, z: 0, built: 1, wear: 0, on: true });
         x.buildings.push({ id: 92, type: 'habitat', x: 0, z: 0, built: 1, wear: 0, on: true });
@@ -222,7 +234,11 @@ describe('opotrebenie', () => {
       return s;
     };
     const [careful, full] = [drill('careful'), drill('full')];
-    expect((full.drilled - 0.0995) / (careful.drilled - 0.0995)).toBeCloseTo(RULES.fullSpeed);
+    expect((full.drilled - 0.05) / (careful.drilled - 0.05)).toBeCloseTo(RULES.fullSpeed);
+    // Nález po otrase zastaví čas, preto až po zmeraní rýchlosti.
+    careful.drilled = 0.0995;
+    run(careful, 4);
+    expect(careful.cards).toEqual(['glove']);
     expect([careful.tremors, careful.buildings.at(-1)!.wear]).toEqual([1, expect.any(Number)]);
     expect(careful.buildings.at(-1)!.wear).toBeGreaterThan(0);
   });
@@ -259,7 +275,7 @@ describe('rozhodnutia', () => {
     expect(after('flu', 1).warmth).toBe(70);
     expect(power(after('shard', 0)).made).toBe(10);
     expect(after('trader', 1)).toMatchObject({ material: 530, fuel: 480 });
-    expect(after('final', 1).over).toBe('seal');
+    expect(after('final', 2).over).toBe('seal');
     const repaid = after('neighbour', 0);
     repaid.time = 58;
     run(repaid, 4);
@@ -327,6 +343,36 @@ describe('príbeh', () => {
     decide(s, 1);
     run(s, 5);
     expect([drillStop(s), s.drilled]).toEqual(['plan', 1 / 3]);
+  });
+
+  it('každá desatina vrtu prinesie nález a dôvera rozhodne, koľko ľudí vyjde von', () => {
+    const s = digging(0, 0.3999, true);
+    s.layer = 1;
+    s.buildings.push({ id: 99, type: 'melter', x: 0, z: 0, built: 1, wear: 0, on: true });
+    const { left } = nextFind(s);
+    run(s, left + 1);
+    expect([s.cards, s.diary]).toEqual([['knock'], ['knock']]);
+    s.perks.eva = true;
+    decide(s, 0);
+    expect(s.trust).toBe(4);
+    for (const id of ['slow', 'list', 'photo', 'cable', 'door', 'steps', 'lamp'] as const) {
+      s.cards = [id];
+      decide(s, 0);
+    }
+    expect(s.trust).toBe(EXPEDITION);
+    // Po prosbe výpravy stojí vŕtanie naplno pri otrase dôveru.
+    s.drilling = 'full';
+    tremor(s);
+    expect(s.trust).toBe(EXPEDITION - 1);
+    s.cards = ['final'];
+    decide(s, 0);
+    expect([s.over, ending(s).title]).toEqual(['home', 'Väčšina je doma']);
+  });
+
+  it('dôvera neklesne pod nulu', () => {
+    const s = calm((x) => (x.cards = ['photo']));
+    decide(s, 1);
+    expect(s.trust).toBe(0);
   });
 
   it('druhá vrstva chce plán aj tavič, posledná je bez neho', () => {

@@ -17,6 +17,7 @@ const button = (page: Page, name: RegExp) => page.getByRole('button', { name });
 async function resume(page: Page, change: (s: Station) => void) {
   const s = newStation(1);
   s.eventAt = 1e9;
+  s.cards = [];
   change(s);
   await page.addInitScript((data) => {
     if (!localStorage.getItem('90-south.stanica')) localStorage.setItem('90-south.stanica', data);
@@ -105,14 +106,23 @@ test('vrt odhalí, čo leží pod ľadom', async ({ page }) => {
     s.drilled = 0.995;
     s.layer = 2;
     s.fuel = 90;
+    s.trust = 11;
+    s.diary.push('knock', 'slow');
   });
   await expect(page.getByText('Našli sme to')).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(2500);
   await page.screenshot({ path: 'test-results/disc.png' });
   await expect(page.getByRole('heading', { name: 'Toto nepostavili ľudia' })).toBeVisible();
-  await button(page, /Otvoriť ho/).click();
-  await expect(page.getByRole('heading', { name: 'Dvere sa otvorili samy' })).toBeVisible();
+  await expect(page.locator('dialog')).toContainText('verí 11 z 11');
+  await button(page, /Priviesť ich domov/).click();
+  await page.waitForTimeout(5000);
+  await page.screenshot({ path: 'test-results/domov.png' });
+  await expect(page.getByRole('heading', { name: 'Všetci sú doma' })).toBeVisible();
+  await expect(page.locator('dialog')).toContainText('11 z 11');
   await button(page, /Založiť novú/).click();
+  await expect(page.getByRole('heading', { name: 'Jedenásť ľudí a žiadna stopa' })).toBeVisible();
+  await page.screenshot({ path: 'test-results/uvod.png' });
+  await button(page, /Začať pátrať/).click();
   await expect(page.getByText('Počúvaj okolie')).toBeVisible();
 });
 
@@ -120,7 +130,9 @@ test('druhá vlna: tábor, tavič a zhodené zásoby', async ({ page }) => {
   await resume(page, (s) => {
     grown(s);
     s.layer = 1;
-    s.drilled = 1 / 3;
+    s.drilled = 0.42;
+    s.trust = 4;
+    s.diary.push('glove', 'steps', 'lamp', 'camp', 'antenna', 'pod', 'knock');
     s.perks.plan = true;
     Object.assign(s.sites, {
       camp: 'found',
@@ -150,8 +162,10 @@ test('druhá vlna: tábor, tavič a zhodené zásoby', async ({ page }) => {
       },
     );
   });
-  await expect(page.getByText('Časť 4 z 5')).toBeVisible();
-  await expect(page.getByText('Tavíme kov')).toBeVisible();
+  await expect(page.getByText('Je tam niekto?')).toBeVisible();
+  await expect(page.getByText(/Tavíme kov/)).toBeVisible();
+  await expect(page.getByText(/Ďalší nález o/)).toBeVisible();
+  await expect(page.getByText('Z výpravy nám verí 4 z 11')).toBeVisible();
   // Oddialenie, aby bolo vidno celé okolie.
   await page.mouse.move(640, 350);
   await page.mouse.wheel(0, 900);

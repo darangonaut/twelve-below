@@ -1,6 +1,15 @@
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
-import { DROPS, MAP, RULES, SIGNALS, SITES, SPECS, type BuildingType } from '@/game/data';
+import {
+  DROPS,
+  EXPEDITION,
+  MAP,
+  RULES,
+  SIGNALS,
+  SITES,
+  SPECS,
+  type BuildingType,
+} from '@/game/data';
 import { distance, height, noise } from '@/game/ground';
 import {
   drillStop,
@@ -53,6 +62,7 @@ export class World {
   private readonly people: { model: THREE.Group; target: THREE.Vector2 }[] = [];
   private readonly chopper = helicopter();
   private readonly saucer = disc();
+  private readonly rescued = Array.from({ length: EXPEDITION }, person);
   private readonly shadowUnderIce: THREE.Mesh;
   private readonly snow: THREE.Points;
   private readonly smoke: THREE.InstancedMesh;
@@ -110,7 +120,7 @@ export class World {
     );
     this.shadowUnderIce.position.set(world(SITES.anomaly.x), 0.26, world(SITES.anomaly.z));
     this.saucer.rotation.set(0.16, 0.4, -0.2);
-    this.scene.add(this.shadowUnderIce, this.saucer, this.chopper);
+    this.scene.add(this.shadowUnderIce, this.saucer, this.chopper, ...this.rescued);
 
     for (const id of [...SIGNALS, ...DROPS]) {
       const model = findModel(id);
@@ -345,6 +355,7 @@ export class World {
     this.drawSites(s, seconds);
     this.drawChopper(s);
     this.drawPeople(s, seconds);
+    this.drawRescued(s, seconds);
     this.drawWeather(s, seconds);
     this.drawGhost(s);
     this.drawSeason(s, seconds);
@@ -490,6 +501,29 @@ export class World {
       solved(s) ? Math.min(goal, Math.max(y, -3) + seconds * 0.8) : goal,
       this.shadowUnderIce.position.z,
     );
+  }
+
+  /** Zachránená výprava vychádza z telesa jeden po druhom a postaví sa pred neho. */
+  private drawRescued(s: Station, seconds: number) {
+    const { x, z } = this.shadowUnderIce.position;
+    this.rescued.forEach((model, i) => {
+      const out = s.over === 'home' && i < s.trust;
+      if (!out) {
+        model.visible = false;
+        model.userData.walked = -i * 0.15;
+        return;
+      }
+      const walked = (model.userData.walked = Math.min(1, model.userData.walked + seconds * 0.55));
+      const angle = Math.PI / 4 + (i - (s.trust - 1) / 2) * 0.19;
+      const far = 1.5 + Math.max(0, walked) * (i % 2 ? 4.6 : 5.4);
+      model.visible = walked > 0;
+      model.position.set(
+        x + Math.cos(angle) * far,
+        walked < 1 ? Math.abs(Math.sin(this.clock * 9 + i)) * 0.06 : 0,
+        z + Math.sin(angle) * far,
+      );
+      model.rotation.y = Math.PI / 2 - angle;
+    });
   }
 
   private drawChopper(s: Station) {

@@ -134,6 +134,24 @@ export const DROPS = ['dropWest', 'dropEast'] as const satisfies SiteId[];
 export type FindId = Exclude<SiteId, (typeof DROPS)[number]>;
 export const isDrop = (id: SiteId): id is (typeof DROPS)[number] => DROPS.some((one) => one === id);
 export const LAYERS = 3;
+/** Nálezy vo vrte, po každej desatine jeden. */
+export const STORY = [
+  'glove',
+  'steps',
+  'lamp',
+  'knock',
+  'slow',
+  'list',
+  'photo',
+  'cable',
+  'door',
+] as const;
+export type StoryId = (typeof STORY)[number];
+export type NoteId = FindId | StoryId;
+/** Koľko ľudí malo výpravu z roku 1958. */
+export const EXPEDITION = 11;
+/** Hĺbka celého vrtu v metroch. */
+export const DEPTH = 900;
 
 export const CENTRE = { x: 22, z: 22 };
 export const BASE_RADIUS = 10.5;
