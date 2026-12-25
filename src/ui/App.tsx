@@ -14,6 +14,8 @@ import {
   buildingAt,
   crew,
   drillStop,
+  repairAll,
+  worn,
   ready,
   improve,
   newStation,
@@ -49,6 +51,7 @@ import {
   threat,
   contact,
   trustShort,
+  type Task,
 } from './texts';
 
 const SPEEDS = [
@@ -56,8 +59,6 @@ const SPEEDS = [
   { value: 1, label: 'Normálna rýchlosť', icon: 'M8 5l11 7l-11 7z' },
   { value: 3, label: 'Trojnásobná rýchlosť', icon: 'M3 5l9 7l-9 7zM12 5l9 7l-9 7z' },
 ];
-/** Od tohto opotrebenia svieti pri budove značka. */
-const WORN = 0.6;
 
 /** Rozohraná a neskončená hra z minula. */
 const unfinished = () => {
@@ -76,6 +77,8 @@ export function App() {
   const speed = useRef(1);
   const tool = useRef<BuildingType | null>(null);
   const reading = useRef(false);
+  /** Na telefóne je panel zbalený do riadka a rozbalí sa ťuknutím. */
+  const [open, setOpen] = useState<'task' | 'flight' | null>(null);
   const [planning, setPlanning] = useState(false);
   const [blocked, setBlocked] = useState<PlaceProblem | null>(null);
   const [, redraw] = useState(0);
@@ -188,6 +191,10 @@ export function App() {
   const pages = s.diary.filter((id) => !s.cards.includes(id));
   const finale = card === 'final';
   useEffect(() => {
+    // Panel budovy by ostal visieť pod kartou.
+    if (card) setSelected(null);
+  }, [card]);
+  useEffect(() => {
     if (!finale) return;
     // Najprv nech hráč vidí, čo sa vynorilo; otázka príde až potom.
     world.current?.focus(PLACES.anomaly.x, PLACES.anomaly.z);
@@ -238,6 +245,35 @@ export function App() {
     choose(null);
   };
 
+  const more = (
+    <button
+      type="button"
+      className="more"
+      aria-expanded={open === 'task'}
+      aria-label={open === 'task' ? 'Zbaliť úlohu' : 'Podrobnosti k úlohe'}
+      onClick={() => setOpen(open === 'task' ? null : 'task')}
+    >
+      {open === 'task' ? 'Menej' : 'Viac'}
+    </button>
+  );
+  const show = ({ building: b }: Task) =>
+    b && (
+      <button
+        type="button"
+        className="show"
+        onClick={() => {
+          world.current?.focus(b.x + SPECS[b.type].w / 2, b.z + SPECS[b.type].d / 2);
+          choose(null);
+          setSelected(b.id);
+          setOpen(null);
+        }}
+      >
+        Ukázať budovu
+      </button>
+    );
+  const repairs = worn(s);
+  const bill = repairs.reduce((sum, b) => sum + repairCost(s, b), 0);
+
   return (
     <div className="game">
       <canvas ref={canvas} aria-label="Mapa stanice. Ťahaním ju posúvaš, kolieskom približuješ." />
@@ -275,25 +311,23 @@ export function App() {
         />
       ) : (
         <>
-          {s.buildings
-            .filter((b) => b.wear >= WORN)
-            .map((b) => {
-              const { w, d } = SPECS[b.type];
-              return (
-                <button
-                  key={b.id}
-                  type="button"
-                  className={b.wear >= 1 ? 'marker repair broken' : 'marker repair'}
-                  // Pokazenú budovu treba vidieť aj mimo obrazu.
-                  ref={marker(`repair-${b.id}`, b.x + w / 2, b.z + d / 2, 3, b.wear >= 1)}
-                  onClick={() => fix(b.id)}
-                  aria-label={`Opraviť: ${BUILDINGS[b.type].name}, ${repairCost(s, b)} materiálu`}
-                >
-                  {b.wear >= 1 ? 'Pokazené' : 'Opraviť'}
-                  <small>{repairCost(s, b)} mat.</small>
-                </button>
-              );
-            })}
+          {worn(s).map((b) => {
+            const { w, d } = SPECS[b.type];
+            return (
+              <button
+                key={b.id}
+                type="button"
+                className={b.wear >= 1 ? 'marker repair broken' : 'marker repair'}
+                // Pokazenú budovu treba vidieť aj mimo obrazu.
+                ref={marker(`repair-${b.id}`, b.x + w / 2, b.z + d / 2, 3, b.wear >= 1)}
+                onClick={() => fix(b.id)}
+                aria-label={`Opraviť: ${BUILDINGS[b.type].name}, ${repairCost(s, b)} materiálu`}
+              >
+                {b.wear >= 1 ? 'Pokazené' : 'Opraviť'}
+                <small>{repairCost(s, b)} mat.</small>
+              </button>
+            );
+          })}
           {(Object.keys(PLACES) as SiteId[])
             .filter(
               (id) =>
@@ -350,15 +384,22 @@ export function App() {
 
           <aside>
             {danger && (
-              <section className="task urgent" role="status">
+              <section
+                className={open === 'task' ? 'task urgent open' : 'task urgent'}
+                role="status"
+              >
+                {more}
                 <h2>{danger.title}</h2>
                 <p>{danger.text}</p>
+                {show(danger)}
               </section>
             )}
-            <section className={danger ? 'task second' : 'task'}>
+            <section className={`task${danger ? ' second' : ''}${open === 'task' ? ' open' : ''}`}>
+              {!danger && more}
               {now.step && <small>{now.step}</small>}
               <h2>{now.title}</h2>
               <p>{now.text}</p>
+              {show(now)}
               {now.progress !== undefined && (
                 <progress value={now.progress} aria-label={now.title} />
               )}
@@ -394,6 +435,8 @@ export function App() {
             )}
             <Flight
               s={s}
+              open={open === 'flight'}
+              onOpen={() => setOpen(open === 'flight' ? null : 'flight')}
               onChange={(cargo) => {
                 s.cargo = cargo;
                 refresh();
@@ -489,6 +532,20 @@ export function App() {
                   );
                 })}
               </div>
+            )}
+            {repairs.length > 1 && !building && !active && (
+              <button
+                type="button"
+                className="fixall"
+                disabled={s.material < Math.min(...repairs.map((b) => repairCost(s, b)))}
+                onClick={() => {
+                  repairAll(s);
+                  refresh();
+                }}
+              >
+                {s.material >= bill ? 'Opraviť všetko' : 'Opraviť, na čo je materiál'}
+                <small>{Math.ceil(bill)} materiálu</small>
+              </button>
             )}
             {tip && (
               <p className="hint">

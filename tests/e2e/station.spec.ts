@@ -89,13 +89,14 @@ test('zradcu odhalia dve stopy', async ({ page }) => {
   await resume(page, (s) => {
     grown(s);
     s.traitor = 'nina';
+    s.planted = false;
     s.traces = 1;
     s.cards = ['search', 'accuse'];
   });
   await button(page, /Hľadať stopy/).click();
   await expect(page.getByRole('heading', { name: 'Druhá stopa' })).toBeVisible();
   await button(page, /Zapísať/).click();
-  await expect(page.locator('dialog')).toContainText('slúžil v noci a fajčí');
+  await expect(page.locator('dialog')).toContainText(/nočnej služby.*fajčí/);
   await page.screenshot({ path: 'test-results/zradca.png' });
   await button(page, /^Nina/).click();
   await expect(page.locator('dialog')).toContainText('povie Nina');
@@ -264,6 +265,7 @@ test('oprava, objednávka paliva a vypnutie budovy', async ({ page }) => {
     s.buildings.find((b) => b.type === 'lab')!.wear = 0.7;
   });
   await page.screenshot({ path: 'test-results/worn.png' });
+  await expect(button(page, /Opraviť všetko/)).toBeVisible();
   await button(page, /Opraviť: Heliport/).click();
   await expect(button(page, /Opraviť: Heliport/)).toBeHidden();
   await expect(page.locator('.stat').first()).toContainText('112');
@@ -316,7 +318,7 @@ test('zostup pod ľad od výberu dvojice po návrat', async ({ page }) => {
     if (i < 2) await page.locator('.marker.room:not(.known)').first().click();
   }
   await page.setViewportSize({ width: 1280, height: 720 });
-  await button(page, /Vrátiť sa k výťahu/).click();
+  await button(page, /Ukončiť zostup/).click();
   await expect(page.getByRole('heading', { name: 'Sú späť' })).toBeVisible();
   await button(page, /Späť na stanicu/).click();
   // Kto bol dole, oddychuje; druhá dvojica môže ísť hneď.
@@ -434,6 +436,15 @@ for (const [name, width, height] of [
     await page.waitForTimeout(800);
     await page.screenshot({ path: `test-results/${name}.png` });
     await expect(button(page, /Vysielač/)).toBeInViewport();
+    if (width < 760) {
+      // Rozbalený vrtuľník a úloha, potom pokazené budovy.
+      await button(page, /^Vrtuľník/).click();
+      await button(page, /^Palivo/).click();
+      await button(page, /^Vrtuľník/).click();
+      await button(page, /Podrobnosti/).click();
+      await page.screenshot({ path: 'test-results/mobil-uloha.png' });
+      await button(page, /Zbaliť/).click();
+    }
     await expect(button(page, /Pauza/)).toBeInViewport({ ratio: 1 });
   });
 }

@@ -1,6 +1,6 @@
 import { CARGO, EXPEDITION, PLOT, RULES, SUSPECTS, type NoteId } from './data';
 import { random } from './random';
-import { crew, season, type Station } from './station';
+import { crew, fill, season, type Station } from './station';
 
 export const EVENTS = [
   'flu',
@@ -26,11 +26,15 @@ export const EVENTS = [
 /** Kedy má príhoda zmysel; bez podmienky vždy. */
 export const FITS: Partial<Record<(typeof EVENTS)[number], (s: Station) => boolean>> = {
   birthday: (s) => s.warmth < 75,
-  volunteers: (s) => s.layer > 0,
+  volunteers: (s) => s.layer > 0 && s.choices.volunteers !== 0,
+  guest: (s) => s.material < 150,
+  voice: (s) => s.material < 150,
+  tanker: (s) => s.fuel < 150,
+  pilot: (s) => s.material < 150 || s.fuel < 150,
   choir: (s) => s.diary.includes('knock') && s.trust < EXPEDITION,
   silent: (s) => s.diary.includes('knock') && s.trust > 0,
   leak: (s) => s.fuel > 80,
-  ministry: (s) => !season(s).winter && season(s).left > 60,
+  ministry: (s) => !season(s).winter && season(s).left > 60 && s.material < 150,
   short: (s) => s.buildings.some((b) => b.type === 'generator' && b.built >= 1),
 };
 export type CardId =
@@ -103,8 +107,11 @@ const accuse = (index: number) => (s: Station) => {
     s.cards.unshift('wrong');
   }
 };
+/** Chorý sa vyspí doma, posteľ nikomu nezoberie. */
+const sick = (s: Station) => (s.time < s.sick.until ? s.sick.people : 0);
 /** Pre koľkých z výpravy máme na stanici miesto: toľko, koľko ľudí má posádka navyše. */
-export const places = (s: Station) => Math.max(0, Math.min(EXPEDITION - s.asleep, crew(s).free));
+export const places = (s: Station) =>
+  Math.max(0, Math.min(EXPEDITION - s.asleep, crew(s).free + sick(s)));
 /** Koniec záchrany: koľkí vyšli a čo sa stalo s dvanástym. */
 const rescue = (saved: (s: Station) => number, twelfth: Station['twelfth']) => (s: Station) => {
   s.saved = s.asleep + Math.min(saved(s), places(s));
@@ -402,6 +409,7 @@ export function decide(s: Station, index: number): boolean {
   s.material -= option.material ?? 0;
   s.fuel -= option.fuel ?? 0;
   option.apply?.(s);
+  fill(s);
   return true;
 }
 

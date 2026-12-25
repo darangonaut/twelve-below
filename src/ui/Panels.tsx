@@ -83,13 +83,21 @@ export function Stats({ s }: { s: Station }) {
         <path d="M7 2h7v3H7zM4 10h16M4 16h16" stroke="#17606e" strokeWidth="1.6" fill="#48b3c4" />
       </Stat>
       <Stat
-        label="Voľná energia"
-        value={`${Math.floor(made - used)}/${Math.floor(made)}`}
+        label={used > made ? 'Chýba energia' : 'Voľná energia'}
+        value={
+          used > made
+            ? String(Math.ceil(used - made))
+            : `${Math.floor(made - used)}/${Math.floor(made)}`
+        }
         bad={used > made}
       >
         <path d="M14 1L4 14h6l-1 9L20 9h-7z" fill="#ffd84a" />
       </Stat>
-      <Stat label="Voľní ľudia" value={`${free}/${total}`} bad={free < 0}>
+      <Stat
+        label={free < 0 ? 'Chýbajú ľudia' : 'Voľní ľudia'}
+        value={free < 0 ? String(-free) : `${free}/${total}`}
+        bad={free < 0}
+      >
         <circle cx="12" cy="7" r="5" fill="#ff8a5c" />
         <path d="M2 23q0-10 10-10t10 10z" fill="#ff8a5c" />
       </Stat>
@@ -121,10 +129,21 @@ export function Forecast({ s }: { s: Station }) {
   );
 }
 
-export function Flight({ s, onChange }: { s: Station; onChange: (cargo: Cargo) => void }) {
+interface FlightProps {
+  s: Station;
+  /** Rozbalené na telefóne; na počítači je vidno vždy. */
+  open: boolean;
+  onOpen: () => void;
+  onChange: (cargo: Cargo) => void;
+}
+export function Flight({ s, open, onOpen, onChange }: FlightProps) {
   const left = flight(s);
   return (
-    <section className="flight">
+    <section className={open ? 'flight open' : 'flight'}>
+      <button type="button" className="fold" aria-expanded={open} onClick={onOpen}>
+        <b>Vrtuľník {left === null ? 'v lete' : clock(left)}</b>
+        <span>{CARGO_NAMES[s.cargo]}</span>
+      </button>
       <h3>
         {left === null
           ? 'Vrtuľník priletí až v lete'
@@ -140,7 +159,8 @@ export function Flight({ s, onChange }: { s: Station; onChange: (cargo: Cargo) =
           >
             {CARGO_NAMES[cargo]}
             <small aria-label={cargoText(cargo)}>
-              {[CARGO[cargo].material, CARGO[cargo].fuel].filter(Boolean).join(' + ')}
+              {CARGO[cargo].material > 0 && <span>{CARGO[cargo].material} mat.</span>}
+              {CARGO[cargo].fuel > 0 && <span>{CARGO[cargo].fuel} pal.</span>}
             </small>
           </button>
         ))}

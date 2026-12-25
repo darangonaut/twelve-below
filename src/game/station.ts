@@ -122,6 +122,10 @@ export interface Station {
   strain: number;
   /** V akom poradí sa nájdu stopy; inak by už prvá prezradila zradcu. */
   swapped: boolean;
+  /** Druhú stopu zradca nastražil: ukazuje na vlastnosť, ktorú sám nemá. */
+  planted: boolean;
+  /** Koľko zásielok sa už v okolí našlo. */
+  drops: number;
   saved: number;
   /** Čo sa pri ktorej karte rozhodlo, pre denník. */
   choices: Partial<Record<CardId, number>>;
@@ -218,6 +222,8 @@ export function newStation(seed: number): Station {
     strayUntil: null,
     strain: 0,
     swapped: Math.floor(seed / SUSPECTS.length) % 2 === 1,
+    planted: Math.floor(seed / 6) % 2 === 1,
+    drops: 0,
     saved: 0,
     choices: {},
     twelfth: null,
@@ -294,8 +300,10 @@ export function output(s: Station, type: BuildingType, upgrade?: UpgradeId): num
 
 /** Stopy k zradcovi v poradí, v akom sa v tejto hre nájdu. */
 export const clues = (s: Station) => {
-  const [a, b] = TRAITS[s.traitor];
-  return s.swapped ? ([b, a] as const) : ([a, b] as const);
+  const own = TRAITS[s.traitor];
+  const [first, second] = s.swapped ? [own[1], own[0]] : own;
+  const fake = (['left', 'night', 'smoke'] as const).find((one) => !own.includes(one))!;
+  return [first, s.planted ? fake : second] as const;
 };
 
 /** Zimné kúrenie jednej budovy. Druhá zima je tuhšia, ďalej už to nerastie. */
@@ -374,6 +382,15 @@ export function repair(s: Station, id: number): boolean {
   s.material -= repairCost(s, b);
   b.wear = 0;
   return true;
+}
+
+/** Od tohto opotrebenia sa oplatí opravovať. */
+export const WORN = 0.6;
+export const worn = (s: Station) =>
+  s.buildings.filter((b) => b.wear >= WORN).sort((a, b) => b.wear - a.wear);
+/** Opraví, na čo je materiál, najprv pokazené. */
+export function repairAll(s: Station) {
+  for (const b of worn(s)) repair(s, b.id);
 }
 
 export const canUpgrade = (s: Station, b: Building, upgrade: UpgradeId) =>
@@ -639,8 +656,7 @@ function events(s: Station) {
   if (s.deck.length === 0) s.deck = [...EVENTS];
   const fitting = s.deck.filter((id) => FITS[id as (typeof EVENTS)[number]]?.(s) ?? true);
   const card = fitting[Math.floor(random(s) * fitting.length)];
-  // Zvyšok balíčka sa teraz nehodí, zamieša sa nový.
-  s.deck = card ? s.deck.filter((id) => id !== card) : [];
+  s.deck = s.deck.filter((id) => id !== card);
   if (card) s.cards.push(card);
   s.eventAt = s.time + between(s, RULES.eventGap);
 }
@@ -658,7 +674,7 @@ export function searching(s: Station): SiteId | undefined {
 function research(s: Station, speed: number) {
   const target = searching(s);
   if (target && !storm(s)) {
-    const length = isDrop(target) ? RULES.scanSalvage : RULES.scan;
+    const length = isDrop(target) ? RULES.scanSalvage + RULES.scanSparse * s.drops : RULES.scan;
     s.scan +=
       (Math.min(1, ready(s, 'mast')) *
         speed *
@@ -669,6 +685,7 @@ function research(s: Station, speed: number) {
     if (s.scan >= 1) {
       s.scan = 0;
       s.sites[target] = 'found';
+      if (isDrop(target)) s.drops++;
     }
   }
   const sample = s.samples[0];
@@ -716,11 +733,22 @@ export function nextFind(s: Station): { progress: number; left: number } {
   };
 }
 
+/** Čo vŕtanie práve spotrebuje za sekundu. */
+export const wearOut = (s: Station) => ({
+  bits: s.layer > 0 ? RULES.bits : 0,
+  melting: s.layer === 1 ? RULES.melting : 0,
+});
+
 function drill(s: Station, speed: number) {
   if (drillStop(s)) return;
   const before = s.drilled;
   const end = (s.layer + 1) / LAYERS;
-  const rate = s.drilling === 'full' ? RULES.fullSpeed : 1;
+  const { bits, melting } = wearOut(s);
+  const rate =
+    (s.drilling === 'full' ? RULES.fullSpeed : 1) *
+    (s.material < bits * STEP || s.fuel < melting * STEP ? RULES.starved : 1);
+  s.material = Math.max(0, s.material - bits * STEP);
+  s.fuel = Math.max(0, s.fuel - melting * STEP);
   s.drilled = Math.min(
     end,
     before + (Math.min(1, ready(s, 'drill')) * speed * rate * STEP) / RULES.drill,
@@ -748,6 +776,12 @@ function drill(s: Station, speed: number) {
   if (twist) s.cards.push(twist);
 }
 
+/** Čo sa do skladu nezmestí, prepadne. */
+export function fill(s: Station) {
+  s.material = Math.min(RULES.store, s.material);
+  s.fuel = Math.min(RULES.store, s.fuel);
+}
+
 /** Jeden krok simulácie dlhý `STEP`. Kým čaká rozhodnutie, čas stojí. */
 export function tick(s: Station) {
   if (s.over || s.trek || s.cards.length > 0) return;
@@ -758,8 +792,8 @@ export function tick(s: Station) {
 
   const { efficiency } = power(s);
   const speed = pace(s);
-  s.material = Math.min(RULES.store, s.material);
-  s.fuel = Math.max(0, Math.min(RULES.store, s.fuel) - fuelUse(s) * STEP);
+  fill(s);
+  s.fuel = Math.max(0, s.fuel - fuelUse(s) * STEP);
   s.warmth = Math.min(
     100,
     s.warmth +

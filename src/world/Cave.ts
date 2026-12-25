@@ -291,10 +291,10 @@ export class Cave {
     // Vľavo je panel, mapa preto sedí vpravo od stredu. Na úzkej obrazovke by bola pridrobná,
     // tam sa kamera drží dvojice.
     const last = t.rooms[t.rooms.length - 1]!.col;
-    const zoom = this.narrow ? 1 : 5 / Math.max(5, last + 0.9);
+    const zoom = this.narrow ? 1 : 4.8 / Math.max(4.8, last + 0.9);
     const look = this.narrow
       ? new THREE.Vector3(this.place.x + 1.5, 0, this.place.z - 5)
-      : new THREE.Vector3((last / 2 - 2.5) * GAP.x - 5.2 / zoom, 0, -0.5);
+      : new THREE.Vector3((last / 2 - 2.5) * GAP.x - 5.7 / zoom, 0, -0.5);
     this.camera.position.set(9, 38, 30).add(look);
     this.camera.lookAt(look);
     // Dlhšia mapa sa oddiali, aby výťah neostal pod panelom a cieľ za okrajom.

@@ -429,7 +429,7 @@ describe('príbeh', () => {
     expect(s.cards).toEqual(['hold']);
     expect(decide(s, 2)).toBe(false);
     expect(decide(s, 0)).toBe(true);
-    expect([s.over, s.saved, ending(s).title]).toEqual(['home', 10, 'Väčšina je doma']);
+    expect([s.over, s.saved, ending(s).title]).toEqual(['home', 10, 'Jeden ostal vo dverách']);
   });
 
   it('dve stopy ukážu práve na jedného a správne obvinenie ho odhalí', () => {
@@ -532,6 +532,16 @@ describe('príbeh', () => {
       first.set(clue, (first.get(clue) ?? new Set()).add(s.traitor));
     }
     for (const who of first.values()) expect(who.size).toBe(2);
+  });
+
+  it('nastražená stopa ukazuje na vlastnosť, ktorú zradca nemá', () => {
+    for (let seed = 1; seed <= 24; seed++) {
+      const s = newStation(seed);
+      const [first, second] = clues(s);
+      const fits = (one: (typeof SUSPECTS)[number]) =>
+        TRAITS[one].includes(first) && TRAITS[one].includes(second) !== s.planted;
+      expect(SUSPECTS.filter(fits)).toEqual([s.traitor]);
+    }
   });
 
   it('dôvera neklesne pod nulu', () => {

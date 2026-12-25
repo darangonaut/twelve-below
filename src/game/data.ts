@@ -13,6 +13,12 @@ export const RULES = {
   scan: 30,
   /** Hľadanie ďalších zásob, keď už netreba hľadať signály. */
   scanSalvage: 40,
+  /** O koľko sekúnd dlhšie sa hľadá každá ďalšia zásielka; okolie sa postupne vyberie. */
+  scanSparse: 7,
+  /** Od kovu nižšie sa vrtáky lámu a tavič páli naftu: spotreba za sekundu. Bez zásob ide vrt o polovicu pomalšie. */
+  bits: 0.14,
+  melting: 0.12,
+  starved: 0.5,
   collect: 8,
   analyse: 24,
   /** Všetky tri vrstvy spolu. */

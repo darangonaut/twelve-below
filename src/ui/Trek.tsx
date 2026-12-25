@@ -181,7 +181,7 @@ export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
           </p>
           {back > 0 && back < Infinity && !t.done && (
             <button type="button" onClick={onHome}>
-              Vrátiť sa k výťahu
+              Ukončiť zostup a vrátiť sa
               <small>−{back} teplo</small>
             </button>
           )}

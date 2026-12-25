@@ -1,7 +1,7 @@
 import { RULES, SUSPECTS, type Suspect } from './data';
 import { random } from './random';
 import { gainTrust } from './cards';
-import type { Station } from './station';
+import { fill, type Station } from './station';
 
 /** Zostup pod ľad: ťahová výprava dvojice po chodbách. Kým trvá, čas na stanici stojí. */
 export const TREK = {
@@ -342,5 +342,7 @@ function finish(s: Station, t: Trek, how: 'home' | 'cold') {
 }
 
 export function closeTrek(s: Station) {
-  if (s.trek?.done) s.trek = null;
+  if (!s.trek?.done) return;
+  s.trek = null;
+  fill(s);
 }

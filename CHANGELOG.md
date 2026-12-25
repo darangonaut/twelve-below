@@ -1,5 +1,16 @@
 # Novinky
 
+## 25. december 2026: Falošná stopa
+
+- Druhú stopu mohol zradca nastražiť. Záver z nej už hra nespraví za teba, treba čítať pozorne.
+- V kove sa vrtáky lámu a berú materiál, tavič páli naftu. Bez zásob ide vrt o polovicu pomalšie.
+- Zhodené zásoby v okolí sa postupne míňajú a hľadajú sa dlhšie. Ponuky zásob nechodia, keď je sklad plný.
+- Pri stavaní vidno zelenou, kam sa budova zmestí.
+- Chorý z posádky už neuberá miesto pre výpravu.
+- Na telefóne sú úloha, vrtuľník, zostup a denník v dvoch úzkych riadkoch, zvyšok obrazovky je mapa.
+- Všetko pokazené sa dá opraviť jedným tlačidlom a úloha ukáže, ktorej budovy sa týka.
+- Tlačidlo na návrat hovorí jasne, že zostup ukončí.
+
 ## 25. december 2026: Spiaci v ľade
 
 - Od polovice vrtu sa po dvojiciach ozývajú členovia výpravy, ktorí zaspali v bočných chodbách. Môžeš po nich zostúpiť, prevŕtať sa k nim, alebo ich nechať tam.

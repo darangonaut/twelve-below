@@ -75,6 +75,17 @@ export class World {
   private readonly shadowUnderIce: THREE.Mesh;
   private readonly snow: THREE.Points;
   private readonly smoke: THREE.InstancedMesh;
+  /** Kde sa vybraná budova dá postaviť; vidno len pri stavaní. */
+  private readonly free = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(TILE * 0.8, TILE * 0.8).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({
+      color: '#2fbf71',
+      transparent: true,
+      opacity: 0.3,
+      depthWrite: false,
+    }),
+    MAP * MAP,
+  );
   private ghost: { type: BuildingType; model: THREE.Group; plate: THREE.Mesh } | null = null;
   private pointer: { x: number; y: number } | null = null;
   private readonly cleanup: (() => void)[] = [];
@@ -176,7 +187,9 @@ export class World {
       60,
     );
     this.smoke.frustumCulled = false;
-    this.scene.add(this.snow, this.smoke);
+    this.free.frustumCulled = false;
+    this.free.visible = false;
+    this.scene.add(this.snow, this.smoke, this.free);
 
     this.listen(canvas);
     this.resize();
@@ -206,6 +219,7 @@ export class World {
     this.ghost = null;
     this.problem = null;
     this.options.onGhost(null);
+    this.showFree(type);
     if (!type) return;
     const model = buildingModel(type);
     model.traverse((one) => {
@@ -225,6 +239,30 @@ export class World {
     model.visible = plate.visible = false;
     this.scene.add(model, plate);
     this.ghost = { type, model, plate };
+  }
+
+  private showFree(type: BuildingType | null) {
+    this.free.visible = type !== null;
+    if (!type) return;
+    const s = this.options.station();
+    const { w, d } = SPECS[type];
+    const covered = new Set<number>();
+    for (let x = 0; x < MAP; x++)
+      for (let z = 0; z < MAP; z++) {
+        const problem = placeProblem(s, type, x, z);
+        // Chýbajúci materiál či ľudia nie sú vlastnosť miesta.
+        if (problem === 'taken' || problem === 'terrain' || problem === 'anomaly') continue;
+        for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) covered.add((x + i) * MAP + z + j);
+      }
+    const matrix = new THREE.Matrix4();
+    let count = 0;
+    for (const at of covered)
+      this.free.setMatrixAt(
+        count++,
+        matrix.makeTranslation(world(Math.floor(at / MAP) + 0.5), 0.26, world((at % MAP) + 0.5)),
+      );
+    this.free.count = count;
+    this.free.instanceMatrix.needsUpdate = true;
   }
 
   private flake(v: number, axis: number) {
@@ -676,6 +714,9 @@ export class World {
     const panel = this.renderer.domElement.parentElement?.querySelector('aside');
     const side = wide ? 370 : 80;
     const above = wide ? 140 : (panel?.getBoundingClientRect().bottom ?? 270) + 60;
+    const foot = this.renderer.domElement.parentElement?.querySelector('footer');
+    const below = Math.min(h - 150, (foot?.getBoundingClientRect().top ?? h) - 10);
+    const taken: { left: number; top: number; w: number; h: number }[] = [];
     for (const { element, x, y, z, pinned, cave } of this.markers.values()) {
       if (cave) point.set(x, y, z).project(this.cave.camera);
       else point.set(world(x), y, world(z)).project(this.camera);
@@ -687,7 +728,19 @@ export class World {
         continue;
       }
       const left = Math.min(w - 84, Math.max(side, ((point.x + 1) / 2) * w));
-      const top = Math.min(h - (cave ? 20 : 170), Math.max(above, ((1 - point.y) / 2) * h));
+      let top = Math.min(cave ? h - 20 : below, Math.max(above, ((1 - point.y) / 2) * h));
+      // Štítky susedných miestností sa nesmú prekryť, inak sa na ten spodný nedá ťuknúť.
+      if (cave) {
+        const size = { w: element.offsetWidth, h: element.offsetHeight + 4 };
+        for (const one of [...taken].sort((a, b) => a.top - b.top))
+          if (
+            Math.abs(one.left - left) < (one.w + size.w) / 2 &&
+            top > one.top - one.h &&
+            top - size.h < one.top
+          )
+            top = one.top + size.h;
+        taken.push({ left, top, ...size });
+      }
       element.style.transform = `translate(${left}px, ${top}px) translate(-50%, -100%)`;
     }
   }

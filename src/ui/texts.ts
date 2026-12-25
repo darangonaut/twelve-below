@@ -122,18 +122,24 @@ export const say = (s: Station, text: Text) => (typeof text === 'string' ? text 
 
 const NAMES: Record<Suspect, string> = { karol: 'Karol', nina: 'Nina', oskar: 'Oskar' };
 const traitor = (s: Station) => NAMES[s.traitor];
-const TRACES: Record<Trait, { find: string; short: string }> = {
+const TRACES: Record<Trait, { find: string; short: string; fake: string; doubt: string }> = {
   left: {
     find: 'Káble sú prestrihnuté zľava a kliešte nechali odtlačok naopak. Takto ich drží len ľavák.',
-    short: 'je ľavák',
+    short: 'kliešte držal ľavák',
+    fake: 'Kliešte ležia uprostred chodby, úhľadne, ľavou rukoväťou ku dverám. Námraza pod nimi je neporušená. Neodhodil ich tam nikto v behu, niekto ich tam položil.',
+    doubt: 'kliešte pre ľaváka ležali úhľadne uprostred chodby',
   },
   night: {
     find: 'Dvere si pamätajú každú kartu. O tretej ráno ich otvorila tá, ktorú má len nočná služba.',
-    short: 'slúžil v noci',
+    short: 'dvere o tretej otvorila karta nočnej služby',
+    fake: 'V zápisníku služieb je nočná smena podčiarknutá červeným. Služba bola pred týždňom, ale atrament sa ešte rozmazáva.',
+    doubt: 'nočnú smenu v zápisníku niekto podčiarkol čerstvým atramentom',
   },
   smoke: {
     find: 'Za stenou je v snehu čerstvý ohorok. Kto tam stál, stál tam dlho a fajčil.',
-    short: 'fajčí',
+    short: 'pri stene stál niekto, kto fajčí',
+    fake: 'Na poličke pri vysielači leží ohorok. Je celý, čistý a studený, popol nikde. Nikto ho tu nefajčil.',
+    doubt: 'ohorok na poličke bol čistý a bez popola',
   },
 };
 const ROSTER: Record<Suspect, string> = {
@@ -212,15 +218,16 @@ export const evidenceText = (s: Station) =>
 /** Dvojice, ktoré zablúdili od dverí. */
 const STRAYS = ['Viktor a Marta', 'Jozef a Ladislav', 'Oľga a Emil', 'Pavol a Zuzana'];
 
+/** Čo vieme o zradcovi. Závery necháva na hráča, stopa môže byť nastražená. */
 const known = (s: Station) =>
   [traits(s), s.evidence.length > 0 && `Zostupy:\n${evidenceText(s)}`].filter(Boolean).join('\n');
 const traits = (s: Station) =>
   s.traces === 0
     ? 'Stopy v snehu sme nenašli.'
-    : `Vieme, že ten človek ${clues(s)
+    : `Stopy: ${clues(s)
         .slice(0, s.traces)
-        .map((trait) => TRACES[trait].short)
-        .join(' a ')}.`;
+        .map((trait, i) => TRACES[trait][i === 1 && s.planted ? 'doubt' : 'short'])
+        .join('; ')}.`;
 
 export const NOTES: Record<NoteId, { title: string; text: Text }> = {
   crew: {
@@ -229,7 +236,7 @@ export const NOTES: Record<NoteId, { title: string; text: Text }> = {
       `Von sa vtedy dostali len traja ľudia.\n${SUSPECTS.map((id) => `${NAMES[id]}: ${ROSTER[id]}`).join('\n')}\nKto škodí tu hore, bude škodiť aj pri zostupoch pod ľad.${s.evidence.length > 0 ? `\n${evidenceText(s)}` : ''}`,
   },
   trace1: { title: 'Prvá stopa', text: (s) => TRACES[clues(s)[0]!].find },
-  trace2: { title: 'Druhá stopa', text: (s) => TRACES[clues(s)[1]!].find },
+  trace2: { title: 'Druhá stopa', text: (s) => TRACES[clues(s)[1]!][s.planted ? 'fake' : 'find'] },
   brother: {
     title: 'Priznanie',
     text: (s) =>
@@ -612,7 +619,11 @@ export const CARDS: Record<CardId, CardText> = {
     text: (s) =>
       `Irena píše: „Je tu cudzí muž. Zavrel nás tu, nepočúvajte ho.“ O minútu príde druhá správa: „Volám sa Adam. Ja tie dvere držím otvorené.“${s.exposed ? ` To meno už poznáme od niekoho iného.` : ''}`,
     options: [
-      { label: 'Veriť Irene', effect: 'z výpravy nám uverí ďalší človek, Adam sa stiahne' },
+      {
+        label: 'Veriť Irene',
+        effect: (s) =>
+          `${s.trust < EXPEDITION ? 'z výpravy nám uverí ďalší človek' : 'výprava nám bude veriť ďalej'}, Adam sa stiahne`,
+      },
       { label: 'Veriť Adamovi', effect: 'jeden človek nám prestane veriť, Adam bude pri dverách' },
     ],
   },
@@ -644,7 +655,7 @@ export const CARDS: Record<CardId, CardText> = {
         label: (s) => (s.perks.ally ? `Dvere podrží ${traitor(s)}` : 'Dvere podrží niekto z nás'),
         effect: (s) =>
           s.perks.ally
-            ? 'vyjde každý, kto nám verí a máme preň miesto, aj Adam, ale jeho miesto dole ostane obsadené'
+            ? `vyjde každý, kto nám verí a máme preň miesto, aj Adam; ${traitor(s)} ostane dole namiesto neho`
             : 'nedá sa, nikto nemá dôvod tam ostať',
       },
       {
@@ -846,6 +857,11 @@ function home(s: Station) {
       title: 'Všetci sú doma',
       text: 'Vyšli všetci jedenásti a žmurkali do slnka. Anton sa Evy spýtal, či nevidela jeho dcéru, vraj má šesť rokov. „Čaká ťa,“ povedala Eva. „Má sedemdesiatštyri.“',
     };
+  if (saved === EXPEDITION - 1)
+    return {
+      title: 'Jeden ostal vo dverách',
+      text: `Vyšli desiati. Anton si Evu pomýlil s jej babkou. Jedenásty sa na prahu zastavil a pokrútil hlavou. ${s.asleep + Math.min(s.trust, EXPEDITION - s.asleep) > saved ? 'Videl, že preňho už nemáme posteľ.' : 'Neveril nám.'}`,
+    };
   if (saved >= 6)
     return {
       title: 'Väčšina je doma',
@@ -906,6 +922,8 @@ export interface Task {
   progress?: number;
   /** Stanici niečo hrozí. */
   urgent?: boolean;
+  /** Budova, ktorej sa to týka. */
+  building?: Station['buildings'][number];
 }
 
 /** Najvážnejšia hrozba, má prednosť pred úlohou. */
@@ -933,10 +951,12 @@ export function threat(s: Station): Task | null {
             : 'Objednaj ho vrtuľníkom. Každá turbína navyše palivo šetrí.',
       urgent,
     };
-  if (used > made && s.buildings.some((b) => b.type === 'generator' && b.wear >= 1))
+  const dead = s.buildings.find((b) => b.type === 'generator' && b.wear >= 1);
+  if (used > made && dead)
     return {
+      building: dead,
       title: 'Generátor je pokazený',
-      text: 'Chýba energia a stanica bude chladnúť. Oprav ho, značku má na mape.',
+      text: 'Chýba energia a stanica bude chladnúť. Treba ho opraviť.',
       urgent,
     };
   if (used > made && s.warmth < 90)
@@ -949,6 +969,12 @@ export function threat(s: Station): Task | null {
     return {
       title: 'Chýbajú ľudia',
       text: 'Všetko ide pomalšie. Zautomatizuj niektorú budovu, vypni ju alebo pridaj postele.',
+      urgent,
+    };
+  if (s.layer > 0 && !drillStop(s) && ready(s, 'drill') > 0 && s.material < 1)
+    return {
+      title: 'Došli náhradné vrtáky',
+      text: 'Bez materiálu ide vrt o polovicu pomalšie. Objednaj ho, alebo choď po zásoby pod ľad.',
       urgent,
     };
   if (s.strayUntil !== null)
@@ -1011,8 +1037,12 @@ function current(s: Station): Task {
       };
     if (ready(s, type)) return null;
     return b.on
-      ? { title: `${name}: porucha`, text: 'Bez opravy to ďalej nepôjde.' }
-      : { title: `${name}: vypnuté`, text: 'Klikni na budovu a zapni ju, bez nej to nepôjde.' };
+      ? { building: b, title: `${name}: porucha`, text: 'Bez opravy to ďalej nepôjde.' }
+      : {
+          building: b,
+          title: `${name}: vypnuté`,
+          text: 'Klikni na budovu a zapni ju, bez nej to nepôjde.',
+        };
   };
   /** Čo treba, aby budova stála a pracovala; null = všetko v poriadku. */
   const need = (type: BuildingType, title: string, text: string): Task | null => {
@@ -1088,8 +1118,8 @@ function current(s: Station): Task {
     title: `${s.layer === 1 ? 'Tavíme kov' : 'Vŕtame'}, ${Math.floor(s.drilled * DEPTH)} m`,
     text:
       contact(s) && Math.min(s.trust, EXPEDITION - s.asleep) > places(s)
-        ? `Ďalší nález o ${clock(left)}. Miesto máme len pre ${places(s)} z ${Math.min(s.trust, EXPEDITION - s.asleep)} ľudí, ktorí nám veria.`
-        : `Ďalší nález o ${clock(left)}.`,
+        ? `Ďalší nález o ${clock(left)}. Miesto máme len pre ${places(s)} z ${Math.min(s.trust, EXPEDITION - s.asleep)} ľudí, ktorí nám veria. Posteľ uvoľní každý, kto nemá čo robiť.`
+        : `Ďalší nález o ${clock(left)}.${['', ' Vrtáky sa o kov lámu a tavič páli naftu.', ' Vrtáky sa lámu, berú materiál.'][s.layer]}`,
     progress,
   };
 }
