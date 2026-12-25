@@ -1,42 +1,46 @@
 import { describe, expect, it } from 'vitest';
-import { CENTRE, PARKING, SIGNALS, SITES, SPECS, STEP, type BuildingType } from '@/game/data';
+import { CARDS, affordable, decide, type CardId } from '@/game/cards';
+import { CENTRE, PARKING, RULES, SIGNALS, SITES, SPECS, STEP } from '@/game/data';
 import { buildable, driveable, height } from '@/game/ground';
 import {
   buildingAt,
   canRemove,
   crew,
+  flight,
   newStation,
+  output,
+  pace,
   place,
   placeProblem,
   power,
   ready,
   remove,
+  repair,
+  repairCost,
   route,
+  season,
   send,
-  solved,
+  storm,
   tick,
+  toggle,
   type Station,
 } from '@/game/station';
+import { build, play, run } from '../bot';
 
-const run = (s: Station, seconds: number) => {
-  for (let i = 0; i < seconds / STEP; i++) tick(s);
-};
-/** Prvé miesto, kde sa budova dá postaviť. */
-function spot(s: Station, type: BuildingType): [number, number] | null {
-  for (let z = 0; z < 44; z++)
-    for (let x = 0; x < 44; x++) if (!placeProblem(s, type, x, z)) return [x, z];
-  return null;
-}
-const build = (s: Station, type: BuildingType) => {
-  const at = spot(s, type);
-  return at !== null && place(s, type, ...at);
+/** Pokojná stanica bez príhod a búrok, aby sa dalo merať jedno pravidlo. */
+const calm = (change: (s: Station) => void = () => {}) => {
+  const s = newStation(1);
+  s.eventAt = s.stormAt = 1e9;
+  s.material = 500;
+  s.fuel = 500;
+  change(s);
+  return s;
 };
 
 describe('terén', () => {
   it('základňa aj miesta nálezov sú rovné, okolo sú kopce', () => {
     expect(height(CENTRE.x, CENTRE.z)).toBe(0);
-    for (const { x, z } of Object.values(SITES))
-      expect(driveable(Math.floor(x), Math.floor(z))).toBe(true);
+    for (const { x, z } of Object.values(SITES)) expect(driveable(x, z)).toBe(true);
     expect(height(2, 2)).toBeGreaterThan(0.6);
     expect(buildable(2, 2)).toBe(false);
   });
@@ -44,7 +48,7 @@ describe('terén', () => {
 
 describe('stavanie', () => {
   it('berie materiál a ľudí, prekryť budovu ani parkovisko sa nedá', () => {
-    const s = newStation();
+    const s = newStation(1);
     expect(placeProblem(s, 'mast', 20, 20)).toBe('taken');
     expect(placeProblem(s, 'mast', PARKING.x, PARKING.z)).toBe('taken');
     expect(placeProblem(s, 'mast', 1, 1)).toBe('terrain');
@@ -55,52 +59,190 @@ describe('stavanie', () => {
     s.material = 500;
     build(s, 'lab');
     expect(placeProblem(s, 'generator', 15, 15)).toBe('crew');
-  });
-
-  it('veliteľstvo sa nepostaví druhýkrát', () => {
-    expect(place(newStation(), 'hq', 14, 24)).toBe(false);
-  });
-
-  it('pri nedostatku energie stanica spomalí, ale nezastaví sa', () => {
-    const s = newStation();
-    s.buildings.push(
-      { id: 90, type: 'drill', x: 0, z: 0, built: 1 },
-      { id: 91, type: 'lab', x: 0, z: 0, built: 1 },
-    );
-    expect(power(s)).toMatchObject({ made: 6, used: 7 });
-    expect(power(s).efficiency).toBeCloseTo(6 / 7);
+    expect(place(s, 'hq', 14, 24)).toBe(false);
   });
 
   it('zbúranie vráti polovicu, obývaná ubytovňa ostane', () => {
-    const s = newStation();
-    s.material = 500;
+    const s = calm();
     build(s, 'habitat');
     run(s, SPECS.habitat.build + 1);
     const id = s.buildings.at(-1)!.id;
     expect(crew(s).total).toBe(8);
     for (const type of ['lab', 'mast', 'mast'] as const) build(s, type);
     expect(canRemove(s, id)).toBe(false);
-    const mast = s.buildings.at(-1)!.id;
+    run(s, SPECS.mast.build + 3);
     const before = s.material;
-    run(s, SPECS.mast.build + 1);
-    expect(remove(s, mast)).toBe(true);
+    expect(remove(s, s.buildings.at(-1)!.id)).toBe(true);
     expect(s.material).toBe(before + SPECS.mast.cost / 2);
     expect(remove(s, 1)).toBe(false);
+  });
+
+  it('vypnutá budova uvoľní ľudí aj energiu, zapnúť sa dá len s ľuďmi', () => {
+    const s = calm();
+    build(s, 'lab');
+    run(s, SPECS.lab.build + 1);
+    const lab = s.buildings.at(-1)!;
+    const before = [crew(s).free, power(s).used];
+    expect(toggle(s, lab.id)).toBe(true);
+    expect([crew(s).free, power(s).used]).toEqual([before[0]! + 2, before[1]! - 2]);
+    build(s, 'mast');
+    build(s, 'mast');
+    expect(toggle(s, lab.id)).toBe(false);
+    expect(toggle(s, 1)).toBe(false);
+  });
+});
+
+describe('teplo, palivo a zima', () => {
+  it('generátor páli palivo a bez neho stanica vychladne až po evakuáciu', () => {
+    const s = calm((x) => (x.fuel = 1));
+    run(s, 5);
+    expect(s.fuel).toBeCloseTo(1 - 5 * RULES.burn, 1);
+    run(s, 5);
+    expect([s.fuel, power(s).made]).toEqual([0, 0]);
+    expect(s.warmth).toBeLessThan(100);
+    run(s, 60);
+    expect([s.warmth, s.over]).toEqual([0, 'lost']);
+    const { time } = s;
+    tick(s);
+    expect(s.time).toBe(time);
+  });
+
+  it('v zime sa kúri viac a vrtuľník nelieta', () => {
+    const s = calm((x) => (x.time = RULES.summer - 1));
+    const [heating, material] = [output(s, 'hq'), s.material];
+    expect(flight(s)).toBeNull();
+    run(s, RULES.supplyEvery + 5);
+    expect(season(s).winter).toBe(true);
+    expect(output(s, 'hq')).toBe(heating - RULES.winterHeat);
+    expect(s.material).toBe(material);
+  });
+
+  it('ďalšia zima je tuhšia', () => {
+    const winter = (year: number) =>
+      output(
+        calm((x) => (x.time = (RULES.summer + RULES.winter) * year + RULES.summer + 5)),
+        'habitat',
+      );
+    expect(winter(1)).toBeLessThan(winter(0));
+  });
+
+  it('vrtuľník privezie, čo sa objednalo; na pokazený heliport polovicu', () => {
+    const delivered = (wear: number) => {
+      const s = calm((x) => {
+        x.cargo = 'fuel';
+        x.buildings = x.buildings.filter((b) => b.type !== 'generator');
+        x.buildings[1]!.wear = wear;
+        x.time = RULES.supplyEvery - 0.5;
+      });
+      run(s, 1);
+      return [s.material - 500, s.fuel - 500];
+    };
+    expect(delivered(0)).toEqual([0, 35]);
+    expect(delivered(1)).toEqual([0, 17.5]);
+  });
+});
+
+describe('opotrebenie', () => {
+  it('búrka poškodí budovy, zastaví turbínu a oprava stojí materiál', () => {
+    const s = calm((x) => (x.stormAt = 1));
+    build(s, 'turbine');
+    s.buildings.at(-1)!.built = 1;
+    run(s, 3);
+    expect(storm(s)).toBe(true);
+    expect(output(s, 'turbine')).toBe(0);
+    const b = s.buildings.at(-1)!;
+    expect(b.wear).toBeGreaterThan(0.1);
+    const [cost, before] = [repairCost(b), s.material];
+    expect(repair(s, b.id)).toBe(true);
+    expect([b.wear, s.material]).toEqual([0, before - cost]);
+    run(s, RULES.stormLength);
+    expect(storm(s)).toBe(false);
+  });
+
+  it('pokazená budova nepracuje, dielňa opravuje len funkčné', () => {
+    const s = calm();
+    s.buildings[1]!.wear = 0.5;
+    s.buildings.push({ id: 90, type: 'workshop', x: 0, z: 0, built: 1, wear: 0, on: true });
+    s.buildings.push({ id: 91, type: 'lab', x: 0, z: 0, built: 1, wear: 1, on: true });
+    run(s, 10);
+    expect(s.buildings[1]!.wear).toBeLessThan(0.45);
+    expect([ready(s, 'lab'), s.buildings.at(-1)!.wear]).toEqual([0, 1]);
+  });
+
+  it('vŕtanie naplno je dvakrát rýchlejšie a po pätine príde otras', () => {
+    const drill = (drilling: Station['drilling']) => {
+      const s = calm((x) => {
+        x.drilling = drilling;
+        x.drilled = 0.19;
+        x.buildings.push({ id: 90, type: 'drill', x: 0, z: 0, built: 1, wear: 0, on: true });
+        x.buildings.push({ id: 91, type: 'generator', x: 0, z: 0, built: 1, wear: 0, on: true });
+        x.buildings.push({ id: 92, type: 'habitat', x: 0, z: 0, built: 1, wear: 0, on: true });
+      });
+      expect(pace(s)).toBe(1);
+      run(s, 4);
+      return s;
+    };
+    const [careful, full] = [drill('careful'), drill('full')];
+    expect((full.drilled - 0.19) / (careful.drilled - 0.19)).toBeCloseTo(2);
+    expect([careful.tremors, careful.buildings.at(-1)!.wear]).toEqual([1, expect.any(Number)]);
+    expect(careful.buildings.at(-1)!.wear).toBeGreaterThan(0);
+  });
+});
+
+describe('rozhodnutia', () => {
+  it('čas stojí, kým sa nerozhodne, a každá karta má voľbu aj s prázdnym skladom', () => {
+    const poor = calm((x) => (x.material = x.fuel = 0));
+    for (const id of Object.keys(CARDS) as CardId[])
+      expect(
+        CARDS[id].some((option) => affordable(poor, option)),
+        id,
+      ).toBe(true);
+    const s = calm((x) => (x.cards = ['pipe']));
+    tick(s);
+    expect(s.time).toBe(0);
+    s.material = 5;
+    expect(decide(s, 0)).toBe(false);
+    expect(decide(s, 9)).toBe(false);
+    expect(decide(s, 1)).toBe(true);
+    expect([s.fuel, s.cards]).toEqual([482, []]);
+    expect(decide(s, 0)).toBe(false);
+  });
+
+  it('voľby majú sľúbené následky', () => {
+    const after = (id: CardId, option: number) => {
+      const s = calm((x) => (x.cards = [id]));
+      expect(decide(s, option)).toBe(true);
+      return s;
+    };
+    expect(after('ministry', 0).material).toBe(535);
+    expect(season(after('ministry', 0)).left).toBe(RULES.summer - 45);
+    expect(crew(after('flu', 0)).total).toBe(2);
+    expect(after('flu', 1).warmth).toBe(70);
+    expect(power(after('shard', 0)).made).toBe(10);
+    expect(after('trader', 1)).toMatchObject({ material: 530, fuel: 480 });
+    expect(after('final', 1).over).toBe('seal');
+    const repaid = after('neighbour', 0);
+    repaid.time = 58;
+    run(repaid, 4);
+    expect(repaid.material).toBe(545);
+    const wreck = after('wreck', 0);
+    run(wreck, 1);
+    expect(wreck.vehicles).toHaveLength(2);
   });
 });
 
 describe('vozidlá', () => {
   it('cesta k nálezom vedie po rovine a mimo budov', () => {
-    const s = newStation();
+    const s = newStation(1);
     const from: [number, number] = [s.vehicles[0]!.x, s.vehicles[0]!.z];
     for (const id of SIGNALS) {
       let at = from;
       for (const to of route(s, from, [SITES[id].x, SITES[id].z])) {
         for (let i = 0; i <= 20; i++) {
-          const x = at[0] + ((to[0] - at[0]) * i) / 20;
-          const z = at[1] + ((to[1] - at[1]) * i) / 20;
-          expect(buildingAt(s, Math.floor(x), Math.floor(z))).toBeUndefined();
-          expect(driveable(Math.floor(x), Math.floor(z))).toBe(true);
+          const x = Math.floor(at[0] + ((to[0] - at[0]) * i) / 20);
+          const z = Math.floor(at[1] + ((to[1] - at[1]) * i) / 20);
+          expect(buildingAt(s, x, z)).toBeUndefined();
+          expect(driveable(x, z)).toBe(true);
         }
         at = to;
       }
@@ -109,7 +251,7 @@ describe('vozidlá', () => {
   });
 
   it('skrytý signál, ani druhý naraz s jedným vozidlom sa navštíviť nedá', () => {
-    const s = newStation();
+    const s = newStation(1);
     expect(send(s, 'cache')).toBe(false);
     s.sites.cache = s.sites.wreck = 'found';
     expect(send(s, 'cache')).toBe(true);
@@ -117,21 +259,7 @@ describe('vozidlá', () => {
   });
 });
 
-describe('celá ukážka', () => {
-  it('dá sa dohrať z počiatočných zásob za 3 až 12 minút', () => {
-    const s = newStation();
-    const plan: BuildingType[] = ['mast', 'lab', 'habitat', 'generator', 'drill'];
-    while (!solved(s) && s.time < 1500) {
-      if (plan[0] && build(s, plan[0])) plan.shift();
-      for (const id of SIGNALS) send(s, id);
-      run(s, 1);
-    }
-    if (process.env.BALANCE)
-      console.log('dohraté za', Math.round(s.time), 's, materiál', s.material);
-    expect(solved(s)).toBe(true);
-    expect(s.diary).toEqual(['cache', 'wreck', 'shard', 'anomaly']);
-    expect(ready(s, 'drill')).toBe(1);
-    expect(s.time).toBeGreaterThan(180);
-    expect(s.time).toBeLessThan(720);
-  });
+it('rovnaké číslo a rovnaké kroky dajú rovnakú hru', () => {
+  expect(play(3, 'careful')).toEqual(play(3, 'careful'));
+  expect(STEP).toBeGreaterThan(0);
 });

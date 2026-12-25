@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { decide } from '@/game/cards';
 import {
   BUILDABLE,
   SITES as PLACES,
@@ -9,77 +10,35 @@ import {
 } from '@/game/data';
 import {
   buildingAt,
-  canRemove,
   crew,
   newStation,
   place,
   placeProblem,
-  power,
   remove,
+  repair,
+  repairCost,
   send,
-  solved,
   storm,
   tick,
+  toggle,
   type Station,
 } from '@/game/station';
 import { World, thumbnails } from '@/world/World';
+import { CardDialog, Detail, EndDialog, Flight, Forecast, NoteDialog, Stats } from './Panels';
 import { load, save } from './save';
-import { BUILDINGS, ENDING, PLACE_PROBLEMS, SITES, task } from './texts';
+import { BUILDINGS, PLACE_PROBLEMS, SITES, task, threat } from './texts';
 
 const SPEEDS = [
   { value: 0, label: 'Pauza', icon: 'M7 5h4v14H7zM13 5h4v14h-4z' },
   { value: 1, label: 'Normálna rýchlosť', icon: 'M8 5l11 7l-11 7z' },
-  { value: 4, label: 'Štvornásobná rýchlosť', icon: 'M3 5l9 7l-9 7zM12 5l9 7l-9 7z' },
+  { value: 3, label: 'Trojnásobná rýchlosť', icon: 'M3 5l9 7l-9 7zM12 5l9 7l-9 7z' },
 ];
+/** Od tohto opotrebenia svieti pri budove značka. */
+const WORN = 0.6;
 
-function Story({
-  title,
-  text,
-  action,
-  onClose,
-}: {
-  title: string;
-  text: string;
-  action: string;
-  onClose: () => void;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => ref.current?.showModal(), []);
-  return (
-    <dialog ref={ref} aria-label={title} onClose={onClose}>
-      <h2>{title}</h2>
-      <p>{text}</p>
-      <button type="button" className="main" onClick={() => ref.current?.close()}>
-        {action}
-      </button>
-    </dialog>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  bad,
-  children,
-}: {
-  label: string;
-  value: string;
-  bad?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div className={bad ? 'stat bad' : 'stat'}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        {children}
-      </svg>
-      <span>{label}</span>
-      <b>{value}</b>
-    </div>
-  );
-}
-
+const fresh = () => newStation(crypto.getRandomValues(new Uint32Array(1))[0]!);
 const loadOnce = { station: null as Station | null };
-const first = () => (loadOnce.station ??= load() ?? newStation());
+const first = () => (loadOnce.station ??= load() ?? fresh());
 
 export function App() {
   const station = useRef<Station>(first());
@@ -87,16 +46,14 @@ export function App() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const speed = useRef(1);
   const tool = useRef<BuildingType | null>(null);
+  const reading = useRef(false);
   const [, redraw] = useState(0);
   const [images, setImages] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  // Koľko záznamov denníka už hráč čítal; pri načítaní hry sa staré znovu neukazujú.
-  const [read, setRead] = useState(() => first().diary.length);
-  const [endingSeen, setEndingSeen] = useState(() => solved(first()));
-  const [open, setOpen] = useState<SiteId | null>(null);
+  const [note, setNote] = useState<SiteId | null>(null);
+  const [revealed, setRevealed] = useState(false);
   const refresh = useCallback(() => redraw((n) => n + 1), []);
-  const reading = useRef(false);
 
   const choose = useCallback(
     (type: BuildingType | null) => {
@@ -115,7 +72,6 @@ export function App() {
       canvas: canvas.current!,
       station: () => station.current,
       onFrame: (seconds) => {
-        // Kým hráč číta, čas stojí.
         rest += reading.current ? 0 : seconds * speed.current;
         for (; rest >= STEP; rest -= STEP) tick(station.current);
         shown += seconds;
@@ -170,34 +126,47 @@ export function App() {
     const timer = window.setTimeout(() => setMessage(null), 3500);
     return () => window.clearTimeout(timer);
   }, [message]);
+  useEffect(() => {
+    reading.current = note !== null;
+  }, [note]);
 
   const s = station.current;
-
   const [active, pace] = [tool.current, speed.current];
-  const energy = power(s);
   const people = crew(s);
+  const danger = threat(s);
   const now = task(s);
   const building = s.buildings.find((b) => b.id === selected);
-  const story = open ?? s.diary[read] ?? null;
-  const ending = !story && solved(s) && !endingSeen;
+  const card = s.cards[0];
+  const finale = card === 'final';
   useEffect(() => {
-    reading.current = story !== null || ending;
-  }, [story, ending]);
+    if (!finale) return;
+    // Najprv nech hráč vidí, čo sa vynorilo; otázka príde až potom.
+    world.current?.focus(PLACES.anomaly.x, PLACES.anomaly.z);
+    const timer = window.setTimeout(() => setRevealed(true), 5000);
+    return () => window.clearTimeout(timer);
+  }, [finale]);
 
-  const marker = (id: SiteId) => (element: HTMLElement | null) => {
-    if (element) world.current?.markers.set(id, { element, ...PLACES[id], y: 3.4 });
-    else world.current?.markers.delete(id);
-  };
+  const marker =
+    (key: string, x: number, z: number, y = 3.4, pinned = true) =>
+    (element: HTMLElement | null) => {
+      if (element) world.current?.markers.set(key, { element, x, z, y, pinned });
+      else world.current?.markers.delete(key);
+    };
   const visit = (id: SiteId) => {
-    if (id === 'anomaly') setOpen('anomaly');
+    if (id === 'anomaly') setNote('anomaly');
     else if (!send(s, id)) setMessage('Všetky vozidlá sú na ceste. Pomohla by garáž.');
     refresh();
   };
+  const fix = (id: number) => {
+    if (!repair(s, id)) setMessage('Na opravu chýba materiál.');
+    refresh();
+  };
   const restart = () => {
-    loadOnce.station = station.current = newStation();
+    loadOnce.station = station.current = fresh();
     save(station.current);
-    setRead(0);
-    setEndingSeen(false);
+    speed.current = 1;
+    setRevealed(false);
+    world.current?.focus(23, 23.5);
     choose(null);
   };
 
@@ -205,15 +174,38 @@ export function App() {
     <div className="game">
       <canvas ref={canvas} aria-label="Mapa stanice. Ťahaním ju posúvaš, kolieskom približuješ." />
       <div className={storm(s) ? 'blizzard on' : 'blizzard'} aria-hidden="true" />
+      <div className={s.warmth < 50 ? 'frost on' : 'frost'} aria-hidden="true" />
 
+      {s.buildings
+        .filter((b) => b.wear >= WORN)
+        .map((b) => {
+          const { w, d } = SPECS[b.type];
+          return (
+            <button
+              key={b.id}
+              type="button"
+              className={b.wear >= 1 ? 'marker repair broken' : 'marker repair'}
+              ref={marker(`repair-${b.id}`, b.x + w / 2, b.z + d / 2, 3, false)}
+              onClick={() => fix(b.id)}
+              aria-label={`Opraviť: ${BUILDINGS[b.type].name}, ${repairCost(b)} materiálu`}
+            >
+              {b.wear >= 1 ? 'Pokazené' : 'Opraviť'}
+              <small>{repairCost(b)} mat.</small>
+            </button>
+          );
+        })}
       {(Object.keys(PLACES) as SiteId[])
-        .filter((id) => s.sites[id] === 'found' && !(id === 'anomaly' && solved(s)))
+        .filter(
+          (id) =>
+            s.sites[id] === 'found' &&
+            !(id === 'anomaly' && s.buildings.some((b) => b.type === 'drill')),
+        )
         .map((id) => (
           <button
             key={id}
             type="button"
             className={`marker ${id}`}
-            ref={marker(id)}
+            ref={marker(id, PLACES[id].x, PLACES[id].z)}
             onClick={() => visit(id)}
           >
             {SITES[id].signal}
@@ -222,58 +214,60 @@ export function App() {
         ))}
 
       <header>
-        <div className="stats">
-          <Stat label="Materiál" value={String(Math.floor(s.material))}>
-            <path d="M12 2l9 5v10l-9 5l-9-5V7z" fill="#e0b72e" />
-            <path d="M3 7l9 5l9-5M12 12v10" stroke="#8a6b0f" strokeWidth="1.6" fill="none" />
-          </Stat>
-          <Stat
-            label="Energia"
-            value={`${energy.used}/${energy.made}`}
-            bad={energy.used > energy.made}
-          >
-            <path d="M14 1L4 14h6l-1 9L20 9h-7z" fill="#ffd84a" />
-          </Stat>
-          <Stat label="Voľní ľudia" value={`${people.free}/${people.total}`}>
-            <circle cx="12" cy="7" r="5" fill="#ff8a5c" />
-            <path d="M2 23q0-10 10-10t10 10z" fill="#ff8a5c" />
-          </Stat>
-        </div>
-        <div className="speed" role="group" aria-label="Rýchlosť hry">
-          {SPEEDS.map(({ value, label, icon }) => (
-            <button
-              key={value}
-              type="button"
-              aria-label={label}
-              title={label}
-              aria-pressed={pace === value}
-              onClick={() => {
-                speed.current = value;
-                refresh();
-              }}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={icon} fill="currentColor" />
-              </svg>
-            </button>
-          ))}
+        <Stats s={s} />
+        <div className="time">
+          <Forecast s={s} />
+          <div className="speed" role="group" aria-label="Rýchlosť hry">
+            {SPEEDS.map(({ value, label, icon }) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={label}
+                title={label}
+                aria-pressed={pace === value}
+                onClick={() => {
+                  speed.current = value;
+                  refresh();
+                }}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={icon} fill="currentColor" />
+                </svg>
+              </button>
+            ))}
+          </div>
         </div>
       </header>
 
       <aside>
-        <section className="task" aria-live="polite">
+        {danger && (
+          <section className="task urgent" role="status">
+            <h2>{danger.title}</h2>
+            <p>{danger.text}</p>
+          </section>
+        )}
+        <section className={danger ? 'task second' : 'task'}>
           <h2>{now.title}</h2>
           <p>{now.text}</p>
           {now.progress !== undefined && <progress value={now.progress} aria-label={now.title} />}
         </section>
+        <Flight
+          s={s}
+          onChange={(cargo) => {
+            s.cargo = cargo;
+            refresh();
+          }}
+        />
         {s.diary.length > 0 && (
           <section className="diary">
             <h3>Denník</h3>
-            {s.diary.slice(0, read).map((id) => (
-              <button key={id} type="button" onClick={() => setOpen(id)}>
-                {SITES[id].title}
-              </button>
-            ))}
+            {s.diary
+              .filter((id) => !s.cards.includes(id))
+              .map((id) => (
+                <button key={id} type="button" onClick={() => setNote(id)}>
+                  {SITES[id].title}
+                </button>
+              ))}
           </section>
         )}
       </aside>
@@ -286,34 +280,25 @@ export function App() {
 
       <footer>
         {building && !active ? (
-          <div className="detail">
-            <div>
-              <h2>{BUILDINGS[building.type].name}</h2>
-              <p>{BUILDINGS[building.type].text}</p>
-            </div>
-            {building.type !== 'hq' && building.type !== 'pad' && (
-              <button
-                type="button"
-                disabled={!canRemove(s, building.id)}
-                onClick={() => {
-                  remove(s, building.id);
-                  setSelected(null);
-                }}
-              >
-                Zbúrať
-                <small>vráti časť materiálu</small>
-              </button>
-            )}
-            {building.type === 'hq' && (
-              <button type="button" onClick={restart}>
-                Začať odznova
-                <small>táto stanica sa zmaže</small>
-              </button>
-            )}
-            <button type="button" onClick={() => setSelected(null)}>
-              Zavrieť
-            </button>
-          </div>
+          <Detail
+            s={s}
+            building={building}
+            onRepair={() => fix(building.id)}
+            onToggle={() => {
+              toggle(s, building.id);
+              refresh();
+            }}
+            onRemove={() => {
+              remove(s, building.id);
+              setSelected(null);
+            }}
+            onDrilling={(mode) => {
+              s.drilling = mode;
+              refresh();
+            }}
+            onRestart={restart}
+            onClose={() => setSelected(null)}
+          />
         ) : (
           <div className="build" role="group" aria-label="Stavanie">
             {BUILDABLE.map((type) => {
@@ -356,30 +341,27 @@ export function App() {
         {active && <p className="hint">{BUILDINGS[active].text} Klikni na mapu, kam má prísť.</p>}
       </footer>
 
-      {story && (
-        <Story
-          key={story}
-          {...SITES[story]}
-          action="Zapísať do denníka"
-          onClose={() => {
-            if (open) setOpen(null);
-            else {
-              setRead(read + 1);
-              if (story === 'anomaly') world.current?.focus(PLACES.anomaly.x, PLACES.anomaly.z);
-            }
+      {card && !note && (!finale || revealed) && (
+        <CardDialog
+          key={`${card}-${s.cards.length}`}
+          s={s}
+          id={card}
+          onChoose={(index) => {
+            decide(s, index);
+            if (card === 'anomaly' || card === 'final')
+              world.current?.focus(PLACES.anomaly.x, PLACES.anomaly.z);
+            refresh();
           }}
         />
       )}
-      {ending && (
-        <Story
-          {...ENDING}
-          action="Pozrieť sa zblízka"
-          onClose={() => {
-            setEndingSeen(true);
-            world.current?.focus(PLACES.anomaly.x, PLACES.anomaly.z);
-          }}
+      {note && (
+        <NoteDialog
+          title={SITES[note].title}
+          text={SITES[note].text}
+          onClose={() => setNote(null)}
         />
       )}
+      {s.over && <EndDialog s={s} onRestart={restart} />}
     </div>
   );
 }

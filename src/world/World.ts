@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { MAP, RULES, SIGNALS, SITES, SPECS, type BuildingType } from '@/game/data';
 import { distance, height, noise } from '@/game/ground';
-import { placeProblem, power, solved, storm, type Station } from '@/game/station';
+import { placeProblem, power, season, solved, storm, working, type Station } from '@/game/station';
 import {
   MATERIALS,
   TILE,
@@ -30,7 +30,10 @@ interface Options {
 
 export class World {
   /** HTML značky ukotvené na mape: kľúč → prvok a políčko. */
-  readonly markers = new Map<string, { element: HTMLElement; x: number; z: number; y: number }>();
+  readonly markers = new Map<
+    string,
+    { element: HTMLElement; x: number; z: number; y: number; pinned: boolean }
+  >();
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 260);
@@ -47,13 +50,20 @@ export class World {
   private ghost: { type: BuildingType; model: THREE.Group; plate: THREE.Mesh } | null = null;
   private pointer: { x: number; y: number } | null = null;
   private readonly cleanup: (() => void)[] = [];
+  private readonly sky = new THREE.HemisphereLight('#b0d0ff', '#5f95e0', 1.95);
+  private readonly sun = new THREE.DirectionalLight('#ffeedb', 2.9);
+  /** 0 = leto, 1 = polárna noc; mení sa plynule. */
+  private dark = 0;
+  private tremors = 0;
+  private shake = 0;
   private last = 0;
   private clock = 0;
 
   constructor(private readonly options: Options) {
     const { canvas } = options;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+    // Viac než 1,5 už pri hranatých tvaroch nevidno, grafickú kartu to však stojí dvojnásobok.
+    this.renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio));
     this.renderer.shadowMap.enabled = true;
     this.scene.background = new THREE.Color('#d6e9ff');
 
@@ -69,11 +79,11 @@ export class World {
     });
     this.controls.target.set(2, 0, 3);
 
-    this.scene.add(new THREE.HemisphereLight('#b0d0ff', '#5f95e0', 1.95));
-    const sun = new THREE.DirectionalLight('#ffeedb', 2.9);
+    this.scene.add(this.sky);
+    const { sun } = this;
     sun.position.set(-34, 46, 26);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(4096, 4096);
+    sun.shadow.mapSize.set(3072, 3072);
     Object.assign(sun.shadow.camera, { left: -52, right: 52, top: 52, bottom: -52, far: 160 });
     sun.shadow.bias = -0.0006;
     sun.shadow.normalBias = 0.04;
@@ -329,11 +339,45 @@ export class World {
     this.drawPeople(s, seconds);
     this.drawWeather(s, seconds);
     this.drawGhost(s);
+    this.drawSeason(s, seconds);
     MATERIALS.light.color.set('#fdf6d8').multiplyScalar(0.25 + 0.75 * power(s).efficiency);
     MATERIALS.beacon.color.set(this.clock % 1.4 < 0.7 ? '#ff3b30' : '#6d1a1a');
 
-    this.renderer.render(this.scene, this.camera);
+    // Otras potrasie obrazom, značky ostanú na mieste.
     this.placeMarkers();
+    if (s.tremors !== this.tremors) this.shake = this.last > 0 && s.tremors > this.tremors ? 1 : 0;
+    this.tremors = s.tremors;
+    this.shake = Math.max(0, this.shake - seconds * 0.7);
+    const jolt = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : this.shake;
+    const kick = new THREE.Vector3(
+      Math.sin(this.clock * 61),
+      Math.sin(this.clock * 47),
+      0,
+    ).multiplyScalar(jolt * 0.45);
+    this.camera.position.add(kick);
+    this.renderer.render(this.scene, this.camera);
+    this.camera.position.sub(kick);
+  }
+
+  private drawSeason(s: Station, seconds: number) {
+    const goal = season(s).winter ? 1 : 0;
+    this.dark += Math.max(-seconds * 0.25, Math.min(seconds * 0.25, goal - this.dark));
+    const day = 1 - this.dark;
+    this.sky.color.set('#6f92e0').lerp(new THREE.Color('#b0d0ff'), day);
+    this.sky.intensity = 1.65 + 0.3 * day;
+    this.sun.color.set('#9db8ff').lerp(new THREE.Color('#ffeedb'), day);
+    this.sun.intensity = 0.55 + 2.35 * day;
+    (this.scene.background as THREE.Color).set('#3c5590').lerp(new THREE.Color('#d6e9ff'), day);
+  }
+
+  /** Vypnutá budova zhasne okná. */
+  private lights(model: THREE.Group, on: boolean) {
+    if (model.userData.on === on) return;
+    model.userData.on = on;
+    const [from, to] = on ? [MATERIALS.unlit, MATERIALS.light] : [MATERIALS.light, MATERIALS.unlit];
+    model.traverse((one) => {
+      if (one instanceof THREE.Mesh && one.material === from) one.material = to;
+    });
   }
 
   private drawBuildings(s: Station, seconds: number) {
@@ -352,13 +396,17 @@ export class World {
       }
       model.scale.y = Math.max(0.03, b.built);
       if (b.built < 1) continue;
+      const active = working(b);
+      this.lights(model, active);
+      const blades = model.getObjectByName('blades');
+      if (blades && active && !storm(s)) blades.rotation.z -= seconds * 2.6;
       const bit = model.getObjectByName('bit');
-      if (bit && !solved(s)) {
-        bit.rotation.y += seconds * 5;
+      if (bit && active && !solved(s)) {
+        bit.rotation.y += seconds * (s.drilling === 'full' ? 11 : 5);
         bit.position.y = -0.4 + Math.sin(this.clock * 1.5) * 0.25;
       }
       const chimney = model.getObjectByName('chimney');
-      if (chimney && puff < 60) {
+      if (chimney && active && s.fuel > 0 && puff < 60) {
         const from = chimney.getWorldPosition(new THREE.Vector3());
         for (let i = 0; i < 6; i++) {
           const age = (this.clock * 0.28 + i / 6) % 1;
@@ -436,6 +484,9 @@ export class World {
   private drawChopper(s: Station) {
     const pad = s.buildings.find((b) => b.type === 'pad')!;
     const t = s.time % RULES.supplyEvery;
+    // V zime stojí zaparkovaný za obzorom, posledný let ešte stihne odletieť.
+    const { winter, left: rest } = season(s);
+    const grounded = winter ? RULES.winter - rest > 25 : rest < 10 && t > 30;
     const flight = 7;
     // 0 = na zemi, 1 = za obzorom.
     const out =
@@ -459,7 +510,7 @@ export class World {
       heading * Math.min(1, out * 5) - 0.6 * (1 - Math.min(1, out * 5)),
       -0.18 * Math.min(1, go * 4),
     );
-    this.chopper.visible = out < 1;
+    this.chopper.visible = out < 1 && !grounded;
     const spin = t > 11 && t < 14 ? (t - 11) / 3 : t < 3 ? 1 - t / 3 : out > 0 ? 1 : 0;
     this.chopper.getObjectByName('rotor')!.rotation.y += spin * 0.55;
   }
@@ -541,10 +592,16 @@ export class World {
     const { clientWidth: w, clientHeight: h } = this.renderer.domElement;
     const point = new THREE.Vector3();
     // Okraje, ktoré zakrývajú panely; na úzkej obrazovke je úloha hore, nie vľavo.
-    const [side, above] = w > 760 ? [360, 140] : [70, 215];
-    for (const { element, x, y, z } of this.markers.values()) {
+    const [side, above] = w > 760 ? [360, 140] : [70, 320];
+    for (const { element, x, y, z, pinned } of this.markers.values()) {
       point.set(world(x), y, world(z)).project(this.camera);
+      const outside = Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
+      element.style.visibility = outside && !pinned ? 'hidden' : '';
       // Značka mimo obrazu ostane pri okraji a ukazuje smer.
+      if (!pinned) {
+        element.style.transform = `translate(${((point.x + 1) / 2) * w}px, ${((1 - point.y) / 2) * h}px) translate(-50%, -100%)`;
+        continue;
+      }
       const left = Math.min(w - 70, Math.max(side, ((point.x + 1) / 2) * w));
       const top = Math.min(h - 170, Math.max(above, ((1 - point.y) / 2) * h));
       element.style.transform = `translate(${left}px, ${top}px) translate(-50%, -100%)`;

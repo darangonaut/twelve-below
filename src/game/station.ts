@@ -1,17 +1,22 @@
 import {
   BUILDABLE,
+  CARGO,
   HABITAT_CREW,
   MAP,
   PARKING,
+  REPAIR_BASE,
   RULES,
   SIGNALS,
   SITES,
   SPECS,
   STEP,
   type BuildingType,
+  type Cargo,
   type SiteId,
 } from './data';
+import { EVENTS, tremor, type CardId } from './cards';
 import { buildable, distance, driveable } from './ground';
+import { between, random } from './random';
 
 export interface Building {
   id: number;
@@ -21,6 +26,9 @@ export interface Building {
   z: number;
   /** 0–1, hotové pri 1. */
   built: number;
+  /** Opotrebenie 0–1, pri 1 je budova pokazená. */
+  wear: number;
+  on: boolean;
 }
 
 export interface Vehicle {
@@ -34,9 +42,16 @@ export interface Vehicle {
 }
 
 export interface Station {
-  version: 3;
+  version: 4;
+  rng: number;
   time: number;
+  /** O koľko sekúnd skôr príde zima, než mala. */
+  shift: number;
   material: number;
+  fuel: number;
+  /** 0–100; pri nule treba stanicu evakuovať. */
+  warmth: number;
+  cargo: Cargo;
   buildings: Building[];
   vehicles: Vehicle[];
   sites: Record<SiteId, 'hidden' | 'found' | 'busy' | 'done'>;
@@ -46,6 +61,18 @@ export interface Station {
   analysis: number;
   diary: SiteId[];
   drilled: number;
+  drilling: 'careful' | 'full';
+  /** Začiatok najbližšej (alebo práve prebiehajúcej) búrky. */
+  stormAt: number;
+  tremors: number;
+  /** Karty čakajúce na rozhodnutie; kým nejaká čaká, čas stojí. */
+  cards: CardId[];
+  deck: CardId[];
+  eventAt: number;
+  sick: { people: number; until: number };
+  parcels: { at: number; material: number; fuel: number }[];
+  perks: { maps: boolean; vehicle: boolean; shard: boolean };
+  over: null | 'lost' | 'open' | 'seal' | 'report';
   nextId: number;
 }
 
@@ -59,15 +86,36 @@ const vehicle = (id: number): Vehicle => {
   return { id, x, z, mode: 'idle', path: [], site: null, timer: 0 };
 };
 
-export function newStation(): Station {
+const building = (
+  id: number,
+  type: BuildingType,
+  x: number,
+  z: number,
+  built: number,
+): Building => ({
+  id,
+  type,
+  x,
+  z,
+  built,
+  wear: 0,
+  on: true,
+});
+
+export function newStation(seed: number): Station {
   return {
-    version: 3,
+    version: 4,
+    rng: seed,
     time: 0,
+    shift: 0,
     material: RULES.material,
+    fuel: RULES.fuel,
+    warmth: 100,
+    cargo: 'material',
     buildings: [
-      { id: 1, type: 'hq', x: 20, z: 20, built: 1 },
-      { id: 2, type: 'pad', x: 26, z: 20, built: 1 },
-      { id: 3, type: 'generator', x: 16, z: 22, built: 1 },
+      building(1, 'hq', 20, 20, 1),
+      building(2, 'pad', 26, 20, 1),
+      building(3, 'generator', 16, 22, 1),
     ],
     vehicles: [vehicle(0)],
     sites: { cache: 'hidden', wreck: 'hidden', shard: 'hidden', anomaly: 'hidden' },
@@ -76,34 +124,101 @@ export function newStation(): Station {
     analysis: 0,
     diary: [],
     drilled: 0,
+    drilling: 'careful',
+    stormAt: 95,
+    tremors: 0,
+    cards: [],
+    deck: [],
+    eventAt: RULES.firstEvent,
+    sick: { people: 0, until: 0 },
+    parcels: [],
+    perks: { maps: false, vehicle: false, shard: false },
+    over: null,
     nextId: 4,
   };
 }
 
+/** Budova práve pracuje: je hotová, zapnutá a nepokazená. */
+export const working = (b: Building) => b.built >= 1 && b.on && b.wear < 1;
 export const ready = (s: Station, type: BuildingType) =>
-  s.buildings.filter((b) => b.type === type && b.built >= 1).length;
+  s.buildings.filter((b) => b.type === type && working(b)).length;
+
+export const storm = (s: Station) => s.time >= s.stormAt;
+
+/** Ročné obdobie a koľko sekúnd do jeho konca. */
+export function season(s: Station): { winter: boolean; left: number; year: number } {
+  const length = RULES.summer + RULES.winter;
+  const year = Math.floor((s.time + s.shift) / length);
+  const t = (s.time + s.shift) % length;
+  return t < RULES.summer
+    ? { winter: false, left: RULES.summer - t, year }
+    : { winter: true, left: length - t, year };
+}
+
+/** Kladné = vyrába, záporné = spotrebuje, podľa počasia a paliva. */
+export function output(s: Station, type: BuildingType): number {
+  const base = SPECS[type].power;
+  if (type === 'generator') return s.fuel > 0 ? base : 0;
+  // Turbínu treba v búrke zastaviť, inak by sa rozletela.
+  if (type === 'turbine') return storm(s) ? 0 : base;
+  if (type === 'hq' || type === 'habitat') {
+    // Každá ďalšia zima je tuhšia, preto sa vŕtanie nedá odkladať donekonečna.
+    const { winter, year } = season(s);
+    return base - (winter ? RULES.winterHeat + year : 0) - (storm(s) ? 1 : 0);
+  }
+  return base;
+}
 
 export function power(s: Station) {
-  let made = 0;
+  let made = s.perks.shard ? 4 : 0;
   let used = 0;
   for (const b of s.buildings) {
-    if (b.built < 1) continue;
-    const p = SPECS[b.type].power;
+    if (!working(b)) continue;
+    const p = output(s, b.type);
     if (p > 0) made += p;
     else used -= p;
   }
-  /** Pri nedostatku energie všetko pracuje pomalšie, nič sa nevypne. */
+  /** Pri nedostatku energie všetko pracuje pomalšie a stanica chladne. */
   return { made, used, efficiency: used > made ? made / used : 1 };
 }
 
 export function crew(s: Station) {
-  const total = RULES.crew + ready(s, 'habitat') * HABITAT_CREW;
-  const busy = s.buildings.reduce((sum, b) => sum + SPECS[b.type].staff, 0);
+  const total =
+    RULES.crew + ready(s, 'habitat') * HABITAT_CREW - (s.time < s.sick.until ? s.sick.people : 0);
+  const busy = s.buildings.reduce((sum, b) => sum + (b.on ? SPECS[b.type].staff : 0), 0);
   return { total, free: total - busy };
 }
 
-export const storm = (s: Station) => s.time % RULES.stormEvery > RULES.stormEvery - RULES.storm;
+/** Rýchlosť všetkej práce: energia, zima v budovách a chýbajúci ľudia. */
+export function pace(s: Station): number {
+  const { total, free } = crew(s);
+  const hands = free < 0 ? Math.max(0, total) / (total - free) : 1;
+  return power(s).efficiency * hands * (s.warmth < RULES.cold ? 0.5 : 1);
+}
+
 export const solved = (s: Station) => s.drilled >= 1;
+
+export const repairCost = (b: Building) =>
+  Math.ceil((SPECS[b.type].cost || REPAIR_BASE) * b.wear * 0.4);
+export function repair(s: Station, id: number): boolean {
+  const b = s.buildings.find((one) => one.id === id);
+  if (!b || b.wear === 0 || s.material < repairCost(b)) return false;
+  s.material -= repairCost(b);
+  b.wear = 0;
+  return true;
+}
+
+/** Bez veliteľstva, heliportu a ubytovne sa žiť nedá, tie vypnúť nejdú. */
+export const canSwitch = (s: Station, b: Building) =>
+  b.built >= 1 &&
+  !['hq', 'pad', 'habitat'].includes(b.type) &&
+  (b.on || crew(s).free >= SPECS[b.type].staff);
+export function toggle(s: Station, id: number): boolean {
+  const b = s.buildings.find((one) => one.id === id);
+  if (!b || !canSwitch(s, b)) return false;
+  b.on = !b.on;
+  return true;
+}
 
 const inside = (b: { x: number; z: number; w: number; d: number }, x: number, z: number) =>
   x >= b.x && x < b.x + b.w && z >= b.z && z < b.z + b.d;
@@ -140,7 +255,7 @@ export function placeProblem(
 export function place(s: Station, type: BuildingType, x: number, z: number): boolean {
   if (!BUILDABLE.some((t) => t === type) || placeProblem(s, type, x, z)) return false;
   s.material -= SPECS[type].cost;
-  s.buildings.push({ id: s.nextId++, type, x, z, built: 0 });
+  s.buildings.push(building(s.nextId++, type, x, z, 0));
   return true;
 }
 
@@ -148,7 +263,7 @@ export function canRemove(s: Station, id: number): boolean {
   const b = s.buildings.find((one) => one.id === id);
   if (!b || b.type === 'hq' || b.type === 'pad') return false;
   if (b.built < 1) return true;
-  if (b.type === 'habitat') return crew(s).free >= HABITAT_CREW;
+  if (b.type === 'habitat') return !working(b) || crew(s).free >= HABITAT_CREW;
   return b.type !== 'garage' || s.vehicles.at(-1)!.mode === 'idle';
 }
 
@@ -282,43 +397,124 @@ function drive(s: Station, v: Vehicle) {
   v.mode = 'idle';
 }
 
-/** Jeden krok simulácie dlhý `STEP`. */
-export function tick(s: Station) {
-  const before = Math.floor(s.time / RULES.supplyEvery);
-  s.time += STEP;
-  if (Math.floor(s.time / RULES.supplyEvery) > before) s.material += RULES.supply;
+/** Najbližší prílet, alebo null, keď vrtuľník nelieta. */
+export function flight(s: Station): number | null {
+  const left = RULES.supplyEvery - (s.time % RULES.supplyEvery);
+  const { winter, left: days } = season(s);
+  return winter || left >= days ? null : left;
+}
 
-  const { efficiency } = power(s);
-  for (const b of s.buildings)
-    if (b.built < 1) b.built = Math.min(1, b.built + STEP / SPECS[b.type].build);
+function weather(s: Station) {
+  if (s.time < s.stormAt) return;
+  if (s.time - STEP < s.stormAt) {
+    for (const b of s.buildings) {
+      if (b.type === 'hq' || b.built < 1) continue;
+      b.wear = Math.min(1, b.wear + (0.35 + 0.65 * random(s)) * RULES.stormWear);
+    }
+  }
+  if (s.time < s.stormAt + RULES.stormLength) return;
+  s.stormAt = s.time + between(s, season(s).winter ? RULES.calmWinter : RULES.calmSummer);
+}
 
-  const wanted = 1 + ready(s, 'garage');
-  while (s.vehicles.length < wanted) s.vehicles.push(vehicle(s.vehicles.length));
-  if (s.vehicles.length > wanted && s.vehicles.at(-1)!.mode === 'idle') s.vehicles.pop();
-  for (const v of s.vehicles) drive(s, v);
+function supplies(s: Station, before: number) {
+  const landed = Math.floor(s.time / RULES.supplyEvery) > Math.floor(before / RULES.supplyEvery);
+  if (landed && !season(s).winter) {
+    // Na pokazený heliport sa dá vyložiť len polovica; nulou by sa hra mohla zaseknúť.
+    const share = ready(s, 'pad') ? 1 : 0.5;
+    s.material += CARGO[s.cargo].material * share;
+    s.fuel += CARGO[s.cargo].fuel * share;
+  }
+  for (const p of s.parcels) {
+    if (s.time < p.at) continue;
+    s.material += p.material;
+    s.fuel += p.fuel;
+  }
+  s.parcels = s.parcels.filter((p) => s.time < p.at);
+}
 
+function events(s: Station) {
+  if (s.time < s.eventAt || solved(s)) return;
+  if (s.deck.length === 0) s.deck = [...EVENTS];
+  const [card] = s.deck.splice(Math.floor(random(s) * s.deck.length), 1);
+  s.cards.push(card!);
+  s.eventAt = s.time + between(s, RULES.eventGap);
+}
+
+function research(s: Station, speed: number) {
   const signal = SIGNALS.find((id) => s.sites[id] === 'hidden');
   if (signal && !storm(s)) {
-    s.scan += (ready(s, 'mast') * efficiency * STEP) / RULES.scan;
+    s.scan += (ready(s, 'mast') * speed * (s.perks.maps ? 1.6 : 1) * STEP) / RULES.scan;
     if (s.scan >= 1) {
       s.scan = 0;
       s.sites[signal] = 'found';
     }
   }
-
   if (s.samples.length > 0) {
-    s.analysis += (ready(s, 'lab') * efficiency * STEP) / RULES.analyse;
+    s.analysis += (ready(s, 'lab') * speed * STEP) / RULES.analyse;
     if (s.analysis >= 1) {
       s.analysis = 0;
-      s.diary.push(s.samples.shift()!);
+      const id = s.samples.shift()!;
+      s.diary.push(id);
+      s.cards.push(id);
       // Až tri rozbory dokopy ukážu, odkiaľ signál vychádza.
       if (s.diary.length === SIGNALS.length) {
         s.sites.anomaly = 'found';
         s.diary.push('anomaly');
+        s.cards.push('anomaly');
       }
     }
   }
+}
 
-  if (s.drilled < 1)
-    s.drilled = Math.min(1, s.drilled + (ready(s, 'drill') * efficiency * STEP) / RULES.drill);
+function drill(s: Station, speed: number) {
+  const before = s.drilled;
+  const rate = s.drilling === 'full' ? RULES.fullSpeed : 1;
+  s.drilled = Math.min(
+    1,
+    before + (Math.min(1, ready(s, 'drill')) * speed * rate * STEP) / RULES.drill,
+  );
+  if (s.drilled >= 1) s.cards.push('final');
+  else if (Math.floor(s.drilled / RULES.tremorEvery) > Math.floor(before / RULES.tremorEvery))
+    tremor(s);
+}
+
+/** Jeden krok simulácie dlhý `STEP`. Kým čaká rozhodnutie, čas stojí. */
+export function tick(s: Station) {
+  if (s.over || s.cards.length > 0) return;
+  const before = s.time;
+  s.time += STEP;
+  weather(s);
+  supplies(s, before);
+
+  const { efficiency } = power(s);
+  const speed = pace(s);
+  s.fuel = Math.max(0, s.fuel - ready(s, 'generator') * RULES.burn * STEP);
+  s.warmth = Math.min(
+    100,
+    s.warmth + (efficiency < 1 ? -(1 - efficiency) * RULES.cooling : RULES.warming) * STEP,
+  );
+  if (s.warmth <= 0) {
+    s.warmth = 0;
+    s.over = 'lost';
+    return;
+  }
+
+  for (const b of s.buildings) {
+    if (b.built < 1) b.built = Math.min(1, b.built + STEP / SPECS[b.type].build);
+    // Dielňa udržiava len to, čo ešte funguje; pokazené treba opraviť za materiál.
+    else if (b.wear > 0 && b.wear < 1)
+      b.wear = Math.max(
+        0,
+        b.wear - Math.min(1, ready(s, 'workshop')) * RULES.workshop * speed * STEP,
+      );
+  }
+
+  const wanted = 1 + ready(s, 'garage') + (s.perks.vehicle ? 1 : 0);
+  while (s.vehicles.length < wanted) s.vehicles.push(vehicle(s.vehicles.length));
+  if (s.vehicles.length > wanted && s.vehicles.at(-1)!.mode === 'idle') s.vehicles.pop();
+  for (const v of s.vehicles) drive(s, v);
+
+  research(s, speed);
+  if (s.drilled < 1) drill(s, speed);
+  events(s);
 }

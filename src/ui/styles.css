@@ -160,8 +160,13 @@ aside {
   top: 88px;
   left: 14px;
   width: 270px;
-  display: grid;
+  max-height: calc(100dvh - 88px - 176px);
+  display: flex;
+  flex-direction: column;
   gap: 10px;
+}
+aside > :not(.diary) {
+  flex: none;
 }
 .task,
 .diary {
@@ -191,6 +196,9 @@ progress::-moz-progress-bar {
   background: var(--yellow);
 }
 .diary {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   display: grid;
   gap: 4px;
 }
@@ -398,5 +406,175 @@ dialog p {
 @media (prefers-reduced-motion: reduce) {
   .blizzard {
     transition: none;
+  }
+}
+
+/* Tlak: počasie, zima, opravy */
+.frost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 140px 50px #eaf5ff;
+  opacity: 0;
+  transition: opacity 3s;
+}
+.frost.on {
+  opacity: 0.9;
+}
+.lack {
+  color: #ff9c8e;
+}
+header > .time {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-left: 1rem;
+}
+.forecast {
+  display: grid;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.forecast .soon {
+  color: var(--yellow);
+}
+.task.urgent {
+  background: #9c1f24;
+}
+.flight {
+  padding: 0.7rem 0.8rem 0.8rem;
+}
+.flight h3 {
+  padding: 0 0.3rem 0.4rem;
+}
+.flight div {
+  display: flex;
+  gap: 4px;
+}
+.flight button {
+  flex: 1;
+  min-height: 38px;
+  padding: 0.3rem;
+}
+.flight [aria-pressed='true'],
+.modes [aria-pressed='true'] {
+  background: #2a66b8;
+  box-shadow: inset 0 0 0 2px var(--yellow);
+}
+.modes {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 6px;
+}
+.detail button.main small {
+  color: #fff;
+}
+.detail button:disabled {
+  opacity: 0.55;
+}
+.marker.repair {
+  background: #a87a08;
+  padding: 0.25rem 0.6rem;
+  min-height: 0;
+  text-align: center;
+}
+.marker.repair:hover {
+  background: #c08c0c !important;
+}
+.marker.repair::after {
+  border-top-color: #a87a08;
+}
+.marker.broken {
+  background: #9c1f24;
+}
+.marker.broken::after {
+  border-top-color: #9c1f24;
+}
+.options {
+  display: grid;
+  gap: 8px;
+}
+.options button {
+  text-align: left;
+  padding: 0.7rem 1rem;
+  font-size: 1.1rem;
+}
+.options button:disabled {
+  color: var(--soft);
+  background: #17335a;
+}
+.options small {
+  font-size: 0.95rem;
+}
+dl {
+  display: flex;
+  gap: 2rem;
+  margin: 0 0 1.4rem;
+}
+dt {
+  color: var(--soft);
+}
+dd {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+@media (max-width: 1140px) and (min-width: 761px) {
+  .stats {
+    gap: 1rem;
+  }
+  .stat {
+    display: block;
+  }
+  .stat svg {
+    display: none;
+  }
+  .stat b {
+    display: block;
+  }
+}
+@media (max-width: 760px) {
+  header {
+    flex-direction: column;
+  }
+  header > .time {
+    justify-content: space-between;
+  }
+  .forecast {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.9rem;
+  }
+  aside {
+    top: 118px;
+    max-height: none;
+    gap: 6px;
+  }
+  .task.second {
+    display: none;
+  }
+  .flight {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.4rem 0.5rem 0.4rem 0.8rem;
+  }
+  .flight h3 {
+    flex: 1;
+    padding: 0;
+    font-size: 0.85rem;
+  }
+  .flight button {
+    min-height: 40px;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.85rem;
+  }
+  .detail {
+    padding: 0.8rem;
+    gap: 0.6rem;
+  }
+  .message {
+    top: 270px;
   }
 }

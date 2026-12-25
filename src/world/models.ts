@@ -24,6 +24,8 @@ export const MATERIALS = {
   skin: paint('#e8b48c'),
   /** Okná svietia samy; pri nedostatku energie ich svet stlmí. */
   light: new THREE.MeshBasicMaterial({ color: '#fdf6d8' }),
+  /** Okná vypnutej alebo pokazenej budovy. */
+  unlit: paint('#2b3a55'),
   beacon: new THREE.MeshBasicMaterial({ color: '#ff3b30' }),
   glow: new THREE.MeshBasicMaterial({ color: '#7ff5ff' }),
 };
@@ -240,6 +242,40 @@ const BUILDERS: Record<BuildingType, () => THREE.Group> = {
     smoke.position.set(0.75, 3, 0.6);
     k.group.add(smoke);
     return k.done(smoke);
+  },
+  turbine: () => {
+    const k = new Kit();
+    k.tube(M.white, 0.26, 6.4, 0, 0, 0, 8, 0.15);
+    k.box(M.white, 0.5, 0.45, 1.1, 0, 6.2, 0);
+    k.box(M.red, 0.52, 0.12, 1.12, 0, 6.35, 0);
+    k.box(M.blue, 0.8, 0.7, 0.7, 0.9, 0, 0.7);
+    const rotor = named(new THREE.Group(), 'blades');
+    rotor.position.set(0, 6.42, 0.68);
+    for (let i = 0; i < 3; i++) {
+      const arm = new THREE.Group();
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.26, 2.5, 0.06), M.white);
+      blade.position.y = 1.3;
+      const tip = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.45, 0.07), M.red);
+      tip.position.y = 2.3;
+      arm.add(blade, tip);
+      arm.rotation.z = (i * Math.PI * 2) / 3;
+      rotor.add(arm);
+    }
+    k.group.add(rotor);
+    return k.done(rotor);
+  },
+  workshop: () => {
+    const k = new Kit();
+    k.box(M.yellow, 2.8, 1.5, 2.2, 0, 0, -0.3);
+    k.box(M.white, 3, 0.16, 2.4, 0, 1.5, -0.3);
+    k.box(M.dark, 1.3, 1.1, 0.06, -0.5, 0, 0.82);
+    k.box(M.light, 0.6, 0.4, 0.06, 0.8, 0.7, 0.82);
+    k.beam(M.red, 0.09, [1.1, 1.6, -0.9], [1.1, 3.4, -0.9]);
+    k.beam(M.red, 0.09, [1.1, 3.3, -0.9], [-0.9, 3.3, 0.7]);
+    k.beam(M.grey, 0.03, [-0.9, 3.3, 0.7], [-0.9, 2.3, 0.7]);
+    k.box(M.maroon, 0.4, 0.3, 0.4, -0.9, 2.05, 0.7);
+    k.crates(0.4, 1.35);
+    return k.done();
   },
   mast: () => {
     const k = new Kit();

@@ -15,13 +15,14 @@ test.afterEach(() => expect(errors).toEqual([]));
 const button = (page: Page, name: RegExp) => page.getByRole('button', { name });
 
 async function resume(page: Page, change: (s: Station) => void) {
-  const s = newStation();
+  const s = newStation(1);
+  s.eventAt = 1e9;
   change(s);
   await page.addInitScript((data) => {
     if (!localStorage.getItem('90-south.stanica')) localStorage.setItem('90-south.stanica', data);
   }, JSON.stringify(s));
   await page.goto('/');
-  await expect(page.locator('.build img')).toHaveCount(6);
+  await expect(page.locator('.build img')).toHaveCount(8);
 }
 
 /** Rozrastená stanica na posúdenie vzhľadu. */
@@ -31,13 +32,15 @@ const grown = (s: Station) => {
   s.sites = { cache: 'done', wreck: 'done', shard: 'done', anomaly: 'found' };
   s.diary = ['cache', 'wreck', 'shard', 'anomaly'];
   const add = (type: Station['buildings'][number]['type'], x: number, z: number) =>
-    s.buildings.push({ id: s.nextId++, type, x, z, built: 1 });
+    s.buildings.push({ id: s.nextId++, type, x, z, built: 1, wear: 0, on: true });
   add('mast', 16, 26);
   add('lab', 20, 15);
   add('habitat', 21, 28);
   add('habitat', 25, 28);
   add('garage', 27, 25);
   add('generator', 24, 16);
+  add('turbine', 14, 19);
+  add('workshop', 17, 17);
 };
 
 test('postaví vysielač a pošle vozidlo za signálom', async ({ page }) => {
@@ -53,7 +56,7 @@ test('postaví vysielač a pošle vozidlo za signálom', async ({ page }) => {
   await page.screenshot({ path: 'test-results/ghost.png' });
   await page.mouse.click(width / 2 + 60, height / 2 + 130);
   await expect(page.getByText('Stavia sa vysielač')).toBeVisible();
-  await button(page, /Štvornásobná/).click();
+  await button(page, /Trojnásobná/).click();
   await button(page, /Slabý signál/).click({ timeout: 20_000 });
   await expect(page.getByText('Vozidlo je na ceste')).toBeVisible();
   await page.waitForTimeout(1500);
@@ -74,13 +77,17 @@ test('nález končí rozborom a pauza zastaví čas', async ({ page }) => {
   const value = await bar.getAttribute('value');
   await page.waitForTimeout(700);
   expect(await bar.getAttribute('value')).toBe(value);
-  await button(page, /Štvornásobná/).click();
+  await button(page, /Trojnásobná/).click();
   await expect(page.getByRole('heading', { name: 'Kus kovu' })).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: 'test-results/story.png' });
-  await button(page, /Zapísať/).click();
+  // Escape rozhodnutie nesmie preskočiť.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await button(page, /Zapojiť ho do siete/).click();
   await expect(page.getByRole('heading', { name: 'Všetko ukazuje na jedno miesto' })).toBeVisible();
-  await button(page, /Zapísať/).click();
+  await button(page, /Pripraviť vrt/).click();
   await expect(button(page, /Anomália/)).toBeVisible();
+  await expect(page.locator('.stat').nth(2)).toContainText('/19');
 });
 
 test('vrt odhalí, čo leží pod ľadom', async ({ page }) => {
@@ -92,16 +99,56 @@ test('vrt odhalí, čo leží pod ľadom', async ({ page }) => {
       x: SITES.anomaly.x - 6,
       z: SITES.anomaly.z - 1,
       built: 1,
+      wear: 0,
+      on: true,
     });
-    s.drilled = 0.97;
+    s.drilled = 0.98;
+    s.fuel = 90;
   });
-  await expect(page.getByRole('heading', { name: 'Toto nepostavili ľudia' })).toBeVisible({
-    timeout: 20_000,
-  });
-  await button(page, /Pozrieť sa zblízka/).click();
-  await expect(page.getByText('Koniec ukážky')).toBeVisible();
-  await page.waitForTimeout(6000);
+  await expect(page.getByText('Našli sme to')).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(4000);
   await page.screenshot({ path: 'test-results/disc.png' });
+  await expect(page.getByRole('heading', { name: 'Toto nepostavili ľudia' })).toBeVisible();
+  await button(page, /Otvoriť ho/).click();
+  await expect(page.getByRole('heading', { name: 'Dvere sa otvorili samy' })).toBeVisible();
+  await button(page, /Založiť novú/).click();
+  await expect(page.getByText('Počúvaj okolie')).toBeVisible();
+});
+
+test('oprava, objednávka paliva a vypnutie budovy', async ({ page }) => {
+  await resume(page, (s) => {
+    grown(s);
+    s.buildings.find((b) => b.type === 'pad')!.wear = 1;
+    s.buildings.find((b) => b.type === 'lab')!.wear = 0.7;
+  });
+  await page.screenshot({ path: 'test-results/worn.png' });
+  await button(page, /Opraviť: Heliport/).click();
+  await expect(button(page, /Opraviť: Heliport/)).toBeHidden();
+  await expect(page.locator('.stat').first()).toContainText('112');
+  const fuel = button(page, /^Palivo$/);
+  await fuel.click();
+  await expect(fuel).toHaveAttribute('aria-pressed', 'true');
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.click(width / 2, height / 2 - 60);
+  await expect(page.getByRole('heading', { name: 'Veliteľstvo' })).toBeVisible();
+  await expect(button(page, /Vypnúť/)).toHaveCount(0);
+});
+
+test('zima a chladnúca stanica', async ({ page }) => {
+  await resume(page, (s) => {
+    grown(s);
+    s.time = 340;
+    s.stormAt = 900;
+    s.fuel = 0;
+    s.warmth = 45;
+  });
+  await expect(page.getByText('Došlo palivo')).toBeVisible();
+  await page.waitForTimeout(4500);
+  await page.screenshot({ path: 'test-results/winter.png' });
+  await button(page, /Trojnásobná/).click();
+  await expect(page.getByRole('heading', { name: 'Stanicu sme opustili' })).toBeVisible({
+    timeout: 25_000,
+  });
 });
 
 test('hra prežije obnovenie stránky', async ({ page }) => {
@@ -129,6 +176,7 @@ test('búrka', async ({ page }) => {
   await resume(page, (s) => {
     grown(s);
     s.time = 100;
+    s.stormAt = 100;
   });
   await page.waitForTimeout(2600);
   await page.screenshot({ path: 'test-results/storm.png' });
