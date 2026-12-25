@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
-import { play, type Style } from '../bot';
+import { novice, play, type Style } from '../bot';
 
 const SEEDS = Array.from({ length: 16 }, (_, i) => i + 1);
-const shortest: Partial<Record<Style, number>> = {};
-const summary = (style: Style) => {
-  const games = SEEDS.map((seed) => play(seed, style));
+const shortest: Partial<Record<Style | 'novice', number>> = {};
+const summary = (style: Style | 'novice') => {
+  const games = SEEDS.map((seed) => (style === 'novice' ? novice(seed) : play(seed, style)));
   const won = games.filter((s) => s.over && s.over !== 'lost');
   const times = won.map((s) => Math.round(s.time)).sort((a, b) => a - b);
   shortest[style] = Math.min(...times) / 60;
@@ -31,13 +31,15 @@ it(
   () => {
     const [careful, greedy] = [summary('careful'), summary('greedy')];
     const average = summary('average');
+    const first = summary('novice');
     summary('full');
     // Hra má trvať aspoň 20 minút aj bez času stráveného čítaním a premýšľaním.
-    for (const style of ['careful', 'average', 'full'] as const)
+    for (const style of ['careful', 'average', 'novice', 'full'] as const)
       expect(shortest[style], style).toBeGreaterThan(20);
     expect(careful).toBeGreaterThan(0.7);
-    expect(average).toBeGreaterThan(0.45);
-    expect(average).toBeLessThan(0.95);
+    expect(average).toBeGreaterThan(0.7);
+    // Kto hrá prvýkrát, reaguje pomaly a nič neplánuje, má mať stále dobrú šancu.
+    expect(first).toBeGreaterThan(0.7);
     expect(greedy).toBeLessThan(0.35);
   },
 );

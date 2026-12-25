@@ -3,6 +3,7 @@ import { CARDS, affordable, decide } from '@/game/cards';
 import { STEP } from '@/game/data';
 import {
   canSwitch,
+  crew,
   drillStop,
   newStation,
   place,
@@ -83,6 +84,40 @@ export function play(seed: number, style: Style, limit = 4000): Station {
     }
     for (const id of [...SIGNALS, ...DROPS]) send(s, id);
     run(s, 1);
+  }
+  return s;
+}
+
+/** Človek pri prvej hre: stavia to, čo mu hra práve povie, naraz spraví jednu vec za pár sekúnd,
+ * opravuje až pokazené, nič nevypína a na zimu myslí až po upozornení. */
+export function novice(seed: number, limit = 4000): Station {
+  const s = newStation(seed);
+  const has = (type: BuildingType) => s.buildings.some((b) => b.type === type);
+  while (!s.over && s.time < limit) {
+    while (s.cards.length > 0) {
+      const options = CARDS[s.cards[0]!];
+      const pick = (seed + Math.floor(s.time)) % options.length;
+      decide(s, affordable(s, options[pick]!) ? pick : options.findIndex((o) => affordable(s, o)));
+    }
+    if (s.over) break;
+    const { winter, left } = season(s);
+    s.cargo = s.fuel < 15 || (!winter && left < 120 && s.fuel < 60) ? 'fuel' : 'material';
+    const act = () => {
+      const broken = s.buildings.find((b) => b.wear >= 1);
+      if (broken && repair(s, broken.id)) return;
+      for (const id of [...SIGNALS, ...DROPS]) if (send(s, id)) return;
+      const { made, used } = power(s);
+      if (used > made) return void (build(s, 'turbine') || build(s, 'generator'));
+      const next = (['mast', 'lab', 'drill', 'melter'] as const).find(
+        (type) => !has(type) && unlocked(s, type),
+      );
+      if (next) {
+        if (!build(s, next) && crew(s).free < 3) build(s, 'habitat');
+      } else if (!has('workshop')) build(s, 'workshop');
+      else if (s.material > 120) build(s, 'turbine');
+    };
+    act();
+    run(s, 8);
   }
   return s;
 }

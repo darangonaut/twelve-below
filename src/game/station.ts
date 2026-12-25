@@ -202,6 +202,12 @@ export function output(s: Station, type: BuildingType): number {
   return base;
 }
 
+/** O koľko energie viac si kúrenie vypýta v najbližšej zime. */
+export const winterExtra = (s: Station) =>
+  (RULES.winterHeat + season(s).year - (s.perks.stoves ? 1 : 0)) *
+  s.buildings.filter((b) => b.on && b.built >= 1 && (b.type === 'hq' || b.type === 'habitat'))
+    .length;
+
 export function power(s: Station) {
   let made = s.perks.shard ? 4 : 0;
   let used = 0;

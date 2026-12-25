@@ -1,3 +1,4 @@
+import { threat } from '@/ui/texts';
 import { describe, expect, it } from 'vitest';
 import { CARDS, affordable, decide, type CardId } from '@/game/cards';
 import { CARGO, CENTRE, PARKING, RULES, SIGNALS, SITES, SPECS, STEP } from '@/game/data';
@@ -55,7 +56,7 @@ describe('stavanie', () => {
     expect(placeProblem(s, 'mast', PARKING.x, PARKING.z)).toBe('taken');
     expect(placeProblem(s, 'mast', 1, 1)).toBe('terrain');
     expect(build(s, 'mast')).toBe(true);
-    expect([s.material, crew(s).free]).toEqual([40, 2]);
+    expect([s.material, crew(s).free]).toEqual([RULES.material - 20, 2]);
     s.material = 10;
     expect(build(s, 'lab')).toBe(false);
     s.material = 500;
@@ -230,6 +231,39 @@ describe('rozhodnutia', () => {
     const wreck = after('wreck', 0);
     run(wreck, 1);
     expect(wreck.vehicles).toHaveLength(2);
+  });
+});
+
+describe('upozornenie na zimu', () => {
+  it('povie, koľko energie a paliva chýba, a zmizne, keď je všetko pripravené', () => {
+    const s = calm((x) => {
+      x.time = RULES.summer - 100;
+      x.fuel = 10;
+      x.shift = 0;
+      for (let i = 0; i < 2; i++)
+        x.buildings.push({
+          id: x.nextId++,
+          type: 'habitat',
+          x: 0,
+          z: 0,
+          built: 1,
+          wear: 0,
+          on: true,
+        });
+    });
+    expect(threat(s)?.text).toMatch(/energia \+\d+.*palivo \+\d+/);
+    s.fuel = 500;
+    for (let i = 0; i < 6; i++)
+      s.buildings.push({
+        id: s.nextId++,
+        type: 'turbine',
+        x: 0,
+        z: 0,
+        built: 1,
+        wear: 0,
+        on: true,
+      });
+    expect(threat(s)).toBeNull();
   });
 });
 

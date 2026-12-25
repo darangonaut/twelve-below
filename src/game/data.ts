@@ -3,8 +3,8 @@ export const MAP = 44;
 export const STEP = 1 / 30;
 
 export const RULES = {
-  material: 60,
-  fuel: 40,
+  material: 90,
+  fuel: 60,
   crew: 4,
   /** Leto a zima sa striedajú; v zime vrtuľník nelieta a kúri sa viac. */
   summer: 330,
@@ -31,10 +31,10 @@ export const RULES = {
   tremorWear: { careful: 0.22, full: 0.36 },
   fullSpeed: 1.4,
   /** O koľko percent za sekundu klesne teplo úplne bez energie. */
-  cooling: 3,
+  cooling: 2,
   warming: 0.7,
   /** O koľko viac energie žerie veliteľstvo a každá ubytovňa v prvej zime. */
-  winterHeat: 4,
+  winterHeat: 3,
   /** Pod touto teplotou ide práca na polovicu. */
   cold: 40,
   workshop: 0.012,

@@ -21,6 +21,7 @@ import {
   solved,
   searching,
   storm,
+  winterExtra,
   type PlaceProblem,
   type Station,
 } from '@/game/station';
@@ -367,7 +368,7 @@ export function threat(s: Station): Task | null {
         : 'Generátory stoja. Vypni, čo netreba, a objednaj palivo.',
       urgent,
     };
-  if (used > made && s.warmth < 70)
+  if (used > made && s.warmth < 90)
     return {
       title: 'Stanica chladne',
       text: 'Chýba energia. Vypni niektorú budovu alebo pridaj zdroj.',
@@ -379,12 +380,21 @@ export function threat(s: Station): Task | null {
       text: 'Všetko ide pomalšie. Vypni niektorú budovu, uvoľníš tým posádku.',
       urgent,
     };
-  if (!winter && left < 75 && s.fuel < 60)
-    return {
-      title: 'Blíži sa zima',
-      text: 'Vrtuľník v zime nelieta a kúrenie zožerie viac. Zásob sa palivom.',
-      urgent,
-    };
+  if (!winter && left < 120) {
+    const missing = Math.ceil(used + winterExtra(s) - made);
+    const generators = s.buildings.filter((b) => b.type === 'generator' && b.on).length;
+    const fuel = Math.ceil(generators * RULES.burn * (RULES.winter + left) - s.fuel);
+    const needs = [
+      missing > 0 && `energia +${missing} (turbína, generátor alebo niečo vypni)`,
+      fuel > 0 && `palivo +${fuel}`,
+    ].filter(Boolean);
+    if (needs.length > 0)
+      return {
+        title: 'Blíži sa zima',
+        text: `Vrtuľník v zime nelieta. Ešte treba: ${needs.join(', ')}.`,
+        urgent,
+      };
+  }
   return null;
 }
 

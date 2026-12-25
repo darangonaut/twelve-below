@@ -161,6 +161,16 @@ test('druhá vlna: tábor, tavič a zhodené zásoby', async ({ page }) => {
   await expect(button(page, /Zhodený materiál/)).toBeHidden();
 });
 
+test('pred zimou hra povie, čo ešte chýba', async ({ page }) => {
+  await resume(page, (s) => {
+    grown(s);
+    s.shift = 230 - s.time;
+    s.fuel = 20;
+  });
+  await expect(page.getByText(/Ešte treba:/)).toBeVisible();
+  await page.screenshot({ path: 'test-results/zima-varovanie.png' });
+});
+
 test('oprava, objednávka paliva a vypnutie budovy', async ({ page }) => {
   await resume(page, (s) => {
     grown(s);
