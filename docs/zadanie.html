@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>90° South — zadanie MVP</title>
+    <style>
+      body {
+        margin: 0;
+        background: #edf3f6;
+        color: #233746;
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 920px;
+        margin: auto;
+        padding: 32px;
+      }
+      header {
+        background: #163344;
+        color: white;
+        padding: 48px 36px;
+        border-radius: 12px;
+      }
+      h1 {
+        font-size: clamp(42px, 8vw, 78px);
+        line-height: 1;
+        margin: 12px 0;
+      }
+      h2 {
+        border-bottom: 1px solid #c5d5df;
+        padding-bottom: 8px;
+        margin-top: 38px;
+      }
+      h3 {
+        color: #315d73;
+      }
+      section {
+        background: white;
+        padding: 8px 28px 24px;
+        margin: 20px 0;
+        border-radius: 10px;
+      }
+      a {
+        color: #25617d;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      td,
+      th {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #dce5ea;
+        vertical-align: top;
+      }
+      th {
+        background: #edf3f6;
+      }
+      code,
+      pre {
+        background: #edf3f6;
+        padding: 3px;
+        border-radius: 4px;
+      }
+      pre {
+        padding: 16px;
+        overflow: auto;
+      }
+      blockquote {
+        border-left: 4px solid #487e98;
+        margin: 20px 0;
+        padding: 10px 20px;
+        background: #edf3f6;
+      }
+      small {
+        letter-spacing: 0.1em;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 24px 0;
+      }
+      button {
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      @media (max-width: 600px) {
+        main {
+          padding: 12px;
+        }
+        section {
+          padding: 8px 16px 18px;
+        }
+        header {
+          padding: 28px 20px;
+        }
+        td,
+        th {
+          padding: 6px;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        main {
+          padding: 0;
+        }
+        section {
+          break-inside: auto;
+        }
+        nav,
+        button {
+          display: none;
+        }
+        header {
+          color: #163344;
+          background: white;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <small>GAME DESIGN DOCUMENT / MVP / v0.1</small>
+        <h1>90° South</h1>
+        <p>Strategická simulácia antarktickej expedície, 1911</p>
+        <p>Dosiahnuť pól je iba polovica cesty. Vyhráš až vtedy, keď sa vrátiš.</p>
+      </header>
+      <nav>
+        <a href="#vision">Vízia</a><a href="#loop">Herný cyklus</a><a href="#systems">Mechaniky</a
+        ><a href="#ui">Rozhranie</a><a href="#tech">Architektúra</a><a href="#roadmap">Etapy</a
+        ><a href="#accept">Akceptácia</a><button onclick="window.print()">Tlačiť / PDF</button>
+      </nav>
+      <section id="vision">
+        <h2>01 / Vízia a zadanie</h2>
+        <p>
+          Vytvor singleplayer prehliadačovú strategickú hru, v ktorej hráč velí päťčlennej expedícii
+          v období hrdinského dobývania Antarktídy. Hráč plánuje, rozdeľuje zdroje a rieši krízy;
+          postavy vykonávajú rutinné úlohy autonómne. Nejde o akčnú hru ani o boj proti nepriateľom.
+        </p>
+        <blockquote>
+          Filozofia Civilis: simulácia pred grafikou, autonómne entity, systémové interakcie,
+          postupné míľniky a testovateľný engine. Pred implementáciou prever existujúci kód Civilis,
+          ak je dostupný; nepredpokladaj jeho konkrétne API ani licenciu.
+        </blockquote>
+        <p>
+          MVP má ponúknuť jednu kompletnú, opakovateľnú expedíciu od pobrežia na pól a späť.
+          Historické obdobie je inšpiráciou, nie záväzkom k presnej rekonštrukcii.
+        </p>
+      </section>
+      <section id="loop">
+        <h2>02 / Herný cyklus a čas</h2>
+        <ol>
+          <li>Príprava: výber posádky, vybavenia, zásob a rozpočtu.</li>
+          <li>Založenie pobrežnej základne.</li>
+          <li>Prieskum trasy a vytváranie zásobovacích skladov.</li>
+          <li>Pochod na pól, rozhodovanie o rizikách a tempe.</li>
+          <li>Návrat cez sklady na základňu a vyhodnotenie.</li>
+        </ol>
+        <h3>Hybridný čas</h3>
+        <p>
+          Simulácia používa pevný tick 10 herných minút (144 tickov za deň). Ovládanie: pauza, 1×,
+          2×, 4×, preskočiť na ďalší deň alebo významnú udalosť. Východiskové tempo 1× je jeden tick
+          za sekundu; hodnotu možno ladiť. Zrýchlenie mení iba frekvenciu tickov, nie ich výsledok.
+          Kritická udalosť zastaví simuláciu aj pri preskakovaní. Hra nepostupuje na pozadí po
+          zatvorení stránky.
+        </p>
+        <p>
+          Ráno hráč nastaví plán, tempo a cieľ. Plán môže platiť viac dní. Večer sa automaticky
+          vytvorí súhrn. Hráč nemusí potvrdzovať rutinné udalosti.
+        </p>
+      </section>
+      <section id="systems">
+        <h2>03 / Herné systémy</h2>
+        <h3>Mapa a pohyb</h3>
+        <p>
+          Seedovaná mapa 64 × 64 polí, štyri základné typy terénu: pobrežie, ľadová plošina,
+          pohorie, ľadovec. Políčko obsahuje nadmorskú výšku, priechodnosť, náročnosť, riziko a stav
+          preskúmania. Herná mierka je abstrahovaná, orientačne 25 km na políčko. Pohyb je plynulý
+          medzi políčkami, trasa sa plánuje cez body pomocou A*. Neznáme územie má neistý odhad
+          nákladov. Po odhalení prekážky sa trasa prepočíta alebo vyžiada rozhodnutie.
+        </p>
+        <h3>Posádka</h3>
+        <p>
+          Päť členov: veliteľ, navigátor, lekár, mechanik a prieskumník. Každý má zdravie, energiu,
+          morálku, tepelný komfort, schopnosti a aktuálnu úlohu. Hodnoty 0–100. Autonómne úlohy:
+          pochod, odpočinok, jedlo, stavba tábora, oprava, ošetrenie. Priorita: bezprostredné
+          ohrozenie, základné potreby, pridelená úloha. Hráč nastavuje priority, nie každý krok.
+        </p>
+        <h3>Zásoby a logistika</h3>
+        <table>
+          <tr>
+            <th>Zdroj</th>
+            <th>Účel</th>
+          </tr>
+          <tr>
+            <td>Potraviny</td>
+            <td>Denná spotreba posádky a regenerácia.</td>
+          </tr>
+          <tr>
+            <td>Palivo</td>
+            <td>Varenie a získavanie vody zo snehu.</td>
+          </tr>
+          <tr>
+            <td>Voda</td>
+            <td>Priebežná spotreba; dopĺňanie za cenu paliva.</td>
+          </tr>
+          <tr>
+            <td>Krmivo</td>
+            <td>Spotreba a kondícia psieho záprahu.</td>
+          </tr>
+          <tr>
+            <td>Náhradné diely a materiál</td>
+            <td>Opravy a budovanie skladov.</td>
+          </tr>
+        </table>
+        <p>
+          Sane majú obmedzenú nosnosť. Vyššia hmotnosť znižuje tempo. Sklady majú vlastný inventár a
+          možno do nich zásoby uložiť alebo ich vyzdvihnúť. Presun zdrojov musí zachovávať ich
+          množstvo. Výbava zahŕňa stany, sane, oblečenie a navigačné pomôcky; má stav opotrebovania.
+        </p>
+        <h3>Počasie a prežitie</h3>
+        <p>
+          Seedované počasie s postupným vývojom: teplota, vietor, viditeľnosť, sneženie. Terén,
+          počasie, tempo a výbava ovplyvňujú pohyb, únavu a tepelný komfort. Nedostatok jedla, vody
+          alebo tepla zhoršuje zdravie. Odpočinok pomáha iba pri vhodných podmienkach. Polárna
+          sezóna má koniec; neskorý návrat zvyšuje náročnosť.
+        </p>
+        <h3>Rozhodnutia a udalosti</h3>
+        <p>
+          Príklady: búrka, trhlina, poškodené sane, omrzliny, stratené zásoby. Každá udalosť má
+          podmienky vzniku, závažnosť, dostupné možnosti a následky. Kritické udalosti vyžadujú
+          rozhodnutie; rutinné sa zapisujú do denníka. Riziko musí vyplývať zo stavu sveta, nie z
+          čisto náhodného trestania.
+        </p>
+        <h3>Víťazstvo a koniec</h3>
+        <p>
+          Plný úspech: dosiahnuť pól a vrátiť všetkých členov na základňu. Predčasný bezpečný návrat
+          je čiastočný úspech. Návrat so stratami je neúplný úspech, zánik expedície je prehra.
+          Výsledok obsahuje čas, vzdialenosť, stav posádky, zásoby a kroniku rozhodnutí.
+        </p>
+      </section>
+      <section id="ui">
+        <h2>04 / Používateľské rozhranie</h2>
+        <p>
+          Desktop-first, responzívne. Čistá kartografická estetika, tlmená modrá, biela, sivá,
+          výrazné označenie rizík. Grafika môže byť jednoduchá 2D mapa zhora; izometria až po
+          overení hrateľnosti.
+        </p>
+        <ul>
+          <li>Horný panel: dátum, čas, počasie, zásoby, ovládanie času.</li>
+          <li>Mapa: expedícia, trasa, sklady, základňa, nepreskúmané územie; zoom a posun.</li>
+          <li>Bočný panel: posádka, zdravie, plán, odhad zásob a návratu.</li>
+          <li>Denník: filtrovanie udalostí, denné súhrny a míľniky.</li>
+          <li>
+            Dialóg kritickej udalosti: príčina, možnosti, odhad následkov; bez automatického
+            pokračovania.
+          </li>
+        </ul>
+        <p>
+          Pri plánovaní zobraz odhad času, spotreby a rizika. Jasne odlišuj odhad od istoty. Všetky
+          ovládacie prvky musia byť dostupné klávesnicou.
+        </p>
+      </section>
+      <section id="tech">
+        <h2>05 / Technická architektúra</h2>
+        <p>
+          Navrhovaný stack: TypeScript, React, Vite, PixiJS alebo Canvas 2D, Zustand pre UI,
+          IndexedDB/Dexie pre uloženie, Vitest. Ak Civilis používa iné vhodné technológie,
+          uprednostni kompatibilitu. MVP nepotrebuje backend, účet ani externé API.
+        </p>
+        <pre>
+src/
+  engine/     world, weather, crew, movement,
+              logistics, survival, events, simulation
+  data/       definície a vyvažovanie
+  rendering/  mapa a animácie
+  ui/         panely a ovládanie
+  persistence/ save, load, migrations
+  tests/      jednotkové a integračné testy</pre>
+        <p>
+          Engine je nezávislý od DOM a renderovania. Vstupy sú explicitné príkazy hráča; výstupom je
+          nový stav a udalosti. Použi seedovaný PRNG, stabilné poradie systémov a žiadny Math.random
+          ani systémový čas v hernej logike. Ukladaj seed, stav PRNG, tick, inventáre, posádku,
+          mapu, čakajúce udalosti a verziu schémy. Uloženie a načítanie nesmie meniť výsledok
+          simulácie.
+        </p>
+        <p>
+          Odporúčané poradie ticku: príkazy → počasie → plánovanie úloh → pohyb → spotreba → zdravie
+          a regenerácia → udalosti → míľniky. Kritické udalosti zastavia ďalšie ticky. Preskakovanie
+          vykonávaj po dávkach, aby UI nezamrzlo. Herné konštanty drž v dátových definíciách, nie v
+          UI.
+        </p>
+      </section>
+      <section id="roadmap">
+        <h2>06 / Implementačné etapy</h2>
+        <ol>
+          <li><strong>Engine:</strong> stav, čas, príkazy, PRNG, headless testy.</li>
+          <li><strong>Mapa:</strong> generovanie, pohyb, plánovanie trasy a odhaľovanie.</li>
+          <li><strong>Prežitie:</strong> posádka, zásoby, nosnosť, počasie, tábor a sklady.</li>
+          <li><strong>Hrateľný cyklus:</strong> príprava, pól, návrat, udalosti a výsledok.</li>
+          <li><strong>UI:</strong> mapa, panely, čas, denník, dialógy a uloženie.</li>
+          <li>
+            <strong>Balans:</strong> automatizované expedície, testovanie stratégií, opravy a
+            dokumentácia.
+          </li>
+        </ol>
+        <p>
+          Po každej etape spusti testy a over funkčný výsledok. Nepridávaj ďalšiu vrstvu, kým
+          základná mechanika nefunguje. Mimo MVP: multiplayer, konkurenti, technologický strom,
+          moderné expedície, 3D grafika, presná historická mapa.
+        </p>
+      </section>
+      <section id="accept">
+        <h2>07 / Akceptačné kritériá</h2>
+        <ul>
+          <li>Nová hra so zadaným seedom vytvorí rovnaký svet.</li>
+          <li>Rovnaké príkazy a seed vedú k rovnakému výsledku pri každej rýchlosti simulácie.</li>
+          <li>Pauza zastaví herný čas a spotrebu; kritická udalosť preruší aj preskakovanie.</li>
+          <li>Posádka autonómne vykonáva rutinné úlohy; zásoby nikdy neklesnú pod nulu.</li>
+          <li>Trasa neprechádza nepriechodným terénom; vyššia záťaž ovplyvní pohyb.</li>
+          <li>Skladovanie a vyzdvihnutie zásob nevytvára ani nestráca zdroje.</li>
+          <li>Uloženie a načítanie vrátane čakajúcej udalosti zachová stav aj ďalší vývoj.</li>
+          <li>Existuje aspoň jedna úspešná referenčná stratégia a test neúspešnej expedície.</li>
+          <li>Hráč môže dokončiť celú expedíciu bez zásahu do kódu alebo konzoly.</li>
+          <li>
+            Projekt obsahuje README, príkazy na spustenie, build a testy; všetky testy prechádzajú.
+          </li>
+        </ul>
+        <h3>Prvé rozhodnutie pre vývojára</h3>
+        <p>
+          Najprv vytvor headless prototyp a jednoduchú mapu. Over, či sú rozhodnutia o tempe,
+          skladoch a návrate zaujímavé. Až potom investuj do grafiky. Navrhované číselné hodnoty sú
+          východiská na balans, nie historicky overené parametre.
+        </p>
+      </section>
+      <footer>90° South · pracovný názov, dostupnosť názvu neoverená · zadanie MVP v0.1</footer>
+    </main>
+  </body>
+</html>
