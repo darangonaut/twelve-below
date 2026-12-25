@@ -1,0 +1,202 @@
+import { useState } from 'react';
+import {
+  EXPLORERS,
+  TREK,
+  available,
+  stepCost,
+  targets,
+  wayBack,
+  type Explorer,
+  type Relic,
+} from '@/game/trek';
+import type { Station } from '@/game/station';
+import { Cave } from '@/world/Cave';
+import type { World } from '@/world/World';
+import { Dialog } from './Dialog';
+import { EXPLORER, NEWS, RELICS, ROOMS, evidenceText } from './texts';
+
+interface SetupProps {
+  s: Station;
+  onStart: (team: [Explorer, Explorer], target: Relic, stove: boolean) => void;
+  onClose: () => void;
+}
+
+/** Výber dvojice, cieľa a výbavy pred zostupom. */
+export function TrekSetup({ s, onStart, onClose }: SetupProps) {
+  const people = available(s);
+  const goals = targets(s);
+  const [team, setTeam] = useState<Explorer[]>([]);
+  const [target, setTarget] = useState<Relic>(goals[0]!);
+  const [stove, setStove] = useState(false);
+  const cost = TREK.fuel + (stove ? TREK.stove : 0);
+  const heat = TREK.heat + (stove ? TREK.stoveHeat : 0) + (team.includes('nina') ? TREK.nurse : 0);
+  const pick = (one: Explorer) =>
+    setTeam((now) =>
+      now.includes(one) ? now.filter((other) => other !== one) : [...now.slice(-1), one],
+    );
+  const evidence = evidenceText(s);
+  return (
+    <Dialog label="Zostup pod ľad" className="setup" onEscape={onClose}>
+      <h2>Zostup pod ľad</h2>
+      <h3>Kto pôjde? Vyber dvoch.</h3>
+      <div className="grid">
+        {EXPLORERS.map((one) => (
+          <button
+            key={one}
+            type="button"
+            aria-pressed={team.includes(one)}
+            disabled={!people.includes(one)}
+            onClick={() => pick(one)}
+          >
+            <i className={`coat ${one}`} aria-hidden="true" />
+            {EXPLORER[one].name}
+            <small>{people.includes(one) ? EXPLORER[one].skill : 'už tu nie je'}</small>
+          </button>
+        ))}
+      </div>
+      {evidence && <p className="trust">{evidence}</p>}
+      <h3>Po čo idú?</h3>
+      <div className="grid">
+        {goals.map((one) => (
+          <button
+            key={one}
+            type="button"
+            aria-pressed={target === one}
+            onClick={() => setTarget(one)}
+          >
+            {RELICS[one].name}
+            <small>{RELICS[one].effect}</small>
+          </button>
+        ))}
+      </div>
+      <div className="go">
+        <button
+          type="button"
+          aria-pressed={stove}
+          disabled={!stove && s.fuel < TREK.fuel + TREK.stove}
+          onClick={() => setStove(!stove)}
+        >
+          Vziať kachle
+          <small>
+            +{TREK.stoveHeat} tepla, −{TREK.stove} paliva
+          </small>
+        </button>
+        <button
+          type="button"
+          className="main"
+          disabled={team.length !== 2 || s.fuel < cost}
+          onClick={() => onStart(team as [Explorer, Explorer], target, stove)}
+        >
+          Zostúpiť
+          <small>
+            −{cost} paliva, teplo {heat}
+          </small>
+        </button>
+        <button type="button" onClick={onClose}>
+          Zrušiť
+        </button>
+      </div>
+    </Dialog>
+  );
+}
+
+interface ViewProps {
+  s: Station;
+  world: World | null;
+  onStep: (id: number) => void;
+  onClose: () => void;
+}
+
+/** Ovládanie počas zostupu: teplo, náklad a miestnosti, kam sa dá ísť. */
+export function TrekView({ s, world, onStep, onClose }: ViewProps) {
+  const t = s.trek!;
+  const back = wayBack(t);
+  const marker = (id: number) => (element: HTMLElement | null) => {
+    const key = `room-${id}`;
+    if (!element) return void world?.markers.delete(key);
+    const [x, z] = Cave.spot(t.rooms[id]!);
+    world?.markers.set(key, { element, x, z, y: 2.6, pinned: false, cave: true });
+  };
+  const loot = [
+    t.material > 0 && `${t.material} materiálu`,
+    t.fuel > 0 && `${t.fuel} paliva`,
+    t.hasRelic && RELICS[t.target].name.toLowerCase(),
+  ].filter(Boolean);
+  return (
+    <>
+      {!t.done &&
+        t.rooms[t.at]!.links.map((id) => {
+          const room = t.rooms[id]!;
+          const cost = stepCost(t, id);
+          return (
+            <button
+              key={id}
+              type="button"
+              className={room.visited ? 'marker room known' : 'marker room'}
+              ref={marker(id)}
+              onClick={() => onStep(id)}
+            >
+              {room.kind === 'relic' && !room.visited
+                ? RELICS[t.target].name
+                : room.visited && id !== 0
+                  ? 'Späť'
+                  : ROOMS[room.kind].name}
+              <small>
+                −{cost} teplo
+                {!room.visited && ROOMS[room.kind].hint && `, ${ROOMS[room.kind].hint}`}
+              </small>
+            </button>
+          );
+        })}
+      <aside className="trek">
+        <section className={t.heat - back <= 1 && !t.done ? 'task urgent' : 'task'}>
+          <small>Cieľ: {RELICS[t.target].name}</small>
+          <h2>Teplo {Math.max(0, t.heat)}</h2>
+          <div className="pips" aria-hidden="true">
+            {Array.from({ length: Math.max(t.heat, 0) }, (_, i) => (
+              <i key={i} className={i < back ? 'need' : ''} />
+            ))}
+          </div>
+          <p>
+            {t.at === 0
+              ? 'Každý krok stojí teplo. Vráť sa k výťahu skôr, než dôjde.'
+              : t.heat > back
+                ? `Cesta späť stojí ${back}.`
+                : `Cesta späť stojí ${back}. Toľko tepla už nemáte!`}
+          </p>
+        </section>
+        <section className="task" aria-live="polite">
+          {t.news.map((one) => (
+            <p key={one}>{NEWS[one](t)}</p>
+          ))}
+        </section>
+        <section className="task">
+          <p>
+            {t.team.map((one) => EXPLORER[one].name).join(' a ')} nesú:{' '}
+            <b>{loot.length > 0 ? loot.join(', ') : 'zatiaľ nič'}</b>
+          </p>
+        </section>
+      </aside>
+      {t.done && (
+        <Dialog label="Koniec zostupu">
+          <h2>{t.done === 'home' ? 'Sú späť' : 'Ťahali sme ich hore'}</h2>
+          <p>
+            {t.done === 'home'
+              ? loot.length > 0
+                ? `Na stanicu priniesli: ${loot.join(', ')}.${t.hasRelic ? ` ${RELICS[t.target].name}: ${RELICS[t.target].effect}.` : ''}`
+                : 'Vrátili sa s prázdnymi rukami, ale celí.'
+              : `Došlo im teplo a náklad ostal dole. Budú v poriadku, no na ${TREK.lost.seconds} sekúnd bude chýbať posádka dvoch ľudí.`}
+            {t.trust > 0 &&
+              t.done === 'home' &&
+              ' Eva rozprávala do ľadu a niekto ju počul. Neskôr sa to zíde.'}
+            {t.cut &&
+              ` Lano bolo prerezané čistým rezom. Dole boli len dvaja: ${t.team.map((one) => EXPLORER[one].name).join(' a ')}.`}
+          </p>
+          <button type="button" className="main" onClick={onClose}>
+            Späť na stanicu
+          </button>
+        </Dialog>
+      )}
+    </>
+  );
+}

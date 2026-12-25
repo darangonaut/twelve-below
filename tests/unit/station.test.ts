@@ -149,7 +149,7 @@ describe('teplo, palivo a zima', () => {
     const winter = (year: number) =>
       output(
         calm((x) => (x.time = (RULES.summer + RULES.winter) * year + RULES.summer + 5)),
-        'habitat',
+        'hq',
       );
     expect(winter(1)).toBeLessThan(winter(0));
   });
@@ -200,13 +200,13 @@ describe('teplo, palivo a zima', () => {
 });
 
 describe('opotrebenie', () => {
-  it('búrka poškodí budovy, zastaví turbínu a oprava stojí materiál', () => {
+  it('búrka poškodí budovy, spomalí turbínu a oprava stojí materiál', () => {
     const s = calm((x) => (x.stormAt = 1));
     build(s, 'turbine');
     s.buildings.at(-1)!.built = 1;
     run(s, 3);
     expect(storm(s)).toBe(true);
-    expect(output(s, 'turbine')).toBe(0);
+    expect(output(s, 'turbine')).toBe(SPECS.turbine.power / 2);
     const b = s.buildings.at(-1)!;
     expect(b.wear).toBeGreaterThan(0.1);
     const [cost, before] = [repairCost(s, b), s.material];
@@ -363,14 +363,14 @@ describe('vylepšenia', () => {
     expect(winterExtra(warm.s)).toBe(RULES.winterHeat);
   });
 
-  it('osvetlený heliport prijme v zime polovicu nákladu', () => {
+  it('osvetlený heliport prijme náklad aj v zime', () => {
     const { s } = upgradedStation('pad', 'lights');
     s.shift = RULES.summer;
     s.time = RULES.supplyEvery - 0.5;
     const before = s.material;
     expect(flight(s)).not.toBeNull();
     run(s, 1);
-    expect(s.material).toBe(before + CARGO.material.material / 2);
+    expect(s.material).toBe(before + CARGO.material.material);
   });
 });
 

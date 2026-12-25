@@ -30,6 +30,7 @@ import {
 } from './data';
 import { EVENTS, tremor, type CardId } from './cards';
 import { buildable, distance, driveable } from './ground';
+import type { Evidence, Relic, Trek } from './trek';
 import { between, random } from './random';
 
 export interface Building {
@@ -73,7 +74,7 @@ export type Perk =
   | 'adam';
 
 export interface Station {
-  version: 7;
+  version: 8;
   rng: number;
   time: number;
   /** O koľko sekúnd skôr príde zima, než mala. */
@@ -99,6 +100,14 @@ export interface Station {
   exposed: boolean;
   /** Ľudia, ktorí z posádky natrvalo odišli. */
   gone: number;
+  left: Suspect[];
+  /** Práve prebiehajúci zostup; kým trvá, čas stojí. */
+  trek: Trek | null;
+  treks: number;
+  trekAt: number;
+  relics: Relic[];
+  /** Kto bol na zostupe, keď sa niečo stalo alebo nestalo. */
+  evidence: Evidence[];
   /** Odpoveď ústavu; `caught` = predstieranú poslušnosť zradca vyzradil. */
   order: null | 'refuse' | 'pretend' | 'public' | 'caught';
   saved: number;
@@ -151,7 +160,7 @@ const building = (
 
 export function newStation(seed: number): Station {
   return {
-    version: 7,
+    version: 8,
     rng: seed,
     time: 0,
     shift: 0,
@@ -185,6 +194,12 @@ export function newStation(seed: number): Station {
     traces: 0,
     exposed: false,
     gone: 0,
+    left: [],
+    trek: null,
+    treks: 0,
+    trekAt: 0,
+    relics: [],
+    evidence: [],
     order: null,
     saved: 0,
     choices: {},
@@ -245,26 +260,38 @@ export function season(s: Station): { winter: boolean; left: number; year: numbe
 export function output(s: Station, type: BuildingType, upgrade?: UpgradeId): number {
   const base = SPECS[type].power;
   if (type === 'generator') return s.fuel > 0 ? base + (upgrade === 'turbo' ? 3 : 0) : 0;
-  // Bežnú turbínu treba v búrke zastaviť, inak by sa rozletela.
+  // Bežná turbína sa v búrke brzdí, inak by sa rozletela.
   if (type === 'turbine')
-    return storm(s) && upgrade !== 'stormproof' ? 0 : base + (upgrade === 'blades' ? 2 : 0);
+    return (
+      (base + (upgrade === 'blades' ? 2 : 0)) * (storm(s) && upgrade !== 'stormproof' ? 0.5 : 1)
+    );
   if (type === 'hq' || type === 'habitat')
-    return base - (season(s).winter ? heating(s, upgrade) : 0) - (storm(s) ? 1 : 0);
-  return base + (upgrade === 'saver' ? 3 : 0);
+    return (
+      (upgrade === 'warm' ? 0 : base) -
+      (season(s).winter ? heating(s, type, upgrade) : 0) -
+      (storm(s) ? 1 : 0)
+    );
+  return base + (upgrade === 'saver' ? 2 : 0);
 }
 
-/** Zimné kúrenie jednej budovy. Každá ďalšia zima je tuhšia, vŕtanie sa nedá odkladať donekonečna. */
-const heating = (s: Station, upgrade?: UpgradeId) =>
-  upgrade === 'warm' ? 0 : RULES.winterHeat + season(s).year - (s.perks.stoves ? 1 : 0);
+/** Zimné kúrenie jednej budovy. Druhá zima je tuhšia, ďalej už to nerastie. */
+const heating = (s: Station, type: BuildingType, upgrade?: UpgradeId) =>
+  upgrade === 'warm' || s.relics.includes('spring')
+    ? 0
+    : Math.max(
+        0,
+        (type === 'hq' ? RULES.winterHeat + 2 * Math.min(1, season(s).year) : RULES.habitatHeat) -
+          (s.perks.stoves ? 1 : 0),
+      );
 
 /** O koľko energie viac si kúrenie vypýta v najbližšej zime. */
 export const winterExtra = (s: Station) =>
   s.buildings
     .filter((b) => b.on && b.built >= 1 && (b.type === 'hq' || b.type === 'habitat'))
-    .reduce((sum, b) => sum + heating(s, b.upgrade), 0);
+    .reduce((sum, b) => sum + heating(s, b.type, b.upgrade), 0);
 
 export function power(s: Station) {
-  let made = s.perks.shard ? 4 : 0;
+  let made = (s.perks.shard ? 4 : 0) + (s.relics.includes('reactor') ? 4 : 0);
   let used = 0;
   for (const b of s.buildings) {
     if (!working(b)) continue;
@@ -296,7 +323,8 @@ const beds = (b: Building) =>
 
 export function crew(s: Station) {
   const total =
-    s.buildings.reduce<number>((sum, b) => sum + (working(b) ? beds(b) : 0), RULES.crew) -
+    s.buildings.reduce<number>((sum, b) => sum + (working(b) ? beds(b) : 0), RULES.crew) +
+    (s.relics.includes('bunks') ? 3 : 0) -
     s.gone -
     (s.time < s.sick.until ? s.sick.people : 0);
   const busy = s.buildings.reduce((sum, b) => sum + (b.on ? staffOf(b) : 0), 0);
@@ -547,8 +575,10 @@ export function flight(s: Station): number | null {
 function weather(s: Station) {
   if (s.time < s.stormAt) return;
   if (s.time - STEP < s.stormAt) {
-    for (const b of s.buildings) {
-      if (b.type === 'hq' || b.built < 1) continue;
+    // Búrka zasiahne len pár budov, aby väčšia stanica neznamenala viac opravovania.
+    const targets = s.buildings.filter((b) => b.type !== 'hq' && b.built >= 1);
+    for (let hits = 0; hits < RULES.stormHits && targets.length > 0; hits++) {
+      const [b] = targets.splice(Math.floor(random(s) * targets.length), 1) as [Building];
       b.wear = Math.min(
         1,
         b.wear + (0.35 + 0.65 * random(s)) * RULES.stormWear * (s.perks.radio ? 0.65 : 1),
@@ -568,10 +598,7 @@ function supplies(s: Station, before: number) {
     // Na pokazený heliport sa dá vyložiť len polovica; nulou by sa hra mohla zaseknúť.
     const cut = s.order !== null && s.order !== 'pretend';
     const share =
-      (ready(s, 'pad') ? 1 : 0.5) *
-      (cut ? 0.5 : 1) *
-      (season(s).winter ? 0.5 : 1) *
-      (upgraded(s, 'pad', 'bigger') ? 1.4 : 1);
+      (ready(s, 'pad') ? 1 : 0.5) * (cut ? 0.5 : 1) * (upgraded(s, 'pad', 'bigger') ? 1.4 : 1);
     s.material += CARGO[s.cargo].material * share;
     s.fuel += CARGO[s.cargo].fuel * share;
   }
@@ -691,7 +718,7 @@ function drill(s: Station, speed: number) {
 
 /** Jeden krok simulácie dlhý `STEP`. Kým čaká rozhodnutie, čas stojí. */
 export function tick(s: Station) {
-  if (s.over || s.cards.length > 0) return;
+  if (s.over || s.trek || s.cards.length > 0) return;
   const before = s.time;
   s.time += STEP;
   weather(s);
@@ -720,7 +747,11 @@ export function tick(s: Station) {
     else if (b.wear > 0 && b.wear < 1)
       b.wear = Math.max(
         0,
-        b.wear - Math.min(1, ready(s, 'workshop')) * RULES.workshop * speed * STEP,
+        b.wear -
+          (Math.min(1, ready(s, 'workshop')) + (s.relics.includes('robot') ? 1 : 0)) *
+            RULES.workshop *
+            speed *
+            STEP,
       );
   }
 

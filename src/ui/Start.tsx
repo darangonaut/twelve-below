@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import type { BuildingType } from '@/game/data';
+import { News } from './News';
 
 const STEPS: { image: BuildingType; title: string; text: string }[] = [
   {
     image: 'mast',
     title: 'Pátraj',
-    text: 'Vysielač zachytí signál, vozidlo privezie nález a laboratórium ukáže, čo to je. Potom sa začne vŕtať.',
+    text: 'Vysielač zachytí signál, vozidlo privezie nález a laboratórium ukáže, čo to je. Potom sa vŕta a zostupuje do chodieb pod ľadom.',
   },
   {
     image: 'habitat',
@@ -32,6 +34,7 @@ interface StartProps {
 }
 
 export function Start({ images, saved, onContinue, onNew }: StartProps) {
+  const [news, setNews] = useState(false);
   return (
     <main className="start">
       <div className="pitch">
@@ -52,6 +55,9 @@ export function Start({ images, saved, onContinue, onNew }: StartProps) {
             Nová hra
             {saved && <small>rozohraná sa zmaže</small>}
           </button>
+          <button type="button" onClick={() => setNews(true)}>
+            Novinky
+          </button>
         </div>
       </div>
       <section className="how" aria-label="Ako sa hrá">
@@ -67,6 +73,7 @@ export function Start({ images, saved, onContinue, onNew }: StartProps) {
           a ukladá sa sama.
         </p>
       </section>
+      {news && <News onClose={() => setNews(false)} />}
     </main>
   );
 }

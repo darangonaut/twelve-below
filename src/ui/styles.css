@@ -808,3 +808,116 @@ dialog.book {
     padding: 0.3rem 0.7rem;
   }
 }
+
+aside > button.descend {
+  padding: 0.6rem 1.1rem;
+  text-align: left;
+  font-size: 1.15rem;
+  background: #0f6f86;
+}
+aside > button.descend:hover:enabled {
+  background: #1486a1;
+}
+button.descend small {
+  display: block;
+  color: #d5f3fb;
+}
+aside.trek {
+  top: 14px;
+  width: 300px;
+}
+.pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0.5rem 0;
+}
+.pips i {
+  width: 16px;
+  height: 22px;
+  border-radius: 4px;
+  background: #ff9d45;
+}
+/* Toľkoto tepla zoberie cesta späť. */
+.pips .need {
+  background: #ffd84a;
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+.marker.room {
+  background: #0f6f86;
+  text-align: center;
+}
+.marker.room:hover {
+  background: #1486a1 !important;
+}
+.marker.room::after {
+  border-top-color: #0f6f86;
+}
+.marker.room.known {
+  background: #3b5277;
+}
+.marker.room.known::after {
+  border-top-color: #3b5277;
+}
+dialog.setup {
+  width: min(780px, calc(100vw - 28px));
+}
+.setup h3 {
+  margin: 1rem 0 0.5rem;
+  color: #a9c6ee;
+}
+.setup .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 8px;
+}
+.setup .grid button {
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+}
+.setup small {
+  display: block;
+}
+.setup .trust {
+  margin: 0.7rem 0 0;
+  font-size: 1rem;
+}
+.coat {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 0.5rem;
+  border-radius: 4px;
+  background: #e0b72e;
+}
+.coat.karol {
+  background: #ec443b;
+}
+.coat.nina {
+  background: #f3f8ff;
+}
+.coat.oskar {
+  background: #2f8a9a;
+}
+@media (max-width: 760px) {
+  aside.trek {
+    top: 8px;
+    width: auto;
+  }
+}
+dialog.news {
+  width: min(640px, calc(100vw - 28px));
+}
+.news h3 {
+  margin: 1.1rem 0 0.3rem;
+  color: #ffd84a;
+}
+.news ul {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+  line-height: 1.45;
+}
+.news li + li {
+  margin-top: 0.3rem;
+}

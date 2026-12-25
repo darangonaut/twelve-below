@@ -274,6 +274,46 @@ test('oprava, objednávka paliva a vypnutie budovy', async ({ page }) => {
   await expect(button(page, /Vypnúť/)).toHaveCount(0);
 });
 
+test('zostup pod ľad od výberu dvojice po návrat', async ({ page }) => {
+  await resume(page, (s) => {
+    grown(s);
+    s.traitor = 'nina';
+    s.diary.push('crew');
+    s.buildings.push({
+      id: 99,
+      type: 'drill',
+      x: SITES.anomaly.x - 6,
+      z: SITES.anomaly.z - 1,
+      built: 1,
+      wear: 0,
+      on: true,
+    });
+  });
+  await button(page, /Zostúpiť pod ľad/).click();
+  await button(page, /^Eva/).click();
+  await expect(page.locator('.setup .go .main')).toBeDisabled();
+  await button(page, /^Nina/).click();
+  await button(page, /Teplý prameň/).click();
+  await page.screenshot({ path: 'test-results/zostup-vyber.png' });
+  await page.locator('.setup .go .main').click();
+  await expect(page.getByRole('heading', { name: 'Teplo 10' })).toBeVisible();
+  await expect(page.locator('.marker.room')).toHaveCount(3);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'test-results/zostup.png' });
+  await page.locator('.marker.room').first().click();
+  await expect(button(page, /Výťah hore/)).toBeVisible();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: 'test-results/zostup2.png' });
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/zostup-mobil.png' });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await button(page, /Výťah hore/).click();
+  await expect(page.getByRole('heading', { name: 'Sú späť' })).toBeVisible();
+  await button(page, /Späť na stanicu/).click();
+  await expect(button(page, /oddychuje/)).toBeDisabled();
+});
+
 test('budova sa vylepší jedným z dvoch spôsobov', async ({ page }) => {
   await resume(page, grown);
   await expect(page.getByText(/Vždy si vyberieš jedno z dvoch/)).toBeVisible();

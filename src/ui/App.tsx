@@ -34,9 +34,12 @@ import { Diary } from './Diary';
 import { CardDialog, Detail, EndDialog, Flight, Forecast, Stats } from './Panels';
 import { load, save } from './save';
 import { Start } from './Start';
+import { TrekSetup, TrekView } from './Trek';
+import { TREK, closeTrek, startTrek, step, trekProblem } from '@/game/trek';
 import {
   BUILDINGS,
   MARKERS,
+  clock,
   PLACE_PROBLEMS,
   NOTES_TOTAL,
   task,
@@ -70,6 +73,7 @@ export function App() {
   const speed = useRef(1);
   const tool = useRef<BuildingType | null>(null);
   const reading = useRef(false);
+  const [planning, setPlanning] = useState(false);
   const [, redraw] = useState(0);
   const [images, setImages] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<number | null>(null);
@@ -155,8 +159,8 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [message]);
   useEffect(() => {
-    reading.current = note !== null;
-  }, [note]);
+    reading.current = note !== null || planning;
+  }, [note, planning]);
 
   const s = station.current;
   const [active, pace] = [tool.current, speed.current];
@@ -239,6 +243,20 @@ export function App() {
           onNew={() => {
             restart();
             enter();
+          }}
+        />
+      ) : s.trek ? (
+        <TrekView
+          s={s}
+          world={world.current}
+          onStep={(id) => {
+            step(s, id);
+            save(s);
+            refresh();
+          }}
+          onClose={() => {
+            closeTrek(s);
+            refresh();
           }}
         />
       ) : (
@@ -330,6 +348,26 @@ export function App() {
                 <progress value={now.progress} aria-label={now.title} />
               )}
             </section>
+            {s.buildings.some((b) => b.type === 'drill' && b.built >= 1) && !s.over && (
+              <button
+                type="button"
+                className="descend"
+                disabled={trekProblem(s) !== null}
+                onClick={() => {
+                  choose(null);
+                  setPlanning(true);
+                }}
+              >
+                Zostúpiť pod ľad
+                <small>
+                  {trekProblem(s) === 'rest'
+                    ? `dvojica oddychuje ${clock(s.trekAt - s.time)}`
+                    : trekProblem(s) === 'fuel'
+                      ? `treba ${TREK.fuel} paliva`
+                      : 'vyber dvojicu a cieľ'}
+                </small>
+              </button>
+            )}
             <Flight
               s={s}
               onChange={(cargo) => {
@@ -438,7 +476,17 @@ export function App() {
             )}
           </footer>
 
-          {card && !note && (!finale || revealed) && (
+          {planning && (
+            <TrekSetup
+              s={s}
+              onClose={() => setPlanning(false)}
+              onStart={(team, target, stove) => {
+                if (startTrek(s, team, target, stove)) setPlanning(false);
+                refresh();
+              }}
+            />
+          )}
+          {card && !note && !planning && (!finale || revealed) && (
             <CardDialog
               key={`${card}-${s.cards.length}`}
               s={s}

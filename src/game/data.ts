@@ -24,6 +24,7 @@ export const RULES = {
   /** Rozpätie pokoja medzi búrkami. */
   calmSummer: [65, 105],
   calmWinter: [35, 60],
+  stormHits: 4,
   /** Najväčšie opotrebenie budovy jednou búrkou. */
   stormWear: 0.55,
   /** Otras príde po každej desatine vrtu. */
@@ -35,11 +36,12 @@ export const RULES = {
   warming: 0.7,
   /** O koľko viac energie žerie veliteľstvo a každá ubytovňa v prvej zime. */
   winterHeat: 3,
+  habitatHeat: 1,
   /** Pod touto teplotou ide práca na polovicu. */
   cold: 40,
   workshop: 0.012,
   firstEvent: 70,
-  eventGap: [65, 95],
+  eventGap: [85, 125],
   /** Vrták musí stáť blízko anomálie, ale nie na nej. */
   drillMin: 3.4,
   drillMax: 6.5,

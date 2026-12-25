@@ -51,9 +51,10 @@ const rest = (people: number, seconds: number) => (s: Station) => {
 };
 
 /** Koľko ľudí z výpravy nám verí. Na konci vyjdú von len oni. */
-const trust = (people: number) => (s: Station) => {
+export function gainTrust(s: Station, people: number) {
   s.trust = Math.max(0, Math.min(EXPEDITION, s.trust + people));
-};
+}
+const trust = (people: number) => (s: Station) => gainTrust(s, people);
 
 const broken = (s: Station, ...types: Station['buildings'][number]['type'][]) => {
   for (const b of s.buildings) if (types.includes(b.type) && b.built >= 1) b.wear = 1;
@@ -75,6 +76,7 @@ const accuse = (index: number) => (s: Station) => {
     note(s, 'brother');
   } else {
     s.gone++;
+    s.left.push(SUSPECTS[index]!);
     s.cards.unshift('wrong');
   }
 };
@@ -130,6 +132,7 @@ export const CARDS: Record<CardId, Option[]> = {
     {
       apply: (s) => {
         broken(s, 'generator');
+        if (s.traces >= 2) return;
         rest(2, 40)(s);
         trace(s);
       },
@@ -143,6 +146,7 @@ export const CARDS: Record<CardId, Option[]> = {
     {
       apply: (s) => {
         s.gone++;
+        s.left.push(s.traitor);
         s.material += 30;
       },
     },
@@ -157,7 +161,8 @@ export const CARDS: Record<CardId, Option[]> = {
     {
       apply: (s) => {
         s.order = 'pretend';
-        s.material += 50;
+        s.material += 40;
+        gainTrust(s, -1);
       },
     },
     {
@@ -198,7 +203,16 @@ export const CARDS: Record<CardId, Option[]> = {
   glove: [{ apply: (s) => void (s.perks.eva = true) }, { apply: gain(30, 0) }],
   steps: [{ apply: trust(1) }, { apply: gain(30, 0) }],
   lamp: [{ fuel: 10, apply: trust(1) }, {}],
-  knock: [{ apply: (s) => trust(s.perks.eva ? 4 : 2)(s) }, {}],
+  knock: [
+    {
+      apply: (s) => {
+        gainTrust(s, s.perks.eva ? 4 : 2);
+        s.tremors++;
+        damage(s, 0.4);
+      },
+    },
+    {},
+  ],
   slow: [{ material: 15, apply: trust(2) }, {}],
   list: [
     {
@@ -357,6 +371,7 @@ export function tremor(s: Station) {
     RULES.tremorWear[s.drilling] *
       (s.perks.shard ? 1.5 : 1) *
       (s.buildings.some((b) => b.upgrade === 'damper') ? 0.6 : 1) *
+      (s.relics.includes('braces') ? 0.5 : 1) *
       (s.layer === 2 && !s.perks.propped ? 1.4 : 1),
   );
 }

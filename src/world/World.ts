@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Cave } from './Cave';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import {
   DROPS,
@@ -52,7 +53,7 @@ export class World {
   /** HTML značky ukotvené na mape: kľúč → prvok a políčko. */
   readonly markers = new Map<
     string,
-    { element: HTMLElement; x: number; z: number; y: number; pinned: boolean }
+    { element: HTMLElement; x: number; z: number; y: number; pinned: boolean; cave?: boolean }
   >();
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
@@ -64,7 +65,8 @@ export class World {
   private readonly people: { model: THREE.Group; target: THREE.Vector2 }[] = [];
   private readonly chopper = helicopter();
   private readonly saucer = disc();
-  private readonly rescued = Array.from({ length: EXPEDITION + 1 }, person);
+  private readonly cave = new Cave();
+  private readonly rescued = Array.from({ length: EXPEDITION + 1 }, () => person());
   private readonly shadowUnderIce: THREE.Mesh;
   private readonly snow: THREE.Points;
   private readonly smoke: THREE.InstancedMesh;
@@ -293,7 +295,7 @@ export class World {
       if (!down || distance(down.x, down.y, e.clientX, e.clientY) > 6) return;
       this.pointer = { x: e.clientX, y: e.clientY };
       const tile = this.tileAt(e.clientX, e.clientY);
-      if (tile) this.options.onTile(...this.corner(tile));
+      if (tile && !this.options.station().trek) this.options.onTile(...this.corner(tile));
     });
     const observer = new ResizeObserver(() => this.resize());
     observer.observe(canvas.parentElement!);
@@ -337,6 +339,7 @@ export class World {
       bottom: -half,
     });
     this.camera.updateProjectionMatrix();
+    this.cave.resize(w, h);
   }
 
   private frame(time: number) {
@@ -345,6 +348,12 @@ export class World {
     this.clock += seconds;
     this.options.onFrame(seconds);
     const s = this.options.station();
+    this.controls.enabled = !s.trek;
+    if (s.trek) {
+      this.cave.draw(this.renderer, s.trek, seconds);
+      this.placeMarkers();
+      return;
+    }
 
     const target = this.controls.target;
     const before = target.clone();
@@ -647,8 +656,9 @@ export class World {
     const point = new THREE.Vector3();
     // Okraje, ktoré zakrývajú panely; na úzkej obrazovke je úloha hore, nie vľavo.
     const [side, above] = w > 760 ? [370, 140] : [80, 330];
-    for (const { element, x, y, z, pinned } of this.markers.values()) {
-      point.set(world(x), y, world(z)).project(this.camera);
+    for (const { element, x, y, z, pinned, cave } of this.markers.values()) {
+      if (cave) point.set(x, y, z).project(this.cave.camera);
+      else point.set(world(x), y, world(z)).project(this.camera);
       const outside = Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
       element.style.visibility = outside && !pinned ? 'hidden' : '';
       // Značka mimo obrazu ostane pri okraji a ukazuje smer.

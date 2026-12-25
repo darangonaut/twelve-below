@@ -467,15 +467,15 @@ export function pennant(type: BuildingType): THREE.Group {
   return mark;
 }
 
-export function person(): THREE.Group {
+export function person(coat: Paint = M.yellow): THREE.Group {
   const k = new Kit();
   k.box(M.dark, 0.13, 0.26, 0.15, 0, 0, 0.09);
   k.box(M.dark, 0.13, 0.26, 0.15, 0, 0, -0.09);
-  k.box(M.yellow, 0.26, 0.38, 0.4, 0, 0.24);
-  k.box(M.yellow, 0.14, 0.32, 0.1, 0.03, 0.28, 0.25);
-  k.box(M.yellow, 0.14, 0.32, 0.1, 0.03, 0.28, -0.25);
+  k.box(coat, 0.26, 0.38, 0.4, 0, 0.24);
+  k.box(coat, 0.14, 0.32, 0.1, 0.03, 0.28, 0.25);
+  k.box(coat, 0.14, 0.32, 0.1, 0.03, 0.28, -0.25);
   k.box(M.red, 0.14, 0.3, 0.26, -0.18, 0.3);
-  k.add(new THREE.IcosahedronGeometry(0.17, 0), M.yellow, 0, 0.76, 0);
+  k.add(new THREE.IcosahedronGeometry(0.17, 0), coat, 0, 0.76, 0);
   k.box(M.skin, 0.06, 0.13, 0.17, 0.14, 0.7);
   return k.done();
 }

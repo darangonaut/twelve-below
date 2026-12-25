@@ -1,4 +1,4 @@
-import type { Station } from '@/game/station';
+import { newStation, type Station } from '@/game/station';
 
 const KEY = '90-south.stanica';
 
@@ -6,7 +6,10 @@ const KEY = '90-south.stanica';
 export function load(): Station | null {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Station | null;
-    return s?.version === 7 && Array.isArray(s.buildings) ? s : null;
+    if (!s || !Array.isArray(s.buildings)) return null;
+    // Verzia 7 ešte nemala zostupy; chýbajúce polia dostanú východiskové hodnoty.
+    if ((s.version as number) === 7) return { ...newStation(0), ...s, version: 8 };
+    return s.version === 8 ? s : null;
   } catch {
     return null;
   }

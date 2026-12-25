@@ -1,3 +1,11 @@
+import {
+  TREK,
+  type Explorer,
+  type Relic,
+  type RoomKind,
+  type Trek,
+  type TrekNews,
+} from '@/game/trek';
 import type { CardId } from '@/game/cards';
 import {
   CARGO,
@@ -45,7 +53,10 @@ export const BUILDINGS: Record<BuildingType, { name: string; text: string }> = {
     name: 'Generátor',
     text: 'Vyrába najviac energie. Páli len toľko paliva, koľko nepokryjú turbíny.',
   },
-  turbine: { name: 'Veterná turbína', text: 'Energia bez paliva a bez obsluhy. V búrke stojí.' },
+  turbine: {
+    name: 'Veterná turbína',
+    text: 'Energia bez paliva a bez obsluhy. V búrke dá len polovicu.',
+  },
   workshop: { name: 'Dielňa', text: 'Priebežne opravuje opotrebenie všetkých budov.' },
   mast: {
     name: 'Vysielač',
@@ -54,7 +65,7 @@ export const BUILDINGS: Record<BuildingType, { name: string; text: string }> = {
   lab: { name: 'Laboratórium', text: 'Skúma všetko, čo vozidlá privezú.' },
   habitat: {
     name: 'Ubytovňa',
-    text: 'Miesto pre štyroch ďalších ľudí. V zime ju treba silno kúriť.',
+    text: 'Miesto pre štyroch ďalších ľudí. V zime berie o niečo viac energie.',
   },
   garage: { name: 'Garáž', text: 'Pridá ďalšie pásové vozidlo.' },
   drill: { name: 'Vrtná veža', text: 'Prevŕta sa ľadom. Musí stáť hneď vedľa anomálie.' },
@@ -75,21 +86,21 @@ export const PLACE_PROBLEMS: Record<PlaceProblem, string> = {
 export const UPGRADES: Record<UpgradeId, { name: string; effect: string }> = {
   command: { name: 'Lôžka navyše', effect: 'posádka má o 2 ľudí viac' },
   insulated: { name: 'Hrubšie steny', effect: 'bez energie stanica chladne o polovicu pomalšie' },
-  lights: { name: 'Svetlá na pristátie', effect: 'vrtuľník lieta aj v zime, s polovicou nákladu' },
+  lights: { name: 'Svetlá na pristátie', effect: 'vrtuľník lieta aj v zime' },
   bigger: { name: 'Väčší sklad', effect: 'každý let privezie o 40 % viac' },
   eco: { name: 'Úsporný motor', effect: 'spáli o polovicu menej paliva' },
   turbo: { name: 'Silnejší motor', effect: '+3 energie, ale vie spáliť viac paliva' },
-  stormproof: { name: 'Odolné lopatky', effect: 'točí sa aj v búrke' },
+  stormproof: { name: 'Odolné lopatky', effect: 'v búrke dá plný výkon' },
   blades: { name: 'Dlhšie lopatky', effect: '+2 energie' },
   auto: { name: 'Automatika', effect: 'nepotrebuje žiadnych ľudí' },
   reach: { name: 'Silnejší prijímač', effect: 'hľadá o 60 % rýchlejšie' },
   optics: { name: 'Lepší mikroskop', effect: 'skúma o 60 % rýchlejšie' },
   floor: { name: 'Ďalšie poschodie', effect: 'miesto pre 2 ľudí navyše' },
-  warm: { name: 'Tepelná izolácia', effect: 'v zime nepotrebuje viac energie' },
+  warm: { name: 'Tepelná izolácia', effect: 'nepotrebuje žiadnu energiu, ani v zime' },
   engine: { name: 'Rýchlejšie motory', effect: 'vozidlá jazdia o 60 % rýchlejšie' },
   spares: { name: 'Sklad dielov', effect: 'všetky opravy stoja polovicu' },
   damper: { name: 'Tlmiče', effect: 'otrasy sú o 40 % slabšie' },
-  saver: { name: 'Rekuperácia tepla', effect: 'potrebuje o 3 energie menej' },
+  saver: { name: 'Rekuperácia tepla', effect: 'potrebuje o 2 energie menej' },
 };
 
 export const MARKERS: Record<SiteId, string> = {
@@ -129,9 +140,69 @@ const ROSTER: Record<Suspect, string> = {
   nina: 'lekárka, praváčka, fajčí, slúžila v noci',
   oskar: 'spojár, ľavák, fajčí, slúžil cez deň',
 };
+export const EXPLORER: Record<Explorer, { name: string; skill: string }> = {
+  eva: { name: 'Eva', skill: 'rozumie hlasom v ľade' },
+  karol: { name: 'Karol', skill: 'cez závaly prejde bez straty tepla' },
+  nina: { name: 'Nina', skill: '+2 teplo na začiatku' },
+  oskar: { name: 'Oskar', skill: 'zistí, čo je o miestnosť ďalej' },
+};
+export const RELICS: Record<Relic, { name: string; effect: string }> = {
+  reactor: { name: 'Starý generátor', effect: '+4 energie natrvalo, bez paliva' },
+  spring: { name: 'Teplý prameň', effect: 'kúrenie v zime nestojí energiu navyše' },
+  bunks: { name: 'Kajuty výpravy', effect: 'miesto pre 3 ľudí navyše' },
+  robot: { name: 'Údržbársky robot', effect: 'opravuje budovy ako ďalšia dielňa' },
+  braces: { name: 'Oceľové výstuhy', effect: 'otrasy sú o polovicu slabšie' },
+  tape: { name: 'Nahrávka z tábora', effect: 'z výpravy nám uveria ďalší dvaja' },
+  stock: { name: 'Zabudnutý sklad', effect: '+50 materiálu a +20 paliva' },
+};
+export const ROOMS: Record<RoomKind, { name: string; hint: string }> = {
+  entrance: { name: 'Výťah hore', hint: '' },
+  hall: { name: 'Prázdna sieň', hint: '' },
+  crates: { name: 'Debny', hint: `+${TREK.crates} materiálu` },
+  barrels: { name: 'Sudy', hint: `+${TREK.barrels} paliva` },
+  warm: { name: 'Teplý vývar', hint: `+${TREK.warm} teplo` },
+  rubble: { name: 'Zával', hint: `za ním +${TREK.behindRubble} materiálu` },
+  gap: {
+    name: 'Trhlina',
+    hint: `+${TREK.behindGap} materiálu, riziko pádu ${TREK.fall * 100} %`,
+  },
+  voice: { name: 'Hlas v ľade', hint: '' },
+  relic: { name: 'Cieľ', hint: 'cieľ zostupu' },
+};
+export const NEWS: Record<TrekNews, (t: Trek) => string> = {
+  start: () => 'Výťah ich spustil do tmy. Svetlo dosiahne len do vedľajších miestností.',
+  hall: () => 'Nič, len ich vlastné kroky.',
+  crates: () => `Našli debny: +${TREK.crates} materiálu.`,
+  barrels: () => `Plné sudy: +${TREK.barrels} paliva.`,
+  warm: () => `Zo skaly ide para. Zohriali sa: +${TREK.warm} teplo.`,
+  rubble: () => `Prekopali sa závalom. Za ním bolo ${TREK.behindRubble} materiálu.`,
+  cleared: () => `Karol našiel cestu pomedzi balvany. Za nimi bolo ${TREK.behindRubble} materiálu.`,
+  gap: () => `Trhlinu preskočili a na druhej strane našli ${TREK.behindGap} materiálu.`,
+  fell: () =>
+    `Doska praskla. Vyliezli mokrí: −${TREK.fallHeat} teplo. Materiál za trhlinou však majú.`,
+  voice: () => 'Eva priložila ucho k ľadu a dlho hovorila. Niekto prestal počítať.',
+  silence: () => 'V ľade niečo hučí. Bez Evy tomu nikto nerozumie.',
+  relic: (t) => `Majú to! ${RELICS[t.target].name}. Teraz už len naspäť.`,
+  back: () => 'Tu už boli.',
+  rope: () => `Lano za nimi je prerezané. Museli liezť po ľade: −${TREK.rope} teplo.`,
+};
+/** Čo o zradcovi hovoria zostupy. */
+export const evidenceText = (s: Station) =>
+  s.exposed
+    ? ''
+    : s.evidence
+        .slice(-4)
+        .map(
+          ({ team, cut }) =>
+            `${team.map((one) => EXPLORER[one].name).join(' a ')}: ${cut ? 'lano prerezané' : 'všetko v poriadku'}.`,
+        )
+        .join('\n');
+
 const known = (s: Station) =>
+  [traits(s), s.evidence.length > 0 && `Zostupy:\n${evidenceText(s)}`].filter(Boolean).join('\n');
+const traits = (s: Station) =>
   s.traces === 0
-    ? 'Nemáme ani jednu stopu.'
+    ? 'Stopy v snehu sme nenašli.'
     : `Vieme, že ten človek ${TRAITS[s.traitor]
         .slice(0, s.traces)
         .map((trait) => TRACES[trait].short)
@@ -140,7 +211,8 @@ const known = (s: Station) =>
 export const NOTES: Record<NoteId, { title: string; text: Text }> = {
   crew: {
     title: 'Traja podozriví',
-    text: `Von sa vtedy dostali len traja ľudia.\n${SUSPECTS.map((id) => `${NAMES[id]}: ${ROSTER[id]}`).join('\n')}`,
+    text: (s) =>
+      `Von sa vtedy dostali len traja ľudia.\n${SUSPECTS.map((id) => `${NAMES[id]}: ${ROSTER[id]}`).join('\n')}\nKto škodí tu hore, bude škodiť aj pri zostupoch pod ľad.${s.evidence.length > 0 ? `\n${evidenceText(s)}` : ''}`,
   },
   trace1: { title: 'Prvá stopa', text: (s) => TRACES[TRAITS[s.traitor][0]].find },
   trace2: { title: 'Druhá stopa', text: (s) => TRACES[TRAITS[s.traitor][1]].find },
@@ -401,7 +473,9 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Hľadať stopy',
         effect: (s) =>
-          `generátory treba opraviť, na 40 sekúnd o 2 ľudí menej${s.traces < 2 ? ', nájdeme ďalšiu stopu' : ', novú stopu už nenájdeme'}`,
+          s.traces < 2
+            ? 'generátory treba opraviť, na 40 sekúnd o 2 ľudí menej, nájdeme ďalšiu stopu'
+            : 'generátory treba opraviť, obe stopy už máme',
       },
       { label: 'Len to opraviť', effect: 'generátory treba opraviť' },
     ],
@@ -444,8 +518,8 @@ export const CARDS: Record<CardId, CardText> = {
         label: 'Sľúbiť to a vŕtať ďalej',
         effect: (s) =>
           s.exposed
-            ? '+50 materiálu, nemá nás kto prezradiť'
-            : '+50 materiálu, ale zradca medzi nami nás môže prezradiť',
+            ? '+40 materiálu, nemá nás kto prezradiť, jeden človek z výpravy nám prestane veriť'
+            : '+40 materiálu, zradca nás môže prezradiť a jeden človek z výpravy nám prestane veriť',
       },
       {
         label: 'Zverejniť nahrávku',
@@ -551,7 +625,7 @@ export const CARDS: Record<CardId, CardText> = {
     options: [
       {
         label: 'Zaklopať späť',
-        effect: 'uveria nám dvaja ľudia, a ak má Eva dedovu rukavicu, až štyria',
+        effect: 'uveria nám dvaja ľudia, s Evinou rukavicou až štyria, ale príde otras',
       },
       { label: 'Neodpovedať', effect: 'nič sa nezmení' },
     ],
@@ -796,7 +870,7 @@ export function threat(s: Station): Task | null {
     if (needs.length > 0)
       return {
         title: 'Blíži sa zima',
-        text: `${upgraded(s, 'pad', 'lights') ? 'V zime príde len polovica nákladu.' : 'Vrtuľník v zime nelieta.'} Ešte treba: ${needs.join(', ')}.`,
+        text: `${upgraded(s, 'pad', 'lights') ? 'Vrtuľník bude lietať aj v zime.' : 'Vrtuľník v zime nelieta.'} Ešte treba: ${needs.join(', ')}.`,
         urgent,
       };
   }
