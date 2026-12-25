@@ -1,5 +1,5 @@
-import { UPGRADES as CHOICES, UPGRADE_COST, type UpgradeId } from '@/game/data';
-import { canUpgrade, staffOf } from '@/game/station';
+import { UPGRADES as CHOICES, type UpgradeId } from '@/game/data';
+import { canUpgrade, slots, staffOf, upgradeCost } from '@/game/station';
 import { UPGRADES } from './texts';
 import type { ReactNode } from 'react';
 import type { NoteId } from '@/game/data';
@@ -220,35 +220,42 @@ export function Detail({ s, building: b, ...on }: DetailProps) {
         <p>
           {BUILDINGS[b.type].text}{' '}
           {b.wear >= 1 ? (
-            <b className="lack">Je pokazená.</b>
+            <b className="lack">Kým sa neopraví, nepracuje. </b>
           ) : (
             wear > 0 && `Opotrebenie ${wear} %. `
           )}
-          {b.upgrade ? (
-            <b className="price">
-              {UPGRADES[b.upgrade].name}: {UPGRADES[b.upgrade].effect}.
+          {b.upgrades.map((id) => (
+            <b key={id} className="price">
+              {UPGRADES[id].name}: {UPGRADES[id].effect}.{' '}
             </b>
-          ) : (
-            b.built >= 1 && 'Vylepšiť sa dá raz, vyber si jedno z dvoch.'
-          )}
+          ))}
+          {b.built >= 1 &&
+            (b.upgrades.length === 0
+              ? 'Vyber si jedno z dvoch vylepšení.'
+              : b.upgrades.length < CHOICES[b.type].length &&
+                (slots(s) > 1
+                  ? 'Druhé vylepšenie stojí dvojnásobok.'
+                  : 'Druhé pôjde pridať, keď sa dostaneme ku kovu.'))}
         </p>
       </div>
-      {b.built >= 1 && !b.upgrade && (
+      {b.built >= 1 && b.upgrades.length < slots(s) && (
         <div className="upgrades" role="group" aria-label="Vylepšenie, vyber jedno">
-          {CHOICES[b.type].map((id) => (
-            <button
-              key={id}
-              type="button"
-              disabled={!canUpgrade(s, b, id)}
-              onClick={() => on.onUpgrade(id)}
-            >
-              {UPGRADES[id].name}
-              <small>{UPGRADES[id].effect}</small>
-              <small className={s.material < UPGRADE_COST[id] ? 'lack' : 'price'}>
-                {UPGRADE_COST[id]} materiálu
-              </small>
-            </button>
-          ))}
+          {CHOICES[b.type]
+            .filter((id) => !b.upgrades.includes(id))
+            .map((id) => (
+              <button
+                key={id}
+                type="button"
+                disabled={!canUpgrade(s, b, id)}
+                onClick={() => on.onUpgrade(id)}
+              >
+                {UPGRADES[id].name}
+                <small>{UPGRADES[id].effect}</small>
+                <small className={s.material < upgradeCost(b, id) ? 'lack' : 'price'}>
+                  {upgradeCost(b, id)} materiálu
+                </small>
+              </button>
+            ))}
         </div>
       )}
       {b.type === 'drill' && b.built >= 1 && <Modes s={s} onDrilling={on.onDrilling} />}

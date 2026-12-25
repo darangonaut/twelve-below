@@ -48,6 +48,8 @@ interface Options {
   /** Volá sa pred každým snímkom, posúva simuláciu. */
   onFrame: (seconds: number) => void;
   onTile: (x: number, z: number) => void;
+  /** Klik priamo na model budovy, aj na jej vrch. */
+  onBuilding: (id: number) => void;
   /** Klik na miestnosť pri zostupe. */
   onRoom: (id: number) => void;
   /** Prečo sa pod kurzorom nedá stavať; volá sa len pri zmene. */
@@ -347,6 +349,11 @@ export class World {
         if (id !== null) this.options.onRoom(id);
         return;
       }
+      const id = this.ghost ? null : this.buildingUnder(e.clientX, e.clientY);
+      if (id !== null) {
+        this.options.onBuilding(id);
+        return;
+      }
       const tile = this.tileAt(e.clientX, e.clientY);
       if (tile) this.options.onTile(...this.corner(tile));
     });
@@ -362,7 +369,17 @@ export class World {
     return [Math.round(x - w / 2), Math.round(z - d / 2)];
   }
 
-  private tileAt(clientX: number, clientY: number): [number, number] | null {
+  private buildingUnder(clientX: number, clientY: number): number | null {
+    const [hit] = this.ray(clientX, clientY).intersectObjects([...this.buildings.values()]);
+    for (const [id, model] of this.buildings) {
+      let one: THREE.Object3D | null = hit?.object ?? null;
+      while (one && one !== model) one = one.parent;
+      if (one) return id;
+    }
+    return null;
+  }
+
+  private ray(clientX: number, clientY: number) {
     const box = this.renderer.domElement.getBoundingClientRect();
     const ray = new THREE.Raycaster();
     ray.setFromCamera(
@@ -372,7 +389,11 @@ export class World {
       ),
       this.camera,
     );
-    const hit = ray.ray.intersectPlane(
+    return ray;
+  }
+
+  private tileAt(clientX: number, clientY: number): [number, number] | null {
+    const hit = this.ray(clientX, clientY).ray.intersectPlane(
       new THREE.Plane(new THREE.Vector3(0, 1, 0)),
       new THREE.Vector3(),
     );
@@ -482,9 +503,9 @@ export class World {
       if (b.built < 1) continue;
       const active = working(b);
       this.lights(model, active);
-      if (b.upgrade && !model.getObjectByName('pennant')) model.add(pennant(b.type));
+      if (b.upgrades.length > 0 && !model.getObjectByName('pennant')) model.add(pennant(b.type));
       const blades = model.getObjectByName('blades');
-      if (blades && active && (!storm(s) || b.upgrade === 'stormproof'))
+      if (blades && active && (!storm(s) || b.upgrades.includes('stormproof')))
         blades.rotation.z -= seconds * 2.6;
       const bit = model.getObjectByName('bit');
       if (bit && active && !solved(s) && !drillStop(s)) {

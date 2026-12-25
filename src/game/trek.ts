@@ -1,6 +1,6 @@
-import { RULES, SUSPECTS, type Suspect } from './data';
+import { SUSPECTS, type Suspect } from './data';
 import { random } from './random';
-import { gainTrust } from './cards';
+import { bringUp, gainTrust } from './cards';
 import { fill, type Station } from './station';
 
 /** Zostup pod ľad: ťahová výprava dvojice po chodbách. Kým trvá, čas na stanici stojí. */
@@ -102,8 +102,9 @@ const KINDS: RoomKind[] = [
 
 /** Chodby: vchod vľavo, cieľ vpravo, medzi nimi stĺpce po troch miestnostiach. */
 function rooms(s: Station, target: Target): Room[] {
-  // Každý ďalší zostup ide o kus ďalej, ľudia sú vždy bližšie.
-  const columns = target === 'people' ? 3 : Math.min(5, 3 + Math.floor(s.treks / 2));
+  // Každý ďalší zostup ide o kus ďalej, ľudia sú bližšie.
+  const columns =
+    target === 'people' ? (s.strays > 2 ? 4 : 3) : Math.min(5, 3 + Math.floor(s.treks / 2));
   const kinds = KINDS.slice();
   const list: Room[] = [{ col: 0, row: 1, kind: 'entrance', seen: true, visited: true, links: [] }];
   for (let col = 1; col <= columns; col++)
@@ -328,8 +329,7 @@ function finish(s: Station, t: Trek, how: 'home' | 'cold') {
   gainTrust(s, t.trust);
   if (!t.hasRelic) return;
   if (t.target === 'people') {
-    s.asleep += RULES.strayPair;
-    s.strayUntil = null;
+    bringUp(s);
     return;
   }
   if (t.target === 'stock') {

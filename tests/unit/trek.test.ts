@@ -17,7 +17,16 @@ import { newStation, tick, type Station } from '@/game/station';
 let s: Station;
 beforeEach(() => {
   s = newStation(5);
-  s.buildings.push({ id: 90, type: 'drill', x: 0, z: 0, built: 1, wear: 0, on: true });
+  s.buildings.push({
+    id: 90,
+    type: 'drill',
+    x: 0,
+    z: 0,
+    built: 1,
+    wear: 0,
+    on: true,
+    upgrades: [],
+  });
   s.traitor = 'nina';
   s.diary.push('crew');
 });

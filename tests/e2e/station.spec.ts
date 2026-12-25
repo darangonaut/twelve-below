@@ -35,7 +35,7 @@ const grown = (s: Station) => {
   Object.assign(s.sites, { cache: 'done', wreck: 'done', shard: 'done', anomaly: 'found' });
   s.diary = ['cache', 'wreck', 'shard', 'anomaly'];
   const add = (type: Station['buildings'][number]['type'], x: number, z: number) =>
-    s.buildings.push({ id: s.nextId++, type, x, z, built: 1, wear: 0, on: true });
+    s.buildings.push({ id: s.nextId++, type, x, z, built: 1, wear: 0, on: true, upgrades: [] });
   add('mast', 16, 26);
   add('lab', 20, 15);
   add('habitat', 21, 28);
@@ -175,6 +175,7 @@ test('vrt odhalí, čo leží pod ľadom', async ({ page }) => {
       built: 1,
       wear: 0,
       on: true,
+      upgrades: [],
     });
     s.drilled = 0.995;
     s.layer = 2;
@@ -223,6 +224,7 @@ test('druhá vlna: tábor, tavič a zhodené zásoby', async ({ page }) => {
         built: 1,
         wear: 0,
         on: true,
+        upgrades: [],
       },
       {
         id: 99,
@@ -232,6 +234,7 @@ test('druhá vlna: tábor, tavič a zhodené zásoby', async ({ page }) => {
         built: 1,
         wear: 0,
         on: true,
+        upgrades: [],
       },
     );
   });
@@ -291,6 +294,7 @@ test('zostup pod ľad od výberu dvojice po návrat', async ({ page }) => {
       built: 1,
       wear: 0,
       on: true,
+      upgrades: [],
     });
   });
   await button(page, /Zostúpiť pod ľad/).click();
@@ -342,6 +346,7 @@ test('najdlhšia jaskyňa sa zmestí vedľa panelov a dá sa klikať aj na miest
       built: 1,
       wear: 0,
       on: true,
+      upgrades: [],
     });
   });
   await button(page, /Zostúpiť pod ľad/).click();
@@ -372,6 +377,7 @@ test('spiaca dvojica sa dá zachrániť zostupom', async ({ page }) => {
       built: 1,
       wear: 0,
       on: true,
+      upgrades: [],
     });
   });
   await page.screenshot({ path: 'test-results/dvojica-karta.png' });
@@ -419,10 +425,10 @@ test('zima a chladnúca stanica', async ({ page }) => {
 });
 
 test('hra prežije obnovenie stránky', async ({ page }) => {
-  await resume(page, (s) => (s.material = 177));
+  await resume(page, (s) => (s.material = 137));
   await page.reload();
   await button(page, /Pokračovať/).click();
-  await expect(page.locator('.stat').first()).toContainText('177');
+  await expect(page.locator('.stat').first()).toContainText('137');
 });
 
 for (const [name, width, height] of [

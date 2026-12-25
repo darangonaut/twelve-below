@@ -27,14 +27,15 @@ export const EVENTS = [
 export const FITS: Partial<Record<(typeof EVENTS)[number], (s: Station) => boolean>> = {
   birthday: (s) => s.warmth < 75,
   volunteers: (s) => s.layer > 0 && s.choices.volunteers !== 0,
-  guest: (s) => s.material < 150,
-  voice: (s) => s.material < 150,
-  tanker: (s) => s.fuel < 150,
-  pilot: (s) => s.material < 150 || s.fuel < 150,
+  guest: (s) => s.material < 110,
+  voice: (s) => s.material < 110,
+  tanker: (s) => s.fuel < 110,
+  pilot: (s) => s.material < 110 || s.fuel < 110,
   choir: (s) => s.diary.includes('knock') && s.trust < EXPEDITION,
   silent: (s) => s.diary.includes('knock') && s.trust > 0,
   leak: (s) => s.fuel > 80,
-  ministry: (s) => !season(s).winter && season(s).left > 60 && s.material < 150,
+  penguin: (s) => s.buildings.some((b) => b.type === 'garage' && b.built >= 1),
+  ministry: (s) => !season(s).winter && season(s).left > 60 && s.material < 110,
   short: (s) => s.buildings.some((b) => b.type === 'generator' && b.built >= 1),
 };
 export type CardId =
@@ -79,7 +80,13 @@ const rest = (people: number, seconds: number) => (s: Station) => {
 
 /** Koľko ľudí z výpravy nám verí. Na konci vyjdú von len oni. */
 export function gainTrust(s: Station, people: number) {
-  s.trust = Math.max(0, Math.min(EXPEDITION, s.trust + people));
+  s.trust = Math.max(0, Math.min(EXPEDITION - s.asleep, s.trust + people));
+}
+/** Privezie na stanicu ďalšiu spiacu dvojicu; dole ostane o to menej ľudí, ktorí nám môžu veriť. */
+export function bringUp(s: Station) {
+  s.asleep += RULES.strayPair;
+  s.strayUntil = null;
+  gainTrust(s, 0);
 }
 const trust = (people: number) => (s: Station) => gainTrust(s, people);
 
@@ -245,7 +252,7 @@ export const CARDS: Record<CardId, Option[]> = {
     },
     {},
   ],
-  slow: [{ material: 15, apply: trust(2) }, {}],
+  slow: [{ material: 15, apply: trust(1) }, {}],
   list: [
     {
       material: 20,
@@ -270,7 +277,7 @@ export const CARDS: Record<CardId, Option[]> = {
       apply: (s) => {
         s.tremors++;
         damage(s, 0.4);
-        trust(2)(s);
+        trust(1)(s);
       },
     },
     {},
@@ -282,7 +289,7 @@ export const CARDS: Record<CardId, Option[]> = {
   hollow: [{ material: 40, apply: (s) => void (s.perks.propped = true) }, {}],
   stray: [
     { apply: (s) => void (s.strayUntil = s.time + RULES.strayTime) },
-    { material: 50, fuel: 30, apply: (s) => void (s.asleep += RULES.strayPair) },
+    { material: 50, fuel: 30, apply: bringUp },
     { apply: trust(-1) },
   ],
   late: [{ apply: trust(-1) }],
@@ -423,7 +430,7 @@ export function tremor(s: Station) {
     (RULES.tremorWear.careful +
       Math.min(1, s.strain) * (RULES.tremorWear.full - RULES.tremorWear.careful)) *
       (s.perks.shard ? 1.5 : 1) *
-      (s.buildings.some((b) => b.upgrade === 'damper') ? 0.6 : 1) *
+      (s.buildings.some((b) => b.upgrades.includes('damper')) ? 0.6 : 1) *
       (s.relics.includes('braces') ? 0.5 : 1) *
       (s.layer === 2 && !s.perks.propped ? 1.4 : 1),
   );

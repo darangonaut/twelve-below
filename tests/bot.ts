@@ -81,12 +81,14 @@ export function play(seed: number, style: Style, limit = 4000): Station {
       }
     }
     if (style === 'lean') {
-      const target = s.buildings.find((b) => b.built >= 1 && !b.upgrade && SPECS[b.type].staff > 0);
+      const target = s.buildings.find(
+        (b) => b.built >= 1 && b.upgrades.length === 0 && SPECS[b.type].staff > 0,
+      );
       const [first, second] = target ? UPGRADES[target.type] : [];
       if (target && s.material > 45) improve(s, target.id, first === 'auto' ? first : second!);
     } else if (style === 'careful' || style === 'full') {
       // Vylepšuje, čo príde, striedavo jedným aj druhým spôsobom.
-      const b = s.buildings.find((one) => one.built >= 1 && !one.upgrade);
+      const b = s.buildings.find((one) => one.built >= 1 && one.upgrades.length === 0);
       if (b && s.material > 100) improve(s, b.id, UPGRADES[b.type][(seed + b.id) % 2]!);
     }
     if (plan[0] && build(s, plan[0])) plan.shift();

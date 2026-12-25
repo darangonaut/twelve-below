@@ -168,6 +168,7 @@ describe('teplo, palivo a zima', () => {
         built: 1,
         wear: 0,
         on: true,
+        upgrades: [],
       });
     turbine();
     expect(fuelUse(s)).toBeLessThan(before);
@@ -221,8 +222,26 @@ describe('opotrebenie', () => {
   it('pokazená budova nepracuje, dielňa opravuje len funkčné', () => {
     const s = calm();
     s.buildings[1]!.wear = 0.5;
-    s.buildings.push({ id: 90, type: 'workshop', x: 0, z: 0, built: 1, wear: 0, on: true });
-    s.buildings.push({ id: 91, type: 'lab', x: 0, z: 0, built: 1, wear: 1, on: true });
+    s.buildings.push({
+      id: 90,
+      type: 'workshop',
+      x: 0,
+      z: 0,
+      built: 1,
+      wear: 0,
+      on: true,
+      upgrades: [],
+    });
+    s.buildings.push({
+      id: 91,
+      type: 'lab',
+      x: 0,
+      z: 0,
+      built: 1,
+      wear: 1,
+      on: true,
+      upgrades: [],
+    });
     run(s, 10);
     expect(s.buildings[1]!.wear).toBeLessThan(0.45);
     expect([ready(s, 'lab'), s.buildings.at(-1)!.wear]).toEqual([0, 1]);
@@ -233,9 +252,36 @@ describe('opotrebenie', () => {
       const s = calm((x) => {
         x.drilling = drilling;
         x.drilled = 0.05;
-        x.buildings.push({ id: 90, type: 'drill', x: 0, z: 0, built: 1, wear: 0, on: true });
-        x.buildings.push({ id: 91, type: 'generator', x: 0, z: 0, built: 1, wear: 0, on: true });
-        x.buildings.push({ id: 92, type: 'habitat', x: 0, z: 0, built: 1, wear: 0, on: true });
+        x.buildings.push({
+          id: 90,
+          type: 'drill',
+          x: 0,
+          z: 0,
+          built: 1,
+          wear: 0,
+          on: true,
+          upgrades: [],
+        });
+        x.buildings.push({
+          id: 91,
+          type: 'generator',
+          x: 0,
+          z: 0,
+          built: 1,
+          wear: 0,
+          on: true,
+          upgrades: [],
+        });
+        x.buildings.push({
+          id: 92,
+          type: 'habitat',
+          x: 0,
+          z: 0,
+          built: 1,
+          wear: 0,
+          on: true,
+          upgrades: [],
+        });
       });
       expect(pace(s)).toBe(1);
       run(s, 4);
@@ -309,6 +355,7 @@ describe('upozornenie na zimu', () => {
           built: 1,
           wear: 0,
           on: true,
+          upgrades: [],
         });
     });
     expect(threat(s)?.text).toMatch(/energia \+\d+.*palivo \+\d+/);
@@ -322,6 +369,7 @@ describe('upozornenie na zimu', () => {
         built: 1,
         wear: 0,
         on: true,
+        upgrades: [],
       });
     expect(threat(s)).toBeNull();
   });
@@ -331,7 +379,7 @@ describe('vylepšenia', () => {
   const upgradedStation = (type: BuildingType, upgrade: UpgradeId) => {
     const s = calm((x) => {
       if (!x.buildings.some((b) => b.type === type))
-        x.buildings.push({ id: 50, type, x: 0, z: 0, built: 1, wear: 0, on: true });
+        x.buildings.push({ id: 50, type, x: 0, z: 0, built: 1, wear: 0, on: true, upgrades: [] });
     });
     const b = s.buildings.find((one) => one.type === type)!;
     const before = { crew: crew(s), power: power(s), fuel: fuelUse(s), material: s.material };
@@ -360,9 +408,19 @@ describe('vylepšenia', () => {
     expect(fuelUse(turbo.s)).toBeCloseTo(turbo.before.fuel);
     const wind = upgradedStation('turbine', 'stormproof');
     wind.s.stormAt = 0;
-    expect(output(wind.s, 'turbine', wind.b.upgrade)).toBeGreaterThan(0);
+    expect(output(wind.s, 'turbine', wind.b.upgrades)).toBeGreaterThan(0);
     const warm = upgradedStation('habitat', 'warm');
     expect(winterExtra(warm.s)).toBe(RULES.winterHeat);
+  });
+
+  it('druhé vylepšenie ide pridať až od kovu a stojí dvojnásobok', () => {
+    const { s, b } = upgradedStation('lab', 'auto');
+    s.material = 150;
+    expect(improve(s, b.id, 'optics')).toBe(false);
+    s.layer = 1;
+    expect(improve(s, b.id, 'auto')).toBe(false);
+    expect(improve(s, b.id, 'optics')).toBe(true);
+    expect([s.material, b.upgrades]).toEqual([150 - 2 * UPGRADE_COST.optics, ['auto', 'optics']]);
   });
 
   it('osvetlený heliport prijme náklad aj v zime', () => {
@@ -382,7 +440,16 @@ describe('príbeh', () => {
       Object.assign(x, { layer, drilled });
       x.perks.plan = plan;
       const add = (type: 'drill' | 'melter' | 'habitat' | 'generator') =>
-        x.buildings.push({ id: x.nextId++, type, x: 0, z: 0, built: 1, wear: 0, on: true });
+        x.buildings.push({
+          id: x.nextId++,
+          type,
+          x: 0,
+          z: 0,
+          built: 1,
+          wear: 0,
+          on: true,
+          upgrades: [],
+        });
       add('drill');
       for (let i = 0; i < 2; i++) {
         add('habitat');
@@ -405,7 +472,16 @@ describe('príbeh', () => {
   it('každá desatina vrtu prinesie nález a dôvera rozhodne, koľko ľudí vyjde von', () => {
     const s = digging(0, 0.3999, true);
     s.layer = 1;
-    s.buildings.push({ id: 99, type: 'melter', x: 0, z: 0, built: 1, wear: 0, on: true });
+    s.buildings.push({
+      id: 99,
+      type: 'melter',
+      x: 0,
+      z: 0,
+      built: 1,
+      wear: 0,
+      on: true,
+      upgrades: [],
+    });
     const { left } = nextFind(s);
     run(s, left + 1);
     expect([s.cards, s.diary]).toEqual([['knock'], ['knock']]);
@@ -490,7 +566,16 @@ describe('príbeh', () => {
 
   it('zatúlaná dvojica: vykúpi ju materiál, inak treba stihnúť zostup', () => {
     const s = digging(1, RULES.strays[0] - 0.0001, true);
-    s.buildings.push({ id: 99, type: 'melter', x: 0, z: 0, built: 1, wear: 0, on: true });
+    s.buildings.push({
+      id: 99,
+      type: 'melter',
+      x: 0,
+      z: 0,
+      built: 1,
+      wear: 0,
+      on: true,
+      upgrades: [],
+    });
     s.trust = 5;
     run(s, 3);
     expect(s.cards).toEqual(['stray']);
@@ -555,7 +640,16 @@ describe('príbeh', () => {
     expect(placeProblem(digging(1, 0.5, false), 'melter', 30, 32)).toBe('anomaly');
     run(s, 3);
     expect([drillStop(s), s.drilled]).toEqual(['melter', 0.5]);
-    s.buildings.push({ id: 99, type: 'melter', x: 0, z: 0, built: 1, wear: 0, on: true });
+    s.buildings.push({
+      id: 99,
+      type: 'melter',
+      x: 0,
+      z: 0,
+      built: 1,
+      wear: 0,
+      on: true,
+      upgrades: [],
+    });
     run(s, 3);
     expect(s.drilled).toBeGreaterThan(0.5);
     expect(drillStop(digging(2, 0.7, true))).toBeNull();
@@ -563,10 +657,11 @@ describe('príbeh', () => {
 
   it('zhodené zásoby sa len privezú a neskôr sa nájdu ďalšie', () => {
     const s = calm((x) => (x.sites.dropWest = 'found'));
+    s.material = 50;
     expect(send(s, 'dropWest')).toBe(true);
     run(s, 60);
     expect([s.samples, s.sites.dropWest, s.vehicles[0]!.mode]).toEqual([[], 'hidden', 'idle']);
-    expect(s.material).toBe(100 + SITES.dropWest.material + CARGO.material.material);
+    expect(s.material).toBe(50 + SITES.dropWest.material + CARGO.material.material);
   });
 });
 

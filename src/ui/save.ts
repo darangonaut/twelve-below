@@ -1,4 +1,5 @@
-import { newStation, type Station } from '@/game/station';
+import type { UpgradeId } from '@/game/data';
+import { newStation, type Building, type Station } from '@/game/station';
 
 const KEY = '90-south.stanica';
 
@@ -7,8 +8,11 @@ export function load(): Station | null {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Station | null;
     if (!s || !Array.isArray(s.buildings)) return null;
-    // Odvtedy pribudli len nové polia; chýbajúce dostanú východiskové hodnoty.
-    return s.version >= 7 ? { ...newStation(0), ...s, version: 8 } : null;
+    if (s.version < 7) return null;
+    // Odvtedy pribudli polia, ktoré dostanú východiskové hodnoty, a budova mala len jedno vylepšenie.
+    for (const b of s.buildings as (Building & { upgrade?: UpgradeId })[])
+      b.upgrades ??= b.upgrade ? [b.upgrade] : [];
+    return { ...newStation(0), ...s, version: 9 };
   } catch {
     return null;
   }

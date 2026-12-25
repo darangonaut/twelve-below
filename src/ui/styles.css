@@ -1147,3 +1147,32 @@ footer > button.fixall {
     line-height: 1.25;
   }
 }
+
+/* Číslo pri denníku sa smie zalomiť, nikdy nepretiecť. */
+aside > button.diary {
+  flex: none;
+}
+@media (max-height: 800px) and (min-width: 761px) {
+  aside {
+    gap: 7px;
+  }
+  .task.urgent + .second {
+    padding-block: 0.5rem;
+  }
+  .task.urgent ~ button.diary img {
+    display: none;
+  }
+  .task.urgent ~ button.diary {
+    display: block;
+    padding: 0.5rem 1.1rem;
+  }
+  .task.urgent ~ button.diary b {
+    margin-right: 0.5rem;
+  }
+}
+
+.game,
+.game dialog {
+  user-select: none;
+  -webkit-user-select: none;
+}

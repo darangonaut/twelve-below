@@ -215,6 +215,12 @@ export const evidenceText = (s: Station) =>
         ),
       ].join('\n');
 
+/** Nová dôvera; keď nám už veria všetci dole, voľba to musí priznať. */
+const more =
+  (rest: (gain: string) => string, gain = 'uverí nám ďalší človek') =>
+  (s: Station) =>
+    rest(s.trust >= EXPEDITION - s.asleep ? 'dole nám už veria všetci' : gain);
+
 /** Dvojice, ktoré zablúdili od dverí. */
 const STRAYS = ['Viktor a Marta', 'Jozef a Ladislav', 'Oľga a Emil', 'Pavol a Zuzana'];
 
@@ -223,7 +229,7 @@ const known = (s: Station) =>
   [traits(s), s.evidence.length > 0 && `Zostupy:\n${evidenceText(s)}`].filter(Boolean).join('\n');
 const traits = (s: Station) =>
   s.traces === 0
-    ? 'Stopy v snehu sme nenašli.'
+    ? 'Zatiaľ nemáme ani jednu stopu.'
     : `Stopy: ${clues(s)
         .slice(0, s.traces)
         .map((trait, i) => TRACES[trait][i === 1 && s.planted ? 'doubt' : 'short'])
@@ -485,7 +491,7 @@ export const CARDS: Record<CardId, CardText> = {
     title: 'Dole spievajú',
     text: 'Hučanie má dnes melódiu. Eva ju spoznala, stará mama jej ju spievala pred spaním.',
     options: [
-      { label: 'Spievať s nimi', effect: 'na 40 sekúnd o 3 ľudí menej, uverí nám ďalší človek' },
+      { label: 'Spievať s nimi', effect: more((gain) => `na 40 sekúnd o 3 ľudí menej, ${gain}`) },
       { label: 'Nahrať to a predať rádiu', effect: '+30 materiálu' },
     ],
   },
@@ -577,7 +583,7 @@ export const CARDS: Record<CardId, CardText> = {
     options: [
       {
         label: 'Odmietnuť',
-        effect: 'vrtuľník bude voziť polovicu, z výpravy nám uverí ďalší človek',
+        effect: more((gain) => `vrtuľník bude voziť polovicu, ${gain}`),
       },
       {
         label: 'Sľúbiť to a vŕtať ďalej',
@@ -622,7 +628,7 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Veriť Irene',
         effect: (s) =>
-          `${s.trust < EXPEDITION ? 'z výpravy nám uverí ďalší človek' : 'výprava nám bude veriť ďalej'}, Adam sa stiahne`,
+          `${s.trust < EXPEDITION - s.asleep ? 'z výpravy nám uverí ďalší človek' : 'výprava nám bude veriť ďalej'}, Adam sa stiahne`,
       },
       { label: 'Veriť Adamovi', effect: 'jeden človek nám prestane veriť, Adam bude pri dverách' },
     ],
@@ -707,7 +713,7 @@ export const CARDS: Record<CardId, CardText> = {
     options: [
       {
         label: 'Poslať im dnešné noviny',
-        effect: '−15 materiálu na puzdro, uveria nám ďalší dvaja',
+        effect: more((gain) => `−15 materiálu na puzdro, ${gain}`),
       },
       { label: 'Zatiaľ im to nehovoriť', effect: 'nič sa nezmení' },
     ],
@@ -715,14 +721,14 @@ export const CARDS: Record<CardId, CardText> = {
   list: {
     ...found('list'),
     options: [
-      { label: 'Spustiť im jedlo', effect: '−20 materiálu, uverí nám ďalší človek' },
+      { label: 'Spustiť im jedlo', effect: more((gain) => `−20 materiálu, ${gain}`) },
       { label: 'Vŕtať ďalej', effect: 'nič nestojí ani nepridá' },
     ],
   },
   photo: {
     ...found('photo'),
     options: [
-      { label: 'Zhasnúť reflektor', effect: 'uverí nám ďalší človek' },
+      { label: 'Zhasnúť reflektor', effect: more((gain) => gain) },
       {
         label: 'Svietiť a predať zábery',
         effect: '+40 materiálu, jeden človek nám prestane veriť',
@@ -732,14 +738,14 @@ export const CARDS: Record<CardId, CardText> = {
   cable: {
     ...found('cable'),
     options: [
-      { label: 'Povedať im pravdu', effect: 'uveria nám ďalší dvaja, ale príde otras' },
+      { label: 'Povedať im pravdu', effect: more((gain) => `${gain}, ale príde otras`) },
       { label: 'Povedať len, že ideme', effect: 'nič sa nezmení' },
     ],
   },
   door: {
     ...found('door'),
     options: [
-      { label: 'Spustiť im kachle', effect: '−25 paliva, uverí nám ďalší človek' },
+      { label: 'Spustiť im kachle', effect: more((gain) => `−25 paliva, ${gain}`) },
       { label: 'Len vŕtať', effect: 'nič sa nezmení' },
     ],
   },
@@ -860,12 +866,12 @@ function home(s: Station) {
   if (saved === EXPEDITION - 1)
     return {
       title: 'Jeden ostal vo dverách',
-      text: `Vyšli desiati. Anton si Evu pomýlil s jej babkou. Jedenásty sa na prahu zastavil a pokrútil hlavou. ${s.asleep + Math.min(s.trust, EXPEDITION - s.asleep) > saved ? 'Videl, že preňho už nemáme posteľ.' : 'Neveril nám.'}`,
+      text: `Vyšli desiati. Anton si Evu pomýlil s jej babkou. Jedenásty sa na prahu zastavil a pokrútil hlavou. ${s.asleep + s.trust > saved ? 'Videl, že preňho už nemáme posteľ.' : 'Neveril nám.'}`,
     };
   if (saved >= 6)
     return {
       title: 'Väčšina je doma',
-      text: `Anton vyšiel prvý a Evu si pomýlil s jej babkou. Ostatní sa vo dverách zastavili. ${s.asleep + Math.min(s.trust, EXPEDITION - s.asleep) > saved ? 'Videli, že pre všetkých nemáme kde ustlať, a pustili pred seba tých, čo mali silu.' : 'Neverili nám dosť, aby urobili posledný krok.'}`,
+      text: `Anton vyšiel prvý a Evu si pomýlil s jej babkou. Ostatní sa vo dverách zastavili. ${s.asleep + s.trust > saved ? 'Videli, že pre všetkých nemáme kde ustlať, a pustili pred seba tých, čo mali silu.' : 'Neverili nám dosť, aby urobili posledný krok.'}`,
     };
   if (saved > 0)
     return {
@@ -904,9 +910,9 @@ const institute = (s: Station) => {
 export const contact = (s: Station) => s.diary.includes('knock');
 /** Krátko pod denník. */
 export const trustShort = (s: Station) =>
-  `${s.asleep > 0 ? `Hore ${s.asleep}, verí` : 'Verí'} nám ${Math.min(s.trust, EXPEDITION - s.asleep)}, miesto pre ${places(s)}`;
+  `${s.asleep > 0 ? `Hore ${s.asleep}, verí` : 'Verí'} nám ${s.trust}, miesto pre ${places(s)}`;
 export const trustText = (s: Station) =>
-  `${s.asleep > 0 ? `Hore ${s.asleep === 2 ? 'spia dvaja' : `spí ${s.asleep} ľudí`}, zvyšných je ${EXPEDITION - s.asleep}. ` : ''}Verí nám ${Math.min(s.trust, EXPEDITION - s.asleep)} z ${EXPEDITION - s.asleep}, miesto máme pre ${places(s)}`;
+  `${s.asleep > 0 ? `Hore ${s.asleep === 2 ? 'spia dvaja' : s.asleep === 4 ? 'spia štyria' : `spí ${s.asleep} ľudí`}, zvyšných je ${EXPEDITION - s.asleep}. ` : ''}Verí nám ${s.trust} z ${EXPEDITION - s.asleep}, miesto máme pre ${places(s)}`;
 
 export const clock = (seconds: number) => {
   const whole = Math.ceil(seconds);
@@ -1041,7 +1047,7 @@ function current(s: Station): Task {
       : {
           building: b,
           title: `${name}: vypnuté`,
-          text: 'Klikni na budovu a zapni ju, bez nej to nepôjde.',
+          text: `${s.layer === 1 ? 'V kove musí bežať vrtná veža aj tavič naraz. ' : ''}Zapni ju, bez nej to nepôjde.`,
         };
   };
   /** Čo treba, aby budova stála a pracovala; null = všetko v poriadku. */
@@ -1117,8 +1123,8 @@ function current(s: Station): Task {
   return {
     title: `${s.layer === 1 ? 'Tavíme kov' : 'Vŕtame'}, ${Math.floor(s.drilled * DEPTH)} m`,
     text:
-      contact(s) && Math.min(s.trust, EXPEDITION - s.asleep) > places(s)
-        ? `Ďalší nález o ${clock(left)}. Miesto máme len pre ${places(s)} z ${Math.min(s.trust, EXPEDITION - s.asleep)} ľudí, ktorí nám veria. Posteľ uvoľní každý, kto nemá čo robiť.`
+      contact(s) && s.trust > places(s)
+        ? `Ďalší nález o ${clock(left)}. Miesto máme len pre ${places(s)} z ${s.trust} ľudí, ktorí nám veria. Postelí je toľko, koľko je voľných ľudí posádky: pomôže ubytovňa alebo automatizácia.`
         : `Ďalší nález o ${clock(left)}.${['', ' Vrtáky sa o kov lámu a tavič páli naftu.', ' Vrtáky sa lámu, berú materiál.'][s.layer]}`,
     progress,
   };

@@ -6,7 +6,7 @@ import { snapshot } from './snapshot';
 
 /** Malé scény k stranám denníka, ktoré na mape nemajú vlastný model. */
 type Scene = 'anomaly' | 'glove' | 'steps' | 'lamp' | 'knock' | 'slow' | 'list' | 'photo' | 'cable';
-type Picture = Scene | 'door' | 'crew' | 'brother' | Trait;
+type Picture = Scene | 'door' | 'crew' | 'brother' | 'stub' | Trait;
 
 const clear = new THREE.MeshLambertMaterial({ color: '#9fc8f5', transparent: true, opacity: 0.38 });
 const cloth = new THREE.MeshLambertMaterial({ color: '#8a3b2c', flatShading: true });
@@ -219,6 +219,14 @@ const PICTURES: Record<Picture, () => THREE.Group> = {
       );
     return k.done();
   },
+  // Nastražený ohorok: čistý, studený a bez dymu.
+  stub: () => {
+    const k = new Kit();
+    k.box(wood, 3.4, 0.2, 1.6, 0, 0, 0);
+    k.beam(M.white, 0.16, [-0.4, 0.38, 0.2], [0.7, 0.38, -0.1]);
+    k.beam(M.yellow, 0.165, [-0.9, 0.38, 0.34], [-0.4, 0.38, 0.2]);
+    return k.done();
+  },
 };
 
 const ON_MAP = ['cache', 'wreck', 'shard', 'camp', 'antenna', 'pod'] as const;
@@ -228,7 +236,8 @@ const cache = new Map<string, string>();
 
 /** Obrázok k strane denníka. Kreslí sa až pri prvom otvorení. */
 export function picture(s: Station, id: NoteId): string {
-  const key = id === 'trace1' ? clues(s)[0] : id === 'trace2' ? clues(s)[1] : id;
+  const second = s.planted && clues(s)[1] === 'smoke' ? 'stub' : clues(s)[1];
+  const key = id === 'trace1' ? clues(s)[0] : id === 'trace2' ? second : id;
   let image = cache.get(key);
   if (!image) {
     const model = onMap(key) ? findModel(key) : PICTURES[key]();

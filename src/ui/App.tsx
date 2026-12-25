@@ -123,6 +123,9 @@ export function App() {
         refresh();
       },
       onGhost: setBlocked,
+      onBuilding: (id) => {
+        if (!paused.current) setSelected(id);
+      },
       onTile: (x, z) => {
         const s = station.current;
         const type = tool.current;
@@ -132,10 +135,8 @@ export function App() {
           return;
         }
         const problem = placeProblem(s, type, x, z);
-        if (problem) {
-          setMessage(PLACE_PROBLEMS[problem]);
-          return;
-        }
+        // Dôvod svieti pri spodnej lište, stačí nič nepostaviť.
+        if (problem) return;
         place(s, type, x, z);
         choose(null);
       },
@@ -186,7 +187,7 @@ export function App() {
     !active &&
     s.material >= 25 &&
     s.buildings.length > 5 &&
-    s.buildings.every((b) => !b.upgrade);
+    s.buildings.every((b) => b.upgrades.length === 0);
   const card = s.cards[0];
   const pages = s.diary.filter((id) => !s.cards.includes(id));
   const finale = card === 'final';
@@ -323,7 +324,7 @@ export function App() {
                 onClick={() => fix(b.id)}
                 aria-label={`Opraviť: ${BUILDINGS[b.type].name}, ${repairCost(s, b)} materiálu`}
               >
-                {b.wear >= 1 ? 'Pokazené' : 'Opraviť'}
+                {b.wear >= 1 ? `Pokazené: ${BUILDINGS[b.type].name}` : 'Opraviť'}
                 <small>{repairCost(s, b)} mat.</small>
               </button>
             );
@@ -553,7 +554,7 @@ export function App() {
               </p>
             )}
             {active && (
-              <p className={blocked ? 'hint lack' : 'hint'}>
+              <p className={blocked ? 'hint lack' : 'hint'} role={blocked ? 'alert' : undefined}>
                 {blocked
                   ? PLACE_PROBLEMS[blocked]
                   : `${BUILDINGS[active].text} Klikni na mapu, kam má prísť.`}

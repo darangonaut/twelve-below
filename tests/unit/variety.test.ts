@@ -10,6 +10,7 @@ import {
   season,
   send,
   toggle,
+  slots,
   canSwitch,
   crew,
 } from '@/game/station';
@@ -47,7 +48,7 @@ function taste(seed: number, treks: boolean, stats: { go: number; relic: number;
       build(s, 'habitat');
     if (s.material > wealth && !pending) {
       if (rnd() < 0.5) {
-        const free = s.buildings.filter((b) => b.built >= 1 && !b.upgrade);
+        const free = s.buildings.filter((b) => b.built >= 1 && b.upgrades.length < slots(s));
         const b = free[Math.floor(rnd() * free.length)];
         if (b) improve(s, b.id, UPGRADES[b.type][rnd() < 0.5 ? 0 : 1]);
       } else build(s, want.sort((a, b) => like[b]! * rnd() - like[a]! * rnd())[0]!);
@@ -98,7 +99,7 @@ for (const treks of [false, true])
         );
         console.log(`konce ${[...ends].join(', ')}, zachránení ${saved.join(' ')}`);
       }
-      expect(won.length).toBeGreaterThanOrEqual(32);
+      expect(won.length).toBeGreaterThanOrEqual(28);
       expect(ends.size).toBeGreaterThanOrEqual(4);
       expect(Math.min(...won.map((s) => s.time))).toBeGreaterThanOrEqual(1200);
     },

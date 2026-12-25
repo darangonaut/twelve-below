@@ -1,5 +1,14 @@
 # Novinky
 
+## 25. december 2026: Druhé vylepšenie
+
+- Keď sa vrt dostane ku kovu, každá budova sa dá vylepšiť aj druhým spôsobom, za dvojnásobok.
+- Tretia a štvrtá spiaca dvojica sú hlbšie a na záchranu je menej času.
+- Kto je už hore, nepočíta sa medzi tých, čo nám majú veriť. Stratená dôvera sa tak na konci naozaj prejaví.
+- Do skladu sa zmestí 170 materiálu a 170 paliva.
+- Budova sa dá vybrať kliknutím na ktorúkoľvek jej časť a značka poruchy povie, čoho sa týka.
+- Opravené texty, ktoré sľubovali dôveru, keď nám už verili všetci.
+
 ## 25. december 2026: Falošná stopa
 
 - Druhú stopu mohol zradca nastražiť. Záver z nej už hra nespraví za teba, treba čítať pozorne.

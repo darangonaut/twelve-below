@@ -45,7 +45,8 @@ export interface Building {
   /** Opotrebenie 0–1, pri 1 je budova pokazená. */
   wear: number;
   on: boolean;
-  upgrade?: UpgradeId;
+  /** Prvé sa vyberá z dvoch, od kovu sa dá za dvojnásobok pridať aj druhé. */
+  upgrades: UpgradeId[];
 }
 
 export interface Vehicle {
@@ -76,7 +77,7 @@ export type Perk =
   | 'grudge';
 
 export interface Station {
-  version: 8;
+  version: 9;
   rng: number;
   time: number;
   /** O koľko sekúnd skôr príde zima, než mala. */
@@ -172,11 +173,12 @@ const building = (
   built,
   wear: 0,
   on: true,
+  upgrades: [],
 });
 
 export function newStation(seed: number): Station {
   return {
-    version: 8,
+    version: 9,
     rng: seed,
     time: 0,
     shift: 0,
@@ -265,8 +267,8 @@ export const ready = (s: Station, type: BuildingType) =>
 
 /** Aspoň jedna pracujúca budova má toto vylepšenie. */
 export const upgraded = (s: Station, type: BuildingType, upgrade: UpgradeId) =>
-  s.buildings.some((b) => b.type === type && b.upgrade === upgrade && working(b));
-export const staffOf = (b: Building) => (b.upgrade === 'auto' ? 0 : SPECS[b.type].staff);
+  s.buildings.some((b) => b.type === type && b.upgrades.includes(upgrade) && working(b));
+export const staffOf = (b: Building) => (b.upgrades.includes('auto') ? 0 : SPECS[b.type].staff);
 
 export const storm = (s: Station) => s.time >= s.stormAt;
 
@@ -281,21 +283,20 @@ export function season(s: Station): { winter: boolean; left: number; year: numbe
 }
 
 /** Kladné = vyrába, záporné = spotrebuje, podľa počasia a paliva. */
-export function output(s: Station, type: BuildingType, upgrade?: UpgradeId): number {
+export function output(s: Station, type: BuildingType, upgrades: UpgradeId[] = []): number {
+  const has = (one: UpgradeId) => upgrades.includes(one);
   const base = SPECS[type].power;
-  if (type === 'generator') return s.fuel > 0 ? base + (upgrade === 'turbo' ? 3 : 0) : 0;
+  if (type === 'generator') return s.fuel > 0 ? base + (has('turbo') ? 3 : 0) : 0;
   // Bežná turbína sa v búrke brzdí, inak by sa rozletela.
   if (type === 'turbine')
-    return (
-      (base + (upgrade === 'blades' ? 2 : 0)) * (storm(s) && upgrade !== 'stormproof' ? 0.5 : 1)
-    );
+    return (base + (has('blades') ? 2 : 0)) * (storm(s) && !has('stormproof') ? 0.5 : 1);
   if (type === 'hq' || type === 'habitat')
     return (
-      (upgrade === 'warm' ? 0 : base) -
-      (season(s).winter ? heating(s, type, upgrade) : 0) -
-      (storm(s) && upgrade !== 'warm' ? 1 : 0)
+      (has('warm') ? 0 : base) -
+      (season(s).winter ? heating(s, type, upgrades) : 0) -
+      (storm(s) && !has('warm') ? 1 : 0)
     );
-  return base + (upgrade === 'saver' ? 2 : 0);
+  return base + (has('saver') ? 2 : 0);
 }
 
 /** Stopy k zradcovi v poradí, v akom sa v tejto hre nájdu. */
@@ -307,8 +308,8 @@ export const clues = (s: Station) => {
 };
 
 /** Zimné kúrenie jednej budovy. Druhá zima je tuhšia, ďalej už to nerastie. */
-const heating = (s: Station, type: BuildingType, upgrade?: UpgradeId) =>
-  upgrade === 'warm' || s.relics.includes('spring')
+const heating = (s: Station, type: BuildingType, upgrades: UpgradeId[]) =>
+  upgrades.includes('warm') || s.relics.includes('spring')
     ? 0
     : Math.max(
         0,
@@ -320,14 +321,14 @@ const heating = (s: Station, type: BuildingType, upgrade?: UpgradeId) =>
 export const winterExtra = (s: Station) =>
   s.buildings
     .filter((b) => b.on && b.built >= 1 && (b.type === 'hq' || b.type === 'habitat'))
-    .reduce((sum, b) => sum + heating(s, b.type, b.upgrade), 0);
+    .reduce((sum, b) => sum + heating(s, b.type, b.upgrades), 0);
 
 export function power(s: Station) {
   let made = (s.perks.shard ? 4 : 0) + (s.relics.includes('reactor') ? 4 : 0);
   let used = 0;
   for (const b of s.buildings) {
     if (!working(b)) continue;
-    const p = output(s, b.type, b.upgrade);
+    const p = output(s, b.type, b.upgrades);
     if (p > 0) made += p;
     else used -= p;
   }
@@ -339,19 +340,19 @@ export function power(s: Station) {
 export function fuelUse(s: Station, extra = 0): number {
   const { made, used } = power(s);
   const running = s.buildings.filter((b) => b.type === 'generator' && working(b));
-  const full = running.reduce((sum, b) => sum + output(s, b.type, b.upgrade), 0);
+  const full = running.reduce((sum, b) => sum + output(s, b.type, b.upgrades), 0);
   if (full === 0) return 0;
   const load = Math.min(full, Math.max(0, used + extra - (made - full))) / full;
   return running.reduce((sum, b) => {
-    const share = output(s, b.type, b.upgrade) / SPECS.generator.power;
-    return sum + load * share * RULES.burn * (b.upgrade === 'eco' ? 0.5 : 1);
+    const share = output(s, b.type, b.upgrades) / SPECS.generator.power;
+    return sum + load * share * RULES.burn * (b.upgrades.includes('eco') ? 0.5 : 1);
   }, 0);
 }
 
 /** Koľko ľudí v budove býva navyše. */
 const beds = (b: Building) =>
   (b.type === 'habitat' ? HABITAT_CREW : 0) +
-  (b.upgrade === 'floor' || b.upgrade === 'command' ? EXTRA_CREW : 0);
+  (b.upgrades.includes('floor') || b.upgrades.includes('command') ? EXTRA_CREW : 0);
 
 export function crew(s: Station) {
   const total =
@@ -393,16 +394,22 @@ export function repairAll(s: Station) {
   for (const b of worn(s)) repair(s, b.id);
 }
 
+/** Druhé vylepšenie tej istej budovy stojí dvojnásobok. */
+export const upgradeCost = (b: Building, upgrade: UpgradeId) =>
+  UPGRADE_COST[upgrade] * (b.upgrades.length > 0 ? 2 : 1);
+/** Koľko vylepšení budova teraz unesie: druhé až od kovu, skôr by zlákalo minúť zásoby na zimu. */
+export const slots = (s: Station) => (s.layer > 0 ? 2 : 1);
 export const canUpgrade = (s: Station, b: Building, upgrade: UpgradeId) =>
   b.built >= 1 &&
-  !b.upgrade &&
+  b.upgrades.length < slots(s) &&
+  !b.upgrades.includes(upgrade) &&
   UPGRADES[b.type].some((one) => one === upgrade) &&
-  s.material >= UPGRADE_COST[upgrade];
+  s.material >= upgradeCost(b, upgrade);
 export function improve(s: Station, id: number, upgrade: UpgradeId): boolean {
   const b = s.buildings.find((one) => one.id === id);
   if (!b || !canUpgrade(s, b, upgrade)) return false;
-  s.material -= UPGRADE_COST[upgrade];
-  b.upgrade = upgrade;
+  s.material -= upgradeCost(b, upgrade);
+  b.upgrades.push(upgrade);
   return true;
 }
 
