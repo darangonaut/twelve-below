@@ -13,10 +13,13 @@ import {
 import {
   buildingAt,
   crew,
+  drillStop,
+  ready,
   improve,
   newStation,
   place,
   placeProblem,
+  type PlaceProblem,
   remove,
   repair,
   repairCost,
@@ -31,11 +34,11 @@ import { World } from '@/world/World';
 import { thumbnails } from '@/world/snapshot';
 import { picture } from '@/world/pictures';
 import { Diary } from './Diary';
-import { CardDialog, Detail, EndDialog, Flight, Forecast, Stats } from './Panels';
+import { CardDialog, Detail, EndDialog, Flight, Forecast, Modes, Stats } from './Panels';
 import { load, save } from './save';
 import { Start } from './Start';
 import { TrekSetup, TrekView } from './Trek';
-import { TREK, closeTrek, startTrek, step, trekProblem, walkHome } from '@/game/trek';
+import { TREK, closeTrek, nextPair, startTrek, step, trekProblem, walkHome } from '@/game/trek';
 import {
   BUILDINGS,
   MARKERS,
@@ -74,6 +77,7 @@ export function App() {
   const tool = useRef<BuildingType | null>(null);
   const reading = useRef(false);
   const [planning, setPlanning] = useState(false);
+  const [blocked, setBlocked] = useState<PlaceProblem | null>(null);
   const [, redraw] = useState(0);
   const [images, setImages] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<number | null>(null);
@@ -111,6 +115,11 @@ export function App() {
           refresh();
         }
       },
+      onRoom: (id) => {
+        step(station.current, id);
+        refresh();
+      },
+      onGhost: setBlocked,
       onTile: (x, z) => {
         const s = station.current;
         const type = tool.current;
@@ -232,8 +241,8 @@ export function App() {
   return (
     <div className="game">
       <canvas ref={canvas} aria-label="Mapa stanice. Ťahaním ju posúvaš, kolieskom približuješ." />
-      <div className={storm(s) ? 'blizzard on' : 'blizzard'} aria-hidden="true" />
-      <div className={s.warmth < 50 ? 'frost on' : 'frost'} aria-hidden="true" />
+      {!s.trek && <div className={storm(s) ? 'blizzard on' : 'blizzard'} aria-hidden="true" />}
+      {!s.trek && <div className={s.warmth < 50 ? 'frost on' : 'frost'} aria-hidden="true" />}
 
       {start ? (
         <Start
@@ -275,7 +284,8 @@ export function App() {
                   key={b.id}
                   type="button"
                   className={b.wear >= 1 ? 'marker repair broken' : 'marker repair'}
-                  ref={marker(`repair-${b.id}`, b.x + w / 2, b.z + d / 2, 3, false)}
+                  // Pokazenú budovu treba vidieť aj mimo obrazu.
+                  ref={marker(`repair-${b.id}`, b.x + w / 2, b.z + d / 2, 3, b.wear >= 1)}
                   onClick={() => fix(b.id)}
                   aria-label={`Opraviť: ${BUILDINGS[b.type].name}, ${repairCost(s, b)} materiálu`}
                 >
@@ -352,6 +362,15 @@ export function App() {
               {now.progress !== undefined && (
                 <progress value={now.progress} aria-label={now.title} />
               )}
+              {ready(s, 'drill') > 0 && !drillStop(s) && (
+                <Modes
+                  s={s}
+                  onDrilling={(mode) => {
+                    s.drilling = mode;
+                    refresh();
+                  }}
+                />
+              )}
             </section>
             {s.buildings.some((b) => b.type === 'drill' && b.built >= 1) && !s.over && (
               <button
@@ -366,7 +385,7 @@ export function App() {
                 Zostúpiť pod ľad
                 <small>
                   {trekProblem(s) === 'rest'
-                    ? `dvojica oddychuje ${clock(s.trekAt - s.time)}`
+                    ? `ľudia oddychujú, ďalší o ${clock(nextPair(s))}`
                     : trekProblem(s) === 'fuel'
                       ? `treba ${TREK.fuel} paliva`
                       : 'vyber dvojicu a cieľ'}
@@ -477,7 +496,11 @@ export function App() {
               </p>
             )}
             {active && (
-              <p className="hint">{BUILDINGS[active].text} Klikni na mapu, kam má prísť.</p>
+              <p className={blocked ? 'hint lack' : 'hint'}>
+                {blocked
+                  ? PLACE_PROBLEMS[blocked]
+                  : `${BUILDINGS[active].text} Klikni na mapu, kam má prísť.`}
+              </p>
             )}
           </footer>
 

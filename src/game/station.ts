@@ -28,9 +28,9 @@ import {
   type NoteId,
   type SiteId,
 } from './data';
-import { EVENTS, tremor, type CardId } from './cards';
+import { EVENTS, FITS, tremor, type CardId } from './cards';
 import { buildable, distance, driveable } from './ground';
-import type { Evidence, Relic, Trek } from './trek';
+import type { Evidence, Explorer, Relic, Trek } from './trek';
 import { between, random } from './random';
 
 export interface Building {
@@ -104,7 +104,8 @@ export interface Station {
   /** Práve prebiehajúci zostup; kým trvá, čas stojí. */
   trek: Trek | null;
   treks: number;
-  trekAt: number;
+  /** Do kedy oddychujú tí, čo boli dole. */
+  restUntil: Partial<Record<Explorer, number>>;
   relics: Relic[];
   /** Kto bol na zostupe, keď sa niečo stalo alebo nestalo. */
   evidence: Evidence[];
@@ -197,7 +198,7 @@ export function newStation(seed: number): Station {
     left: [],
     trek: null,
     treks: 0,
-    trekAt: 0,
+    restUntil: {},
     relics: [],
     evidence: [],
     order: null,
@@ -613,8 +614,11 @@ function supplies(s: Station, before: number) {
 function events(s: Station) {
   if (s.time < s.eventAt || solved(s)) return;
   if (s.deck.length === 0) s.deck = [...EVENTS];
-  const [card] = s.deck.splice(Math.floor(random(s) * s.deck.length), 1);
-  s.cards.push(card!);
+  const fitting = s.deck.filter((id) => FITS[id as (typeof EVENTS)[number]]?.(s) ?? true);
+  const card = fitting[Math.floor(random(s) * fitting.length)];
+  // Zvyšok balíčka sa teraz nehodí, zamieša sa nový.
+  s.deck = card ? s.deck.filter((id) => id !== card) : [];
+  if (card) s.cards.push(card);
   s.eventAt = s.time + between(s, RULES.eventGap);
 }
 
@@ -726,7 +730,8 @@ export function tick(s: Station) {
 
   const { efficiency } = power(s);
   const speed = pace(s);
-  s.fuel = Math.max(0, s.fuel - fuelUse(s) * STEP);
+  s.material = Math.min(RULES.store, s.material);
+  s.fuel = Math.max(0, Math.min(RULES.store, s.fuel) - fuelUse(s) * STEP);
   s.warmth = Math.min(
     100,
     s.warmth +

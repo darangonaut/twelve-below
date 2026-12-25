@@ -1,3 +1,4 @@
+import { places } from '@/game/cards';
 import {
   TREK,
   type Explorer,
@@ -182,6 +183,7 @@ export const NEWS: Record<TrekNews, (t: Trek) => string> = {
     `Doska praskla. Vyliezli mokrí: −${TREK.fallHeat} teplo. Materiál za trhlinou však majú.`,
   voice: () => 'Eva priložila ucho k ľadu a dlho hovorila. Niekto prestal počítať.',
   silence: () => 'V ľade niečo hučí. Bez Evy tomu nikto nerozumie.',
+  collapse: () => 'Ľad sa pohol a chodba, ktorou prišli, sa zasypala. Domov musia inadiaľ.',
   relic: (t) => `Majú to! ${RELICS[t.target].name}. Teraz už len naspäť.`,
   back: () => 'Tu už boli.',
   rope: () => `Lano za nimi je prerezané. Museli liezť po ľade: −${TREK.rope} teplo.`,
@@ -190,13 +192,17 @@ export const NEWS: Record<TrekNews, (t: Trek) => string> = {
 export const evidenceText = (s: Station) =>
   s.exposed
     ? ''
-    : s.evidence
-        .slice(-4)
-        .map(
-          ({ team, cut }) =>
-            `${team.map((one) => EXPLORER[one].name).join(' a ')}: ${cut ? 'lano prerezané' : 'všetko v poriadku'}.`,
-        )
-        .join('\n');
+    : [
+        ...new Set(
+          s.evidence.map(
+            ({ team, cut }) =>
+              `${team
+                .map((one) => EXPLORER[one].name)
+                .sort()
+                .join(' a ')}: ${cut ? 'niekto prerezal lano' : 'nič sa nestalo'}.`,
+          ),
+        ),
+      ].join('\n');
 
 const known = (s: Station) =>
   [traits(s), s.evidence.length > 0 && `Zostupy:\n${evidenceText(s)}`].filter(Boolean).join('\n');
@@ -367,7 +373,7 @@ export const CARDS: Record<CardId, CardText> = {
     title: 'Vrták narazil na kov',
     text: 'Pod prvou vrstvou ľadu je hladká platňa a vrták po nej len škriabe. V tej istej chvíli sa v okolí ozvali tri nové signály.',
     options: [
-      { label: 'Vzorku si nechať', effect: 'laboratórium skúma o 40 % rýchlejšie' },
+      { label: 'Vzorku si nechať', effect: 'laboratórium skúma o štvrtinu rýchlejšie' },
       { label: 'Predať ju ústavu', effect: '+40 materiálu' },
     ],
   },
@@ -440,12 +446,55 @@ export const CARDS: Record<CardId, CardText> = {
       { label: 'Zlepšiť ubytovanie', effect: '−25 materiálu' },
     ],
   },
+  penguin: {
+    title: 'Tučniak v garáži',
+    text: 'Prišiel sám, sadol si k ohrievaču a odmieta odísť. Mechanici mu už dali meno.',
+    options: [
+      {
+        label: 'Nech ostane',
+        effect: '−10 paliva, ľudia ožijú a opravia štvrtinu opotrebenia všade',
+      },
+      { label: 'Odniesť ho k moru', effect: 'nič sa nezmení' },
+    ],
+  },
+  volunteers: {
+    title: 'Hlásia sa dobrovoľníci',
+    text: 'Dvaja ľudia zo susednej stanice počuli, čo tu robíme. Prídu, ak im zaplatíme výstroj.',
+    options: [
+      { label: 'Prijať ich', effect: '−60 materiálu, natrvalo o 2 ľudí viac' },
+      { label: 'Poďakovať', effect: 'nič sa nezmení' },
+    ],
+  },
+  choir: {
+    title: 'Dole spievajú',
+    text: 'Hučanie má dnes melódiu. Eva ju spoznala, stará mama jej ju spievala pred spaním.',
+    options: [
+      { label: 'Spievať s nimi', effect: 'na 40 sekúnd o 3 ľudí menej, uverí nám ďalší človek' },
+      { label: 'Nahrať to a predať rádiu', effect: '+30 materiálu' },
+    ],
+  },
+  silent: {
+    title: 'Dole prestali počítať',
+    text: 'Už hodinu je ticho. Možno im je zima, možno si myslia, že sme odišli.',
+    options: [
+      { label: 'Hnať im dole teplý vzduch', effect: '−30 paliva, začnú znova počítať' },
+      { label: 'Počkať', effect: 'jeden človek nám prestane veriť' },
+    ],
+  },
+  leak: {
+    title: 'Nádrž sa nakláňa',
+    text: 'Ľad pod nádržou povolil. Do rána sa prevráti.',
+    options: [
+      { label: 'Podoprieť ju', effect: '−35 materiálu' },
+      { label: 'Zachrániť, čo sa dá', effect: 'prídeme o dve pätiny paliva' },
+    ],
+  },
   crew: {
     ...found('crew'),
-    options: [{ label: 'Zapamätať si to', effect: 'nájdeš to aj v pátraní' }],
+    options: [{ label: 'Zapamätať si to', effect: 'nájdeš to v denníku' }],
   },
-  trace1: { ...found('trace1'), options: [{ label: 'Zapísať', effect: 'nájdeš to aj v pátraní' }] },
-  trace2: { ...found('trace2'), options: [{ label: 'Zapísať', effect: 'nájdeš to aj v pátraní' }] },
+  trace1: { ...found('trace1'), options: [{ label: 'Zapísať', effect: 'nájdeš to v denníku' }] },
+  trace2: { ...found('trace2'), options: [{ label: 'Zapísať', effect: 'nájdeš to v denníku' }] },
   cut: {
     title: 'Niekto prestrihol káble',
     text: 'Vysielač v noci stíchol. Búrka to nebola, káble sú prestrihnuté a nahrávky zmazané. Najbližší ľudia sú stovky kilometrov odtiaľto. Urobil to niekto z nás.',
@@ -460,7 +509,7 @@ export const CARDS: Record<CardId, CardText> = {
   },
   search: {
     title: 'Kto to robí?',
-    text: (s) => `${known(s)} Eva navrhuje prehľadať okolie vysielača skôr, než stopy zafúka.`,
+    text: (s) => `Eva navrhuje prehľadať okolie vysielača skôr, než stopy zafúka.\n${known(s)}`,
     options: [
       { label: 'Hľadať stopy', effect: 'na 40 sekúnd o 2 ľudí menej, nájdeme ďalšiu stopu' },
       { label: 'Nemáme na to ľudí', effect: 'nič sa nezmení' },
@@ -475,7 +524,7 @@ export const CARDS: Record<CardId, CardText> = {
         effect: (s) =>
           s.traces < 2
             ? 'generátory treba opraviť, na 40 sekúnd o 2 ľudí menej, nájdeme ďalšiu stopu'
-            : 'generátory treba opraviť, obe stopy už máme',
+            : 'netreba, obe stopy už máme',
       },
       { label: 'Len to opraviť', effect: 'generátory treba opraviť' },
     ],
@@ -483,7 +532,7 @@ export const CARDS: Record<CardId, CardText> = {
   accuse: {
     title: 'Kto z nás to je?',
     text: (s) =>
-      `Všetci sedia v jedálni a mlčia. ${known(s)} Ak sa pomýlime, odíde nevinný človek a zradca ostane.`,
+      `Všetci sedia v jedálni a mlčia. Ak sa pomýlime, odíde nevinný človek a zradca ostane.\n${known(s)}`,
     options: [
       { label: 'Karol', effect: ROSTER.karol },
       { label: 'Nina', effect: ROSTER.nina },
@@ -580,23 +629,26 @@ export const CARDS: Record<CardId, CardText> = {
         effect: (s) =>
           s.perks.shard
             ? 'nedá sa, kus kovu je zapojený v sieti'
-            : '−40 materiálu, vyjde každý, kto nám verí, aj Adam',
+            : '−40 materiálu, vyjde každý, kto nám verí a máme preň miesto, aj Adam',
       },
       {
         label: (s) => (s.perks.ally ? `Dvere podrží ${traitor(s)}` : 'Dvere podrží niekto z nás'),
         effect: (s) =>
           s.perks.ally
-            ? 'vyjde každý, kto nám verí, aj Adam, ale jeho miesto dole ostane obsadené'
+            ? 'vyjde každý, kto nám verí a máme preň miesto, aj Adam, ale jeho miesto dole ostane obsadené'
             : 'nedá sa, nikto nemá dôvod tam ostať',
       },
       {
         label: 'Dvere podrží Adam',
         effect: (s) =>
           s.perks.adam
-            ? 'vyjde každý, kto nám verí, Adam ostane dole'
+            ? 'vyjde každý, kto nám verí a máme preň miesto, Adam ostane dole'
             : 'nedá sa, Adamovi sme neverili',
       },
-      { label: 'Len utekať', effect: 'vyjde polovica z tých, čo nám veria' },
+      {
+        label: 'Len utekať',
+        effect: 'vyjde polovica z tých, čo nám veria, ak máme pre nich miesto',
+      },
     ],
   },
   glove: {
@@ -805,7 +857,8 @@ const institute = (s: Station) => {
 
 /** Kým sa dole nikto neozval, hra neprezradí, že je komu veriť. */
 export const contact = (s: Station) => s.diary.includes('knock');
-export const trustText = (s: Station) => `Z výpravy nám verí ${s.trust} z ${EXPEDITION}`;
+export const trustText = (s: Station) =>
+  `${s.trust === EXPEDITION ? 'Z výpravy nám veria všetci' : `Z výpravy nám verí ${s.trust} z ${EXPEDITION}`}, miesto máme pre ${places(s)}`;
 
 export const clock = (seconds: number) => {
   const whole = Math.ceil(seconds);
@@ -846,6 +899,12 @@ export function threat(s: Station): Task | null {
           : winter
             ? 'Vypni, čo netreba, postav turbínu alebo vylepši generátor. Vysielač hľadá zhodené palivo v okolí.'
             : 'Objednaj ho vrtuľníkom. Každá turbína navyše palivo šetrí.',
+      urgent,
+    };
+  if (used > made && s.buildings.some((b) => b.type === 'generator' && b.wear >= 1))
+    return {
+      title: 'Generátor je pokazený',
+      text: 'Chýba energia a stanica bude chladnúť. Oprav ho, značku má na mape.',
       urgent,
     };
   if (used > made && s.warmth < 90)
@@ -989,7 +1048,10 @@ function current(s: Station): Task {
   const { progress, left } = nextFind(s);
   return {
     title: `${s.layer === 1 ? 'Tavíme kov' : 'Vŕtame'}, ${Math.floor(s.drilled * DEPTH)} m`,
-    text: `Ďalší nález o ${clock(left)}.${s.drilling === 'full' ? ' Vŕtame naplno, otrasy viac ničia budovy.' : ''}`,
+    text:
+      contact(s) && s.trust > places(s)
+        ? `Ďalší nález o ${clock(left)}. Verí nám ${s.trust} ľudí, voľné miesto máme pre ${places(s)}. Pridaj ubytovňu, alebo zautomatizuj niektorú budovu.`
+        : `Ďalší nález o ${clock(left)}.`,
     progress,
   };
 }

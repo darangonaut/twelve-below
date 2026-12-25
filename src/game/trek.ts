@@ -15,13 +15,15 @@ export const TREK = {
   fall: 0.4,
   fallHeat: 3,
   rope: 2,
-  /** Koľko sekúnd si dvojica po návrate oddýchne, kým sa dá ísť znova. */
-  every: 100,
-  lost: { people: 2, seconds: 60 },
-  crates: 20,
-  barrels: 20,
+  /** Zradca sa bojí, preto sa neprezradí zakaždým. */
+  sabotage: 0.6,
+  /** Koľko sekúnd po návrate oddychujú tí, čo boli dole. Ostatní môžu ísť hneď. */
+  every: 150,
+  lost: { people: 2, seconds: 90 },
+  crates: 15,
+  barrels: 15,
   behindRubble: 20,
-  behindGap: 35,
+  behindGap: 30,
 } as const;
 
 export type Explorer = 'eva' | Suspect;
@@ -54,6 +56,7 @@ export type TrekNews =
   | 'voice'
   | 'silence'
   | 'relic'
+  | 'collapse'
   | 'back'
   | 'rope';
 export interface Trek {
@@ -96,7 +99,8 @@ const KINDS: RoomKind[] = [
 
 /** Chodby: vchod vľavo, cieľ vpravo, medzi nimi stĺpce po troch miestnostiach. */
 function rooms(s: Station): Room[] {
-  const columns = s.layer === 0 ? 3 : 4;
+  // Každý ďalší zostup ide o kus ďalej.
+  const columns = Math.min(5, 3 + Math.floor(s.treks / 2));
   const kinds = KINDS.slice();
   const list: Room[] = [{ col: 0, row: 1, kind: 'entrance', seen: true, visited: true, links: [] }];
   for (let col = 1; col <= columns; col++)
@@ -126,15 +130,23 @@ function rooms(s: Station): Room[] {
   return list;
 }
 
-export const available = (s: Station) =>
+/** Koľko sekúnd ešte musí oddychovať. */
+export const resting = (s: Station, one: Explorer) => Math.max(0, (s.restUntil[one] ?? 0) - s.time);
+export const here = (s: Station) =>
   EXPLORERS.filter((one) => one === 'eva' || !s.left.includes(one));
+export const available = (s: Station) => here(s).filter((one) => resting(s, one) === 0);
+/** Za koľko sekúnd sa zíde dvojica. */
+export const nextPair = (s: Station) =>
+  here(s)
+    .map((one) => resting(s, one))
+    .sort((a, b) => a - b)[1] ?? Infinity;
 export const targets = (s: Station) =>
   RELICS.filter((one) => !s.relics.includes(one) && (one !== 'tape' || s.diary.includes('knock')));
 
 export type TrekProblem = 'drill' | 'rest' | 'fuel';
 export function trekProblem(s: Station): TrekProblem | null {
   if (!s.buildings.some((b) => b.type === 'drill' && b.built >= 1)) return 'drill';
-  if (s.time < s.trekAt) return 'rest';
+  if (available(s).length < 2) return 'rest';
   return s.fuel < TREK.fuel ? 'fuel' : null;
 }
 
@@ -190,21 +202,25 @@ export const stepCost = (t: Trek, id: number) => {
   return 1 + (blocked ? TREK.rubble : 0);
 };
 
-/** Najkratšia známa cesta späť k výťahu, len cez miestnosti, kde už boli. */
-export function pathHome(t: Trek): number[] {
+/** Najkratšia cesta späť k výťahu; `known` ide len cez miestnosti, kde už boli. Prázdna, ak žiadna nie je. */
+export function pathHome(t: Trek, known = true): number[] {
   const came = new Map<number, number>([[0, 0]]);
   const queue = [0];
   for (let id = queue.shift(); id !== undefined && id !== t.at; id = queue.shift())
     for (const next of t.rooms[id]!.links)
-      if (t.rooms[next]!.visited && !came.has(next)) {
+      if ((!known || t.rooms[next]!.visited) && !came.has(next)) {
         came.set(next, id);
         queue.push(next);
       }
   const path: number[] = [];
+  if (!came.has(t.at)) return path;
   for (let id = t.at; id !== 0;) path.push((id = came.get(id)!));
   return path;
 }
-export const wayBack = (t: Trek) => pathHome(t).length;
+/** Známa cesta stojí presne toľko tepla, koľko má krokov. */
+export const wayBack = (t: Trek) => (t.at === 0 ? 0 : pathHome(t).length || Infinity);
+/** Skratka cez neznáme miestnosti; môže v nich byť čokoľvek. */
+export const shortcut = (t: Trek) => pathHome(t, false).length;
 
 /** Celý návrat naraz; cestou sa už nič nové nestane. */
 export function walkHome(s: Station) {
@@ -224,7 +240,8 @@ export function step(s: Station, id: number): boolean {
   // Zradca počká, kým sú dosť ďaleko, a potom prereže lano.
   if (room.col >= 2 && !t.far) {
     t.far = true;
-    if (t.team.some((one) => one === s.traitor) && !s.exposed && s.diary.includes('crew')) {
+    const traitor = t.team.some((one) => one === s.traitor);
+    if (traitor && !s.exposed && s.diary.includes('crew') && random(s) < TREK.sabotage) {
       t.cut = true;
       t.heat -= TREK.rope;
       t.news.push('rope');
@@ -271,12 +288,24 @@ function enter(s: Station, t: Trek, room: Room) {
       break;
   }
   if (room.kind !== 'entrance') t.news.push(room.kind);
+  if (room.kind === 'relic') collapse(s, t);
+}
+
+/** Vyzdvihnutie cieľa pohne ľadom a chodba, ktorou prišli, sa zasype. Iná cesta vždy ostane. */
+function collapse(s: Station, t: Trek) {
+  if (s.treks === 0 || s.relics.includes('braces')) return;
+  const [next] = pathHome(t);
+  const here = t.rooms[t.at]!;
+  if (next === undefined || here.links.length < 2) return;
+  here.links = here.links.filter((id) => id !== next);
+  t.rooms[next]!.links = t.rooms[next]!.links.filter((id) => id !== t.at);
+  t.news.push('collapse');
 }
 
 function finish(s: Station, t: Trek, how: 'home' | 'cold') {
   t.done = how;
   s.treks++;
-  s.trekAt = s.time + TREK.every;
+  for (const one of t.team) s.restUntil[one] = s.time + TREK.every;
   if (t.far && !s.exposed && s.diary.includes('crew'))
     s.evidence.push({ team: t.team, cut: t.cut });
   if (how === 'cold') {

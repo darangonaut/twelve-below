@@ -1,5 +1,17 @@
 # Novinky
 
+## 25. december 2026: Ťažší návrat
+
+- Zostupy idú postupne hlbšie. Keď z chodieb vezmeš cieľ, ľad sa pohne a cesta, ktorou ste prišli, sa zasype.
+- Po zostupe oddychujú len tí, čo boli dole. Druhá dvojica môže ísť hneď.
+- Zradca neprereže lano zakaždým, takže pokojný zostup ešte nikoho neočistí.
+- Výpravu treba mať kam uložiť: domov sa dostane len toľko ľudí, pre koľkých je na stanici miesto.
+- Do skladu sa zmestí najviac 200 materiálu a 200 paliva.
+- Vŕta sa o niečo rýchlejšie, príhody chodia častejšie a pribudlo päť nových. Narodeniny sa už neoslavujú, keď je teplo.
+- Rýchlosť vŕtania sa mení priamo v úlohe, na miestnosť pod ľadom sa dá kliknúť a pri stavaní vidno, prečo sa niekam nedá.
+- Lišta ukazuje voľnú energiu a voľných ľudí, takže sa obe čísla čítajú rovnako.
+- Aj najdlhšia jaskyňa sa zmestí na obrazovku.
+
 ## 25. december 2026: Po prvom hraní
 
 - Na telefóne sa zostup už nezasekne: každá miestnosť, kam sa dá ísť, je vždy na obrazovke.

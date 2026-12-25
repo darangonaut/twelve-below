@@ -160,6 +160,7 @@ export class Cave {
   private level = new THREE.Group();
   private tiles: Tile[] = [];
   private team: THREE.Group[] = [];
+  private bridges: { a: number; b: number; mesh: THREE.Mesh }[] = [];
   private readonly place = new THREE.Vector3();
   private clock = 0;
   private narrow = false;
@@ -174,6 +175,19 @@ export class Cave {
 
   static spot(room: Room): [x: number, z: number] {
     return [(room.col - 2.5) * GAP.x, (room.row - 1) * GAP.z];
+  }
+
+  /** Miestnosť pod kliknutím, ak sa do nej dá ísť. */
+  roomAt(t: Trek, x: number, y: number, size: { width: number; height: number }): number | null {
+    if (t.done) return null;
+    const near = t.rooms[t.at]!.links.map((id) => {
+      const [rx, rz] = Cave.spot(t.rooms[id]!);
+      const at = new THREE.Vector3(rx, 0.5, rz).project(this.camera);
+      const left = ((at.x + 1) / 2) * size.width - x;
+      const top = ((1 - at.y) / 2) * size.height - y;
+      return { id, away: Math.hypot(left, top) };
+    }).sort((a, b) => a.away - b.away)[0];
+    return near && near.away < 60 ? near.id : null;
   }
 
   resize(w: number, h: number) {
@@ -194,6 +208,7 @@ export class Cave {
     });
     this.scene.remove(this.level, ...this.team);
     this.level = new THREE.Group();
+    this.bridges = [];
     this.tiles = t.rooms.map((room, id) => {
       const [x, z] = Cave.spot(room);
       const floor = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 1.9, 0.7, 9), FLOOR.dark);
@@ -208,7 +223,11 @@ export class Cave {
       prop.position.set(x, 0, z);
       this.level.add(floor, wall, prop);
       for (const next of room.links)
-        if (next > id) this.level.add(this.bridge([x, z], Cave.spot(t.rooms[next]!)));
+        if (next > id) {
+          const mesh = this.bridge([x, z], Cave.spot(t.rooms[next]!));
+          this.bridges.push({ a: id, b: next, mesh });
+          this.level.add(mesh);
+        }
       return { floor, wall, prop };
     });
     this.team = t.team.map((one) => person(COATS[one]));
@@ -239,6 +258,9 @@ export class Cave {
       const taken = room.visited && ['crates', 'barrels', 'relic', 'rubble'].includes(room.kind);
       prop.visible = room.seen && !taken;
     });
+    // Zasypaná chodba spadne do tmy.
+    for (const { a, b, mesh } of this.bridges)
+      if (!t.rooms[a]!.links.includes(b)) mesh.position.y -= seconds * 9;
     const [x, z] = Cave.spot(t.rooms[t.at]!);
     const goal = new THREE.Vector3(x, 0, z);
     const way = goal.clone().sub(this.place);
@@ -255,11 +277,15 @@ export class Cave {
     // Vľavo je panel, mapa preto sedí vpravo od stredu. Na úzkej obrazovke by bola pridrobná,
     // tam sa kamera drží dvojice.
     const last = t.rooms[t.rooms.length - 1]!.col;
+    const zoom = this.narrow ? 1 : 5 / Math.max(5, last + 0.9);
     const look = this.narrow
       ? new THREE.Vector3(this.place.x + 1.5, 0, this.place.z - 5)
-      : new THREE.Vector3((last / 2 - 2.5) * GAP.x - 5.2, 0, -0.5);
+      : new THREE.Vector3((last / 2 - 2.5) * GAP.x - 5.2 / zoom, 0, -0.5);
     this.camera.position.set(9, 38, 30).add(look);
     this.camera.lookAt(look);
+    // Dlhšia mapa sa oddiali, aby výťah neostal pod panelom a cieľ za okrajom.
+    this.camera.zoom = zoom;
+    this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
     renderer.render(this.scene, this.camera);
   }

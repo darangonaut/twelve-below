@@ -3,6 +3,9 @@ import {
   EXPLORERS,
   TREK,
   available,
+  here,
+  resting,
+  shortcut,
   stepCost,
   targets,
   wayBack,
@@ -13,7 +16,7 @@ import type { Station } from '@/game/station';
 import { Cave } from '@/world/Cave';
 import type { World } from '@/world/World';
 import { Dialog } from './Dialog';
-import { EXPLORER, NEWS, RELICS, ROOMS, evidenceText } from './texts';
+import { EXPLORER, NEWS, RELICS, ROOMS, clock, evidenceText } from './texts';
 
 interface SetupProps {
   s: Station;
@@ -24,6 +27,7 @@ interface SetupProps {
 /** Výber dvojice, cieľa a výbavy pred zostupom. */
 export function TrekSetup({ s, onStart, onClose }: SetupProps) {
   const people = available(s);
+  const crew = here(s);
   const goals = targets(s);
   const [team, setTeam] = useState<Explorer[]>([]);
   const [target, setTarget] = useState<Relic>(goals[0]!);
@@ -50,7 +54,13 @@ export function TrekSetup({ s, onStart, onClose }: SetupProps) {
           >
             <i className={`coat ${one}`} aria-hidden="true" />
             {EXPLORER[one].name}
-            <small>{people.includes(one) ? EXPLORER[one].skill : 'už tu nie je'}</small>
+            <small>
+              {people.includes(one)
+                ? EXPLORER[one].skill
+                : crew.includes(one)
+                  ? `oddychuje ešte ${clock(resting(s, one))}`
+                  : 'už tu nie je'}
+            </small>
           </button>
         ))}
       </div>
@@ -112,6 +122,7 @@ interface ViewProps {
 export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
   const t = s.trek!;
   const back = wayBack(t);
+  const short = shortcut(t);
   const marker = (id: number) => (element: HTMLElement | null) => {
     const key = `room-${id}`;
     if (!element) return void world?.markers.delete(key);
@@ -150,24 +161,25 @@ export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
           );
         })}
       <aside className="trek">
-        <section className={t.heat - back <= 1 && !t.done ? 'task urgent' : 'task'}>
+        <section
+          className={t.heat - Math.min(back, short) <= 1 && !t.done ? 'task urgent' : 'task'}
+        >
           <small>Cieľ: {RELICS[t.target].name}</small>
           <h2>Teplo {Math.max(0, t.heat)}</h2>
           <div className="pips" aria-hidden="true">
             {Array.from({ length: Math.max(t.heat, 0) }, (_, i) => (
-              <i key={i} className={i < back ? 'need' : ''} />
+              <i key={i} className={i < Math.min(back, short) ? 'need' : ''} />
             ))}
           </div>
           <p>
             {t.at === 0
               ? 'Každý krok stojí teplo. Vráť sa k výťahu skôr, než dôjde.'
-              : t.heat > back
-                ? `Cesta späť stojí ${back}.`
-                : t.heat === back
-                  ? `Cesta späť stojí ${back}. Presne toľko tepla máte!`
-                  : `Cesta späť stojí ${back}. Toľko tepla už nemáte!`}
+              : back === Infinity
+                ? 'Známa cesta späť je zasypaná, musia skúsiť iné chodby.'
+                : `Známa cesta späť stojí ${back}.${t.heat === back ? ' Presne toľko tepla máte!' : t.heat < back ? ' Toľko tepla už nemáte!' : ''}`}
+            {short < back && ` Cez neznáme chodby aspoň ${short}.`}
           </p>
-          {back > 0 && !t.done && (
+          {back > 0 && back < Infinity && !t.done && (
             <button type="button" onClick={onHome}>
               Vrátiť sa k výťahu
               <small>−{back} teplo</small>
@@ -199,7 +211,7 @@ export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
               t.done === 'home' &&
               ' Eva rozprávala do ľadu a niekto ju počul. Neskôr sa to zíde.'}
             {t.cut &&
-              ` Lano bolo prerezané čistým rezom. Dole boli len dvaja: ${t.team.map((one) => EXPLORER[one].name).join(' a ')}.`}
+              ` Lano bolo prerezané čistým rezom. Mohol to urobiť niekto z nich, no nikto sa nepriznal.`}
           </p>
           <button type="button" className="main" onClick={onClose}>
             Späť na stanicu

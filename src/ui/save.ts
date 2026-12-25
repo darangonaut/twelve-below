@@ -7,9 +7,8 @@ export function load(): Station | null {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Station | null;
     if (!s || !Array.isArray(s.buildings)) return null;
-    // Verzia 7 ešte nemala zostupy; chýbajúce polia dostanú východiskové hodnoty.
-    if ((s.version as number) === 7) return { ...newStation(0), ...s, version: 8 };
-    return s.version === 8 ? s : null;
+    // Odvtedy pribudli len nové polia; chýbajúce dostanú východiskové hodnoty.
+    return s.version >= 7 ? { ...newStation(0), ...s, version: 8 } : null;
   } catch {
     return null;
   }

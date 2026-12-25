@@ -1,6 +1,6 @@
 import { CARGO, EXPEDITION, PLOT, RULES, SUSPECTS, type NoteId } from './data';
 import { random } from './random';
-import type { Station } from './station';
+import { crew, type Station } from './station';
 
 export const EVENTS = [
   'flu',
@@ -17,7 +17,21 @@ export const EVENTS = [
   'tanker',
   'voice',
   'tired',
+  'penguin',
+  'volunteers',
+  'choir',
+  'silent',
+  'leak',
 ] as const;
+/** Kedy má príhoda zmysel; bez podmienky vždy. */
+export const FITS: Partial<Record<(typeof EVENTS)[number], (s: Station) => boolean>> = {
+  birthday: (s) => s.warmth < 75,
+  volunteers: (s) => s.layer > 0,
+  choir: (s) => s.diary.includes('knock') && s.trust < EXPEDITION,
+  silent: (s) => s.diary.includes('knock') && s.trust > 0,
+  leak: (s) => s.fuel > 80,
+  short: (s) => s.buildings.some((b) => b.type === 'generator' && b.built >= 1),
+};
 export type CardId =
   | NoteId
   | (typeof EVENTS)[number]
@@ -80,9 +94,11 @@ const accuse = (index: number) => (s: Station) => {
     s.cards.unshift('wrong');
   }
 };
+/** Pre koľkých z výpravy máme na stanici miesto: toľko, koľko ľudí má posádka navyše. */
+export const places = (s: Station) => Math.max(0, Math.min(EXPEDITION, crew(s).free));
 /** Koniec záchrany: koľkí vyšli a čo sa stalo s dvanástym. */
 const rescue = (saved: (s: Station) => number, twelfth: Station['twelfth']) => (s: Station) => {
-  s.saved = saved(s);
+  s.saved = Math.min(saved(s), places(s));
   s.twelfth = twelfth;
   s.over = 'home';
 };
@@ -130,9 +146,9 @@ export const CARDS: Record<CardId, Option[]> = {
   ],
   again: [
     {
+      need: (s) => s.traces < 2,
       apply: (s) => {
         broken(s, 'generator');
-        if (s.traces >= 2) return;
         rest(2, 40)(s);
         trace(s);
       },
@@ -337,6 +353,19 @@ export const CARDS: Record<CardId, Option[]> = {
     {},
   ],
   tired: [{ apply: rest(3, 40) }, { material: 25 }],
+  penguin: [
+    {
+      fuel: 10,
+      apply: (s) => {
+        for (const b of s.buildings) b.wear = Math.max(0, b.wear - 0.25);
+      },
+    },
+    {},
+  ],
+  volunteers: [{ material: 60, apply: (s) => void (s.gone -= 2) }, {}],
+  choir: [{ apply: (s) => (rest(3, 40)(s), gainTrust(s, 1)) }, { apply: gain(30, 0) }],
+  silent: [{ fuel: 30 }, { apply: trust(-1) }],
+  leak: [{ material: 35 }, { apply: (s) => void (s.fuel *= 0.6) }],
   final: [
     { apply: (s) => void s.cards.unshift('hold') },
     { apply: (s) => void (s.over = 'stay') },

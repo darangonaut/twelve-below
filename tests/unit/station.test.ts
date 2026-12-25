@@ -1,6 +1,6 @@
 import { ending, threat } from '@/ui/texts';
 import { describe, expect, it } from 'vitest';
-import { CARDS, affordable, decide, tremor, type CardId } from '@/game/cards';
+import { CARDS, affordable, decide, tremor, type CardId, places } from '@/game/cards';
 import {
   CARGO,
   CENTRE,
@@ -53,8 +53,8 @@ import { build, play, run } from '../bot';
 const calm = (change: (s: Station) => void = () => {}) => {
   const s = newStation(1);
   s.eventAt = s.stormAt = 1e9;
-  s.material = 500;
-  s.fuel = 500;
+  s.material = 100;
+  s.fuel = 100;
   change(s);
   return s;
 };
@@ -86,7 +86,7 @@ describe('stavanie', () => {
   });
 
   it('zbúranie vráti polovicu, obývaná ubytovňa ostane', () => {
-    const s = calm();
+    const s = calm((x) => (x.material = 200));
     build(s, 'habitat');
     run(s, SPECS.habitat.build + 1);
     const id = s.buildings.at(-1)!.id;
@@ -192,7 +192,7 @@ describe('teplo, palivo a zima', () => {
         x.time = RULES.supplyEvery - 0.5;
       });
       run(s, 1);
-      return [s.material - 500, s.fuel - 500];
+      return [s.material - 100, s.fuel - 100];
     };
     expect(delivered(0)).toEqual([0, CARGO.fuel.fuel]);
     expect(delivered(1)).toEqual([0, CARGO.fuel.fuel / 2]);
@@ -265,7 +265,7 @@ describe('rozhodnutia', () => {
     expect(decide(s, 0)).toBe(false);
     expect(decide(s, 9)).toBe(false);
     expect(decide(s, 1)).toBe(true);
-    expect([s.fuel, s.cards]).toEqual([482, []]);
+    expect([s.fuel, s.cards]).toEqual([82, []]);
     expect(decide(s, 0)).toBe(false);
   });
 
@@ -275,17 +275,17 @@ describe('rozhodnutia', () => {
       expect(decide(s, option)).toBe(true);
       return s;
     };
-    expect(after('ministry', 0).material).toBe(535);
+    expect(after('ministry', 0).material).toBe(135);
     expect(season(after('ministry', 0)).left).toBe(RULES.summer - 45);
     expect(crew(after('flu', 0)).total).toBe(2);
     expect(after('flu', 1).warmth).toBe(70);
     expect(power(after('shard', 0)).made).toBe(10);
-    expect(after('trader', 1)).toMatchObject({ material: 530, fuel: 480 });
+    expect(after('trader', 1)).toMatchObject({ material: 130, fuel: 80 });
     expect(after('final', 2).over).toBe('seal');
     const repaid = after('neighbour', 0);
     repaid.time = 58;
     run(repaid, 4);
-    expect(repaid.material).toBe(545);
+    expect(repaid.material).toBe(145);
     const wreck = after('wreck', 0);
     run(wreck, 1);
     expect(wreck.vehicles).toHaveLength(2);
@@ -419,6 +419,9 @@ describe('príbeh', () => {
     s.drilling = 'full';
     tremor(s);
     expect(s.trust).toBe(EXPEDITION - 1);
+    // Vyjde len toľko ľudí, pre koľkých je na stanici miesto.
+    expect(places(s)).toBeLessThan(EXPEDITION - 1);
+    s.gone = -20;
     s.cards = ['final'];
     decide(s, 0);
     expect(s.cards).toEqual(['hold']);
@@ -453,6 +456,7 @@ describe('príbeh', () => {
       calm((x) => {
         x.cards = ['hold'];
         x.trust = 9;
+        x.gone = -20;
         x.perks.shard = true;
         change(x);
       });
@@ -504,7 +508,16 @@ describe('príbeh', () => {
     expect(send(s, 'dropWest')).toBe(true);
     run(s, 60);
     expect([s.samples, s.sites.dropWest, s.vehicles[0]!.mode]).toEqual([[], 'hidden', 'idle']);
-    expect(s.material).toBe(500 + SITES.dropWest.material + CARGO.material.material);
+    expect(s.material).toBe(100 + SITES.dropWest.material + CARGO.material.material);
+  });
+});
+
+describe('sklad', () => {
+  it('čo sa nezmestí, prepadne', () => {
+    const s = calm((x) => (x.material = x.fuel = 900));
+    tick(s);
+    expect(s.material).toBe(RULES.store);
+    expect(s.fuel).toBeLessThanOrEqual(RULES.store);
   });
 });
 

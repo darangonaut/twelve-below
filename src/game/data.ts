@@ -16,7 +16,7 @@ export const RULES = {
   collect: 8,
   analyse: 24,
   /** Všetky tri vrstvy spolu. */
-  drill: 1275,
+  drill: 1170,
   speed: 2,
   /** Spotreba paliva jedného naplno vyťaženého generátora za sekundu. */
   burn: 0.18,
@@ -30,7 +30,7 @@ export const RULES = {
   /** Otras príde po každej desatine vrtu. */
   tremorEvery: 0.1,
   tremorWear: { careful: 0.22, full: 0.36 },
-  fullSpeed: 1.4,
+  fullSpeed: 1.25,
   /** O koľko percent za sekundu klesne teplo úplne bez energie. */
   cooling: 2,
   warming: 0.7,
@@ -41,7 +41,9 @@ export const RULES = {
   cold: 40,
   workshop: 0.012,
   firstEvent: 70,
-  eventGap: [85, 125],
+  eventGap: [60, 85],
+  /** Viac sa do skladu nezmestí, zásoby treba míňať priebežne. */
+  store: 200,
   /** Vrták musí stáť blízko anomálie, ale nie na nej. */
   drillMin: 3.4,
   drillMax: 6.5,

@@ -1,12 +1,12 @@
 import { UPGRADES as CHOICES, UPGRADE_COST, type UpgradeId } from '@/game/data';
-import { canUpgrade } from '@/game/station';
+import { canUpgrade, staffOf } from '@/game/station';
 import { UPGRADES } from './texts';
 import type { ReactNode } from 'react';
 import type { NoteId } from '@/game/data';
 import { picture } from '@/world/pictures';
 import { Dialog } from './Dialog';
 import { CARDS as RULES_OF, affordable, type CardId } from '@/game/cards';
-import { CARGO, type Cargo, DEPTH, EXPEDITION, STORY } from '@/game/data';
+import { CARGO, type Cargo, DEPTH, EXPEDITION, RULES, SPECS, STORY } from '@/game/data';
 import {
   canRemove,
   canSwitch,
@@ -61,15 +61,20 @@ export function Stats({ s }: { s: Station }) {
   const use = fuelUse(s);
   return (
     <div className="stats">
-      <Stat label="Materiál" value={String(Math.floor(s.material))}>
+      <Stat
+        label={s.material >= RULES.store ? 'Plný sklad' : 'Materiál'}
+        value={String(Math.floor(s.material))}
+      >
         <path d="M12 2l9 5v10l-9 5l-9-5V7z" fill="#e0b72e" />
         <path d="M3 7l9 5l9-5M12 12v10" stroke="#8a6b0f" strokeWidth="1.6" fill="none" />
       </Stat>
       <Stat
         label={
-          use > 0 && s.fuel > 0 && s.fuel / use < 600
-            ? `Palivo na ${clock(s.fuel / use)}`
-            : 'Palivo'
+          s.fuel >= RULES.store
+            ? 'Plná nádrž'
+            : use > 0 && s.fuel > 0 && s.fuel / use < 600
+              ? `Palivo na ${clock(s.fuel / use)}`
+              : 'Palivo'
         }
         value={String(Math.ceil(s.fuel))}
         bad={s.fuel < 12}
@@ -77,10 +82,14 @@ export function Stats({ s }: { s: Station }) {
         <path d="M4 5h16v16H4z" fill="#48b3c4" />
         <path d="M7 2h7v3H7zM4 10h16M4 16h16" stroke="#17606e" strokeWidth="1.6" fill="#48b3c4" />
       </Stat>
-      <Stat label="Energia" value={`${used}/${Math.floor(made)}`} bad={used > made}>
+      <Stat
+        label="Voľná energia"
+        value={`${Math.floor(made - used)}/${Math.floor(made)}`}
+        bad={used > made}
+      >
         <path d="M14 1L4 14h6l-1 9L20 9h-7z" fill="#ffd84a" />
       </Stat>
-      <Stat label="Ľudia" value={`${free}/${total}`} bad={free < 0}>
+      <Stat label="Voľní ľudia" value={`${free}/${total}`} bad={free < 0}>
         <circle cx="12" cy="7" r="5" fill="#ff8a5c" />
         <path d="M2 23q0-10 10-10t10 10z" fill="#ff8a5c" />
       </Stat>
@@ -97,7 +106,7 @@ export function Forecast({ s }: { s: Station }) {
   return (
     <div className="forecast">
       <span className={!winter && left < 75 ? 'soon' : ''}>
-        {winter ? 'Zima, leto o' : 'Zima o'} <b>{clock(left)}</b>
+        {winter ? 'Leto o' : 'Zima o'} <b>{clock(left)}</b>
       </span>
       <span className={s.stormAt - s.time < 15 ? 'soon' : ''}>
         {storm(s) ? (
@@ -139,6 +148,36 @@ export function Flight({ s, onChange }: { s: Station; onChange: (cargo: Cargo) =
     </section>
   );
 }
+
+interface ModesProps {
+  s: Station;
+  onDrilling: (mode: Station['drilling']) => void;
+}
+export function Modes({ s, onDrilling }: ModesProps) {
+  return (
+    <div className="modes" role="group" aria-label="Rýchlosť vŕtania">
+      <button
+        type="button"
+        aria-pressed={s.drilling === 'careful'}
+        onClick={() => onDrilling('careful')}
+      >
+        Opatrne
+        <small>slabšie otrasy</small>
+      </button>
+      <button type="button" aria-pressed={s.drilling === 'full'} onClick={() => onDrilling('full')}>
+        Naplno
+        <small>o štvrtinu rýchlejšie, silné otrasy</small>
+      </button>
+    </div>
+  );
+}
+
+/** Čo vypnutie uvoľní alebo zapnutie zoberie. */
+const switchText = (b: Building) => {
+  if (SPECS[b.type].power > 0) return b.on ? 'prestane dávať energiu' : 'začne dávať energiu';
+  const what = staffOf(b) > 0 ? 'ľudí a energiu' : 'energiu';
+  return b.on ? `uvoľní ${what}` : `potrebuje ${what}`;
+};
 
 interface DetailProps {
   s: Station;
@@ -192,26 +231,7 @@ export function Detail({ s, building: b, ...on }: DetailProps) {
           ))}
         </div>
       )}
-      {b.type === 'drill' && b.built >= 1 && (
-        <div className="modes" role="group" aria-label="Rýchlosť vŕtania">
-          <button
-            type="button"
-            aria-pressed={s.drilling === 'careful'}
-            onClick={() => on.onDrilling('careful')}
-          >
-            Opatrne
-            <small>slabšie otrasy</small>
-          </button>
-          <button
-            type="button"
-            aria-pressed={s.drilling === 'full'}
-            onClick={() => on.onDrilling('full')}
-          >
-            Naplno
-            <small>o 40 % rýchlejšie, silné otrasy</small>
-          </button>
-        </div>
-      )}
+      {b.type === 'drill' && b.built >= 1 && <Modes s={s} onDrilling={on.onDrilling} />}
       {wear > 0 && (
         <button
           type="button"
@@ -226,7 +246,7 @@ export function Detail({ s, building: b, ...on }: DetailProps) {
       {!fixed && b.type !== 'habitat' && b.built >= 1 && (
         <button type="button" disabled={!canSwitch(s, b)} onClick={on.onToggle}>
           {b.on ? 'Vypnúť' : 'Zapnúť'}
-          <small>{b.on ? 'uvoľní ľudí a energiu' : 'potrebuje ľudí a energiu'}</small>
+          <small>{switchText(b)}</small>
         </button>
       )}
       {!fixed && (

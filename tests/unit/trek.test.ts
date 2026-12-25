@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   TREK,
+  available,
+  pathHome,
   closeTrek,
   startTrek,
   step,
@@ -61,6 +63,9 @@ describe('zostup', () => {
     expect(s.relics).toEqual(['spring']);
     expect(targets(s)).not.toContain('spring');
     closeTrek(s);
+    // Druhá dvojica môže ísť hneď, potom už treba počkať.
+    expect(available(s)).toEqual(['nina', 'oskar']);
+    s.restUntil.nina = s.time + 10;
     expect(trekProblem(s)).toBe('rest');
   });
 
@@ -72,10 +77,33 @@ describe('zostup', () => {
     expect([s.trek!.done, s.material, s.sick?.people]).toEqual(['cold', before, TREK.lost.people]);
   });
 
+  it('po prvom zostupe sa za cieľom zasype chodba, no iná cesta ostane vždy', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      s.rng = seed;
+      s.treks = seed % 7;
+      s.trek = null;
+      s.restUntil = {};
+      s.fuel = 100;
+      go(['eva', 'karol'], 'warm');
+      for (const id of middle()) step(s, id);
+      const t = s.trek!;
+      expect(t.news.includes('collapse')).toBe(s.treks > 0);
+      if (s.treks > 0) expect(wayBack(t)).toBe(Infinity);
+      expect(pathHome(t, false).at(-1)).toBe(0);
+    }
+  });
+
   it('zradca prereže lano, nevinná dvojica sa vráti celá', () => {
-    go(['eva', 'nina']);
-    for (const id of middle().slice(0, 2)) step(s, id);
-    expect(s.trek!.cut).toBe(true);
+    const cuts = Array.from({ length: 30 }, (_, seed) => {
+      s.rng = seed;
+      s.trek = null;
+      go(['eva', 'nina']);
+      for (const id of middle().slice(0, 2)) step(s, id);
+      s.fuel = 100;
+      return s.trek!.cut;
+    });
+    // Neprezradí sa zakaždým, pokojný zostup teda nikoho neočistí.
+    expect(new Set(cuts).size).toBe(2);
     s.trek = null;
     go(['eva', 'karol']);
     for (const id of middle().slice(0, 2)) step(s, id);

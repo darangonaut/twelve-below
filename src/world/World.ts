@@ -15,6 +15,7 @@ import { distance, height, noise } from '@/game/ground';
 import {
   drillStop,
   placeProblem,
+  type PlaceProblem,
   power,
   season,
   solved,
@@ -47,6 +48,10 @@ interface Options {
   /** Volá sa pred každým snímkom, posúva simuláciu. */
   onFrame: (seconds: number) => void;
   onTile: (x: number, z: number) => void;
+  /** Klik na miestnosť pri zostupe. */
+  onRoom: (id: number) => void;
+  /** Prečo sa pod kurzorom nedá stavať; volá sa len pri zmene. */
+  onGhost: (problem: PlaceProblem | null) => void;
 }
 
 export class World {
@@ -78,6 +83,7 @@ export class World {
   /** 0 = leto, 1 = polárna noc; mení sa plynule. */
   private dark = 0;
   private tremors = 0;
+  private problem: PlaceProblem | null = null;
   private shake = 0;
   private last = 0;
   private clock = 0;
@@ -198,6 +204,8 @@ export class World {
     if (this.ghost?.type === type) return;
     if (this.ghost) this.scene.remove(this.ghost.model, this.ghost.plate);
     this.ghost = null;
+    this.problem = null;
+    this.options.onGhost(null);
     if (!type) return;
     const model = buildingModel(type);
     model.traverse((one) => {
@@ -294,8 +302,15 @@ export class World {
       // Ťahanie posúva mapu, klik je len bez pohybu.
       if (!down || distance(down.x, down.y, e.clientX, e.clientY) > 6) return;
       this.pointer = { x: e.clientX, y: e.clientY };
+      const { trek } = this.options.station();
+      if (trek) {
+        const box = canvas.getBoundingClientRect();
+        const id = this.cave.roomAt(trek, e.clientX - box.left, e.clientY - box.top, box);
+        if (id !== null) this.options.onRoom(id);
+        return;
+      }
       const tile = this.tileAt(e.clientX, e.clientY);
-      if (tile && !this.options.station().trek) this.options.onTile(...this.corner(tile));
+      if (tile) this.options.onTile(...this.corner(tile));
     });
     const observer = new ResizeObserver(() => this.resize());
     observer.observe(canvas.parentElement!);
@@ -647,9 +662,10 @@ export class World {
     const { w, d } = SPECS[type];
     model.position.set(world(x + w / 2), 0, world(z + d / 2));
     plate.position.set(world(x + w / 2), 0.28, world(z + d / 2));
-    (plate.material as THREE.MeshBasicMaterial).color.set(
-      placeProblem(s, type, x, z) ? '#e0342c' : '#2fbf71',
-    );
+    const problem = placeProblem(s, type, x, z);
+    (plate.material as THREE.MeshBasicMaterial).color.set(problem ? '#e0342c' : '#2fbf71');
+    if (problem !== this.problem) this.options.onGhost(problem);
+    this.problem = problem;
   }
 
   private placeMarkers() {

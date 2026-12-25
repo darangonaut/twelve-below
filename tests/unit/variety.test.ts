@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { DROPS, SIGNALS, SPECS, UPGRADES, type BuildingType } from '@/game/data';
-import { CARDS, affordable, decide } from '@/game/cards';
+import { CARDS, places, affordable, decide } from '@/game/cards';
 import {
   drillStop,
   improve,
@@ -82,6 +82,11 @@ for (const treks of [false, true])
       const ends = new Set(won.map((s) => `${s.over} ${s.over === 'home' ? s.twelfth : ''}`));
       if (process.env.REPORT) {
         const times = won.map((s) => Math.round(s.time)).sort((a, b) => a - b);
+        const mean = (f: (s: (typeof won)[number]) => number) =>
+          Math.round(won.reduce((sum, s) => sum + f(s), 0) / won.length);
+        console.log(
+          `na konci materiál ${mean((s) => s.material)}, palivo ${mean((s) => s.fuel)}, dôvera ${mean((s) => s.trust)}, miesto ${mean(places)}`,
+        );
         const saved = won.filter((s) => s.over === 'home').map((s) => s.saved);
         console.log(
           `zostupy ${JSON.stringify(stats)}, výhry ${won.length}/40, ${times[0]}–${times.at(-1)} s,`,

@@ -121,7 +121,7 @@ test('postaví vysielač a pošle vozidlo za signálom', async ({ page }) => {
   const { width, height } = page.viewportSize()!;
   // Najprv na veliteľstvo, to sa nesmie dať.
   await page.mouse.click(width / 2 - 20, height / 2 - 60);
-  await expect(page.getByRole('alert')).toContainText('voľné');
+  await expect(page.getByRole('alert')).toContainText('niečo stojí');
   await page.mouse.move(width / 2 + 60, height / 2 + 130, { steps: 3 });
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/ghost.png' });
@@ -164,6 +164,8 @@ test('nález končí rozborom a pauza zastaví čas', async ({ page }) => {
 test('vrt odhalí, čo leží pod ľadom', async ({ page }) => {
   await resume(page, (s) => {
     grown(s);
+    // Miesto pre celú výpravu.
+    s.gone = -20;
     s.buildings.push({
       id: 99,
       type: 'drill',
@@ -183,7 +185,7 @@ test('vrt odhalí, čo leží pod ľadom', async ({ page }) => {
   await page.waitForTimeout(2500);
   await page.screenshot({ path: 'test-results/disc.png' });
   await expect(page.getByRole('heading', { name: 'Toto nepostavili ľudia' })).toBeVisible();
-  await expect(page.locator('dialog')).toContainText('verí 11 z 11');
+  await expect(page.locator('dialog')).toContainText('veria všetci');
   await button(page, /Priviesť ich domov/).click();
   await expect(page.getByRole('heading', { name: 'Kto podrží dvere?' })).toBeVisible();
   await expect(button(page, /Dvere podrží Adam/)).toBeDisabled();
@@ -265,7 +267,7 @@ test('oprava, objednávka paliva a vypnutie budovy', async ({ page }) => {
   await button(page, /Opraviť: Heliport/).click();
   await expect(button(page, /Opraviť: Heliport/)).toBeHidden();
   await expect(page.locator('.stat').first()).toContainText('112');
-  const fuel = button(page, /^Palivo$/);
+  const fuel = button(page, /^Palivo \d/);
   await fuel.click();
   await expect(fuel).toHaveAttribute('aria-pressed', 'true');
   const { width, height } = page.viewportSize()!;
@@ -317,7 +319,40 @@ test('zostup pod ľad od výberu dvojice po návrat', async ({ page }) => {
   await button(page, /Vrátiť sa k výťahu/).click();
   await expect(page.getByRole('heading', { name: 'Sú späť' })).toBeVisible();
   await button(page, /Späť na stanicu/).click();
-  await expect(button(page, /oddychuje/)).toBeDisabled();
+  // Kto bol dole, oddychuje; druhá dvojica môže ísť hneď.
+  await button(page, /Zostúpiť pod ľad/).click();
+  await expect(button(page, /^Eva/)).toBeDisabled();
+  await expect(button(page, /^Karol/)).toBeEnabled();
+});
+
+test('najdlhšia jaskyňa sa zmestí vedľa panelov a dá sa klikať aj na miestnosť', async ({
+  page,
+}) => {
+  await resume(page, (s) => {
+    grown(s);
+    s.treks = 6;
+    s.stormAt = s.time - 1;
+    s.buildings.push({
+      id: 99,
+      type: 'drill',
+      x: SITES.anomaly.x - 6,
+      z: SITES.anomaly.z - 1,
+      built: 1,
+      wear: 0,
+      on: true,
+    });
+  });
+  await button(page, /Zostúpiť pod ľad/).click();
+  await button(page, /^Karol/).click();
+  await button(page, /^Oskar/).click();
+  await page.locator('.setup .go .main').click();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: 'test-results/zostup-velky.png' });
+  const label = await page.locator('.marker.room').first().boundingBox();
+  await page.mouse.click(label!.x + label!.width / 2, label!.y + label!.height + 25);
+  await expect(button(page, /Výťah hore/)).toBeVisible();
+  const lift = await button(page, /Výťah hore/).boundingBox();
+  expect(lift!.x).toBeGreaterThan(300);
 });
 
 test('budova sa vylepší jedným z dvoch spôsobov', async ({ page }) => {
@@ -353,10 +388,10 @@ test('zima a chladnúca stanica', async ({ page }) => {
 });
 
 test('hra prežije obnovenie stránky', async ({ page }) => {
-  await resume(page, (s) => (s.material = 777));
+  await resume(page, (s) => (s.material = 177));
   await page.reload();
   await button(page, /Pokračovať/).click();
-  await expect(page.locator('.stat').first()).toContainText('777');
+  await expect(page.locator('.stat').first()).toContainText('177');
 });
 
 for (const [name, width, height] of [

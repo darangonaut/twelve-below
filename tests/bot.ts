@@ -1,7 +1,7 @@
 import { DROPS, SIGNALS, SPECS, UPGRADES, type BuildingType } from '@/game/data';
 import { CARDS, affordable, decide } from '@/game/cards';
 import { STEP } from '@/game/data';
-import { closeTrek, step, stepCost, wayBack, type Trek } from '@/game/trek';
+import { closeTrek, pathHome, shortcut, step, stepCost } from '@/game/trek';
 import {
   canSwitch,
   crew,
@@ -138,37 +138,24 @@ export function novice(seed: number, limit = 4000): Station {
 /** Prejde zostup: ide k cieľu, kým mu ostáva teplo na návrat, a na zlom mieste sa otočí. */
 export function explore(s: Station, spare: number) {
   const t = s.trek!;
+  const last = t.rooms.length - 1;
+  const gain: Record<string, number> = {
+    warm: 5,
+    crates: 3,
+    barrels: 3,
+    rubble: 2,
+    gap: 2,
+    voice: 1,
+  };
   while (!t.done) {
-    const links = t.rooms[t.at]!.links;
-    const last = t.rooms.length - 1;
-    const safe = links
-      .filter((id) => !t.rooms[id]!.visited)
-      .filter(
-        (id) =>
-          t.heat - stepCost(t, id) - spare >
-          Math.min(wayBack(t), 9) + (t.rooms[id]!.kind === 'gap' ? 3 : 0),
-      );
-    const value = (id: number) => {
-      const room = t.rooms[id]!;
-      const gain = { warm: 5, crates: 3, barrels: 3, rubble: 2, gap: 2, voice: 1 } as Record<
-        string,
-        number
-      >;
-      return (id === last ? 20 : 0) + (t.hasRelic ? 0 : room.col * 3) + (gain[room.kind] ?? 0);
-    };
-    const next = safe.sort((a, b) => value(b) - value(a))[0];
-    if (next !== undefined && !(t.hasRelic && t.heat - wayBack(t) < 4)) {
-      step(s, next);
-      continue;
-    }
-    // Späť najkratšou známou cestou.
-    const back = links
-      .filter((id) => t.rooms[id]!.visited)
-      .sort((a, b) => home(t, a) - home(t, b))[0]!;
-    step(s, back);
+    const value = (id: number) =>
+      (id === last ? 20 : 0) + t.rooms[id]!.col * 3 + (gain[t.rooms[id]!.kind] ?? 0);
+    const next = t.rooms[t.at]!.links.filter((id) => !t.rooms[id]!.visited && !t.hasRelic)
+      .filter((id) => t.heat - stepCost(t, id) - spare > shortcut(t))
+      .sort((a, b) => value(b) - value(a))[0];
+    step(s, next ?? pathHome(t, false)[0] ?? t.rooms[t.at]!.links[0]!);
   }
   const { done, hasRelic } = t;
   closeTrek(s);
   return { done, hasRelic };
 }
-const home = (t: Trek, from: number) => wayBack({ ...t, at: from });
