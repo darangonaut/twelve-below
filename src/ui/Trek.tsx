@@ -4,6 +4,7 @@ import {
   TREK,
   available,
   here,
+  pathHome,
   resting,
   shortcut,
   stepCost,
@@ -122,6 +123,7 @@ interface ViewProps {
 export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
   const t = s.trek!;
   const back = wayBack(t);
+  const [homeward] = pathHome(t);
   const short = shortcut(t);
   const marker = (id: number) => (element: HTMLElement | null) => {
     const key = `room-${id}`;
@@ -151,7 +153,9 @@ export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
               {room.kind === 'relic' && !room.visited
                 ? RELICS[t.target].name
                 : room.visited && id !== 0
-                  ? 'Späť'
+                  ? id === homeward
+                    ? 'Späť'
+                    : 'Tu sme boli'
                   : ROOMS[room.kind].name}
               <small>
                 −{cost} teplo

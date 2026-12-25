@@ -69,8 +69,8 @@ export function Start({ images, saved, onContinue, onNew }: StartProps) {
           </div>
         ))}
         <p className="controls">
-          Mapu posúvaš ťahaním a približuješ kolieskom. Medzerník je pauza. Hra trvá asi pol hodiny
-          a ukladá sa sama.
+          Mapu posúvaš ťahaním a približuješ kolieskom alebo dvoma prstami. Pauza je hore, na
+          klávesnici medzerník. Hra trvá asi pol hodiny a ukladá sa sama.
         </p>
       </section>
       {news && <News onClose={() => setNews(false)} />}

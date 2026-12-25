@@ -742,16 +742,21 @@ export class World {
       if (cave) point.set(x, y, z).project(this.cave.camera);
       else point.set(world(x), y, world(z)).project(this.camera);
       const outside = Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
-      element.style.visibility = outside && !pinned && !cave ? 'hidden' : '';
+      const label = { w: element.offsetWidth, h: element.offsetHeight };
+      // Na telefóne je panel cez celú šírku, značka pod ním by len prekážala.
+      const covered = !wide && ((1 - point.y) / 2) * h - label.h < above - 60;
+      element.style.visibility = (outside || covered) && !pinned && !cave ? 'hidden' : '';
       // Značka mimo obrazu ostane pri okraji a ukazuje smer.
       const held = pinned || cave;
       const px = ((point.x + 1) / 2) * w;
       const py = ((1 - point.y) / 2) * h;
-      const left = held ? Math.min(w - 84, Math.max(side, px)) : px;
+      const left = held
+        ? Math.min(w - 84, Math.max(side, px))
+        : Math.min(w - label.w / 2 - 4, Math.max(label.w / 2 + 4, px));
       let top = held ? Math.min(cave ? h - 20 : below, Math.max(above, py)) : py;
       // Štítky sa nesmú prekryť, inak sa na ten spodný nedá ťuknúť.
-      if (held || !outside) {
-        const size = { w: element.offsetWidth, h: element.offsetHeight + 4 };
+      if (held || !(outside || covered)) {
+        const size = { w: label.w, h: label.h + 4 };
         for (const one of [...taken].sort((a, b) => a.top - b.top))
           if (
             Math.abs(one.left - left) < (one.w + size.w) / 2 &&

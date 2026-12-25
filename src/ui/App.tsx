@@ -12,9 +12,9 @@ import {
 } from '@/game/data';
 import {
   buildingAt,
-  crew,
   drillStop,
   repairAll,
+  hasStaff,
   worn,
   ready,
   improve,
@@ -177,7 +177,6 @@ export function App() {
 
   const s = station.current;
   const [active, pace] = [tool.current, speed.current];
-  const people = crew(s);
   const danger = threat(s);
   const now = task(s);
   const building = s.buildings.find((b) => b.id === selected);
@@ -376,6 +375,16 @@ export function App() {
                     </svg>
                   </button>
                 ))}
+                <button
+                  type="button"
+                  aria-label="Ukázať stanicu"
+                  title="Ukázať stanicu"
+                  onClick={() => world.current?.focus(23, 23.5)}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 4l9 8h-3v8h-4v-5h-4v5H6v-8H3z" fill="currentColor" />
+                  </svg>
+                </button>
                 <button type="button" aria-label="Úvod a pomoc" title="Úvod a pomoc" onClick={menu}>
                   <b aria-hidden="true">?</b>
                 </button>
@@ -440,6 +449,7 @@ export function App() {
               onOpen={() => setOpen(open === 'flight' ? null : 'flight')}
               onChange={(cargo) => {
                 s.cargo = cargo;
+                setOpen(null);
                 refresh();
               }}
             />
@@ -503,7 +513,7 @@ export function App() {
                       title={BUILDINGS[type].text}
                       aria-pressed={active === type}
                       disabled={
-                        locked || (active !== type && (s.material < cost || people.free < staff))
+                        locked || (active !== type && (s.material < cost || !hasStaff(s, staff)))
                       }
                       onClick={() => choose(active === type ? null : type)}
                     >
@@ -524,7 +534,7 @@ export function App() {
                               {Math.abs(watts)} en.
                             </i>{' '}
                             {staff > 0 && (
-                              <i className={people.free < staff ? 'lack' : ''}>{staff} ľud.</i>
+                              <i className={!hasStaff(s, staff) ? 'lack' : ''}>{staff} ľud.</i>
                             )}
                           </>
                         )}

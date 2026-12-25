@@ -168,7 +168,7 @@ export const ROOMS: Record<RoomKind, { name: string; hint: string }> = {
   hall: { name: 'Prázdna sieň', hint: '' },
   crates: { name: 'Debny', hint: `+${TREK.crates} materiálu` },
   barrels: { name: 'Sudy', hint: `+${TREK.barrels} paliva` },
-  warm: { name: 'Teplý vývar', hint: `+${TREK.warm} teplo` },
+  warm: { name: 'Teplý vývar', hint: `zohreje o ${TREK.warm}` },
   rubble: { name: 'Zával', hint: `za ním +${TREK.behindRubble} materiálu` },
   gap: {
     name: 'Trhlina',
@@ -215,6 +215,13 @@ export const evidenceText = (s: Station) =>
         ),
       ].join('\n');
 
+/** Čo stojí tvrdá voľba; sedí s `harden` v cards.ts. */
+const less = (rest: (loss: string) => string) => (s: Station) =>
+  rest(
+    s.trust > 0
+      ? 'jeden človek nám prestane veriť'
+      : 'dole nám už neverí nikto a jeden z našich na 40 sekúnd odmietne pracovať',
+  );
 /** Nová dôvera; keď nám už veria všetci dole, voľba to musí priznať. */
 const more =
   (rest: (gain: string) => string, gain = 'uverí nám ďalší človek') =>
@@ -293,7 +300,7 @@ export const NOTES: Record<NoteId, { title: string; text: Text }> = {
   },
   knock: {
     title: 'Niekto klope',
-    text: 'Vypli sme tavič a vtedy sme to počuli. Tri údery do kovu, ticho, tri údery. Medzi prvým a druhým ubehlo dvadsať minút.',
+    text: 'Tavič na chvíľu stíchol a vtedy sme to počuli. Tri údery do kovu, ticho, tri údery. Medzi prvým a druhým ubehlo dvadsať minút.',
   },
   slow: {
     title: 'Hodiny dole meškajú',
@@ -507,7 +514,7 @@ export const CARDS: Record<CardId, CardText> = {
     text: 'Už hodinu je ticho. Možno im je zima, možno si myslia, že sme odišli.',
     options: [
       { label: 'Hnať im dole teplý vzduch', effect: '−30 paliva, začnú znova počítať' },
-      { label: 'Počkať', effect: 'jeden človek nám prestane veriť' },
+      { label: 'Počkať', effect: less((loss) => loss) },
     ],
   },
   leak: {
@@ -526,7 +533,7 @@ export const CARDS: Record<CardId, CardText> = {
   trace2: { ...found('trace2'), options: [{ label: 'Zapísať', effect: 'nájdeš to v denníku' }] },
   cut: {
     title: 'Niekto prestrihol káble',
-    text: 'Vysielač v noci stíchol. Búrka to nebola, káble sú prestrihnuté a nahrávky zmazané. Najbližší ľudia sú stovky kilometrov odtiaľto. Urobil to niekto z nás.',
+    text: 'Vysielač v noci stíchol. Búrka to nebola, káble sú prestrihnuté a nahrávky zmazané. Cudzie vozidlo tu nebolo. Urobil to niekto z nás.',
     options: [
       { label: 'Pátrať potichu', effect: 'vysielač treba opraviť' },
       {
@@ -540,7 +547,7 @@ export const CARDS: Record<CardId, CardText> = {
     title: 'Kto to robí?',
     text: (s) => `Eva navrhuje prehľadať okolie vysielača skôr, než stopy zafúka.\n${known(s)}`,
     options: [
-      { label: 'Hľadať stopy', effect: 'na 40 sekúnd o 2 ľudí menej, nájdeme ďalšiu stopu' },
+      { label: 'Hľadať stopy', effect: 'na 40 sekúnd o 2 ľudí menej, nájdeme stopu' },
       { label: 'Nemáme na to ľudí', effect: 'nič sa nezmení' },
     ],
   },
@@ -552,8 +559,8 @@ export const CARDS: Record<CardId, CardText> = {
         label: 'Hľadať stopy',
         effect: (s) =>
           s.traces < 2
-            ? 'generátory treba opraviť, na 40 sekúnd o 2 ľudí menej, nájdeme ďalšiu stopu'
-            : 'netreba, obe stopy už máme',
+            ? 'generátory treba opraviť, na 40 sekúnd o 2 ľudí menej, nájdeme stopu'
+            : 'ďalšie stopy tu nie sú, obe už máme',
       },
       { label: 'Len to opraviť', effect: 'generátory treba opraviť' },
     ],
@@ -595,13 +602,15 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Sľúbiť to a vŕtať ďalej',
         effect: (s) =>
-          s.exposed
-            ? '+40 materiálu, nemá nás kto prezradiť, jeden človek z výpravy nám prestane veriť'
-            : '+40 materiálu, zradca nás môže prezradiť a jeden človek z výpravy nám prestane veriť',
+          less(
+            (loss) =>
+              `+40 materiálu, ${s.exposed ? 'nemá nás kto prezradiť' : 'zradca nás môže prezradiť'}, ${loss}`,
+          )(s),
       },
       {
         label: 'Zverejniť nahrávku',
-        effect: 'vrtuľník bude voziť polovicu, okolité stanice pošlú 60 materiálu a 40 paliva',
+        effect:
+          'vrtuľník bude voziť polovicu, okolité stanice o chvíľu pošlú 60 materiálu a 40 paliva',
       },
     ],
   },
@@ -635,9 +644,9 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Veriť Irene',
         effect: (s) =>
-          `${s.trust < EXPEDITION - s.asleep ? 'z výpravy nám uverí ďalší človek' : 'výprava nám bude veriť ďalej'}, Adam sa stiahne`,
+          `${s.trust < EXPEDITION - s.asleep ? 'z výpravy nám uverí ďalší človek' : 'výprava nám bude veriť ďalej'}, Adam nám prestane odpovedať`,
       },
-      { label: 'Veriť Adamovi', effect: 'jeden človek nám prestane veriť, Adam bude pri dverách' },
+      { label: 'Veriť Adamovi', effect: less((loss) => `${loss}, Adam bude pri dverách`) },
     ],
   },
   hinge: {
@@ -649,7 +658,7 @@ export const CARDS: Record<CardId, CardText> = {
         effect: (s) =>
           s.perks.shard
             ? 'ten kus je však zapojený v našej sieti'
-            : 'ten kus máme v olovenej skrini',
+            : 'ten kus máme v olovenej skrini, zakliniť ním dvere bude stáť 40 materiálu',
       },
     ],
   },
@@ -738,7 +747,7 @@ export const CARDS: Record<CardId, CardText> = {
       { label: 'Zhasnúť reflektor', effect: more((gain) => gain) },
       {
         label: 'Svietiť a predať zábery',
-        effect: '+40 materiálu, jeden človek nám prestane veriť',
+        effect: less((loss) => `+40 materiálu, ${loss}`),
       },
     ],
   },
@@ -763,17 +772,19 @@ export const CARDS: Record<CardId, CardText> = {
     options: [
       {
         label: 'Zostúpiť po nich',
-        effect: () =>
-          `na zostup je ${clock(RULES.strayTime)}, treba dvoch oddýchnutých ľudí; ak to nestihneme, jeden človek nám prestane veriť`,
+        effect: less(
+          (loss) =>
+            `na zostup je ${clock(RULES.strayTime)}, treba dvoch oddýchnutých ľudí; ak to nestihneme, ${loss}`,
+        ),
       },
       { label: 'Prevŕtať sa k nim', effect: '−50 materiálu, −30 paliva, obaja budú hneď hore' },
-      { label: 'Nechať ich tam', effect: 'jeden človek nám prestane veriť' },
+      { label: 'Nechať ich tam', effect: less((loss) => loss) },
     ],
   },
   late: {
     title: 'Chodba zamrzla',
     text: 'Prišli sme neskoro. Dvojica ostala za stenou ľadu, no dýcha. Možno sa k dverám dostanú sami.',
-    options: [{ label: 'Pokračovať', effect: 'jeden človek nám prestane veriť' }],
+    options: [{ label: 'Pokračovať', effect: less((loss) => loss) }],
   },
   flu: {
     title: 'Chrípka na stanici',
@@ -842,7 +853,11 @@ export const CARDS: Record<CardId, CardText> = {
           `treba podržať dvere; teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, pre ${short(s)} nemáme posteľ` : ''}`,
       },
       { label: 'Zísť za nimi', effect: 'dvere sa zavrú a my ostaneme s nimi' },
-      { label: 'Zavrieť dvere', effect: 'ostanú dole a svet sa o nich nedozvie' },
+      {
+        label: 'Zavrieť dvere',
+        effect: (s) =>
+          told(s) ? 'ostanú dole, hoci o nich svet vie' : 'ostanú dole a svet sa o nich nedozvie',
+      },
       {
         label: 'Ešte sa pripraviť',
         effect: (s) =>
@@ -868,11 +883,36 @@ export function ending(s: Station): { title: string; text: string } {
   if (s.over === 'seal')
     return {
       title: 'Dvere ostali zavreté',
-      text: `Do hlásenia sme napísali, že je tam len skala. Hučanie prestalo v tú istú noc. ${s.asleep > 0 ? 'Tí, čo spali hore, sa zobudili a pýtali sa na ostatných. ' : ''}Eva s nami odvtedy neprehovorila.`,
+      text: [
+        told(s)
+          ? 'Ústav vyhlásil zábery aj nahrávky za podvrh a my sme mlčali.'
+          : 'Do hlásenia sme napísali, že je tam len skala.',
+        'Hučanie prestalo v tú istú noc.',
+        s.asleep > 0 && 'Tí, čo spali hore, sa zobudili a pýtali sa na ostatných.',
+        abandoned(s),
+        s.exposed &&
+          (s.perks.ally
+            ? `${traitor(s)} chodí každé ráno k ľadu a volá brata.`
+            : `${traitor(s)} nám poslal${traitor(s) === 'Nina' ? 'a' : ''} pohľadnicu. Bolo na nej len jedno slovo: Adam.`),
+        s.perks.eva
+          ? 'Eva si zbalila dedovu rukavicu a s nami odvtedy neprehovorila.'
+          : 'Eva s nami odvtedy neprehovorila.',
+      ]
+        .filter(Boolean)
+        .join(' '),
     };
   const { title, text } = home(s);
-  return { title, text: [text, twelfth(s), institute(s)].join(' ') };
+  return { title, text: [text, abandoned(s), twelfth(s), institute(s)].filter(Boolean).join(' ') };
 }
+
+/** Svet sa už o výprave dozvedel od nás. */
+const told = (s: Station) => s.order === 'public' || s.choices.photo === 1 || s.choices.choir === 1;
+/** Dvojice, po ktoré sme neišli alebo neprišli včas. */
+const abandoned = (s: Station) => {
+  const left = s.strays * RULES.strayPair - s.asleep;
+  if (left <= 0) return '';
+  return `${left === 2 ? 'Dvoch' : ['', '', '', '', 'Štyroch', '', 'Šiestich', '', 'Ôsmich'][left]}, čo zaspali v bočných chodbách, sme nechali v ľade.`;
+};
 
 function home(s: Station) {
   const { saved } = s;
@@ -931,7 +971,7 @@ export const contact = (s: Station) => s.diary.includes('knock');
 const rescued = (s: Station) => s.asleep + Math.min(s.trust, places(s));
 const short = (s: Station) => Math.max(0, s.trust - places(s));
 export const trustShort = (s: Station) =>
-  `${s.asleep > 0 ? `Hore ${s.asleep}, verí` : 'Verí'} nám ${s.trust}, miesto pre ${places(s)}`;
+  `Teraz zachránime ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, chýbajú postele: ${short(s)}` : rescued(s) < EXPEDITION ? ', ostatní nám neveria' : ''}`;
 export const trustText = (s: Station) =>
   `${s.asleep > 0 ? `Hore ${s.asleep === 2 ? 'spia dvaja' : s.asleep === 4 ? 'spia štyria' : `spí ${s.asleep} ľudí`}, zvyšných je ${EXPEDITION - s.asleep}. ` : ''}Verí nám ${s.trust} z ${EXPEDITION - s.asleep}, miesto máme pre ${places(s)}`;
 
@@ -1097,8 +1137,8 @@ function current(s: Station): Task {
   if (solved(s)) return { title: 'Našli sme to', text: 'Vrt je hotový.' };
   const mast = need(
     'mast',
-    'Počúvaj okolie',
-    'V okolí sa ozýva niečo, čo tu nemá byť. Postav vysielač.',
+    'Postav vysielač',
+    'V okolí sa ozýva niečo, čo tu nemá byť. Vysielač to nájde.',
   );
   if (s.sites.anomaly === 'hidden' || drillStop(s) === 'plan') {
     const signals = SIGNALS.map((id) => s.sites[id]);
@@ -1142,7 +1182,7 @@ function current(s: Station): Task {
     const melter = need(
       'melter',
       'Roztav kov',
-      'Postav tavič vedľa tmavého kruhu. Priprav si na to energiu.',
+      'Postav tavič vedľa tmavého kruhu. Priprav si na to energiu, vrtná veža musí bežať spolu s ním.',
     );
     if (melter) return melter;
   }

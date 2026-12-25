@@ -45,7 +45,7 @@ export interface Building {
   /** Opotrebenie 0–1, pri 1 je budova pokazená. */
   wear: number;
   on: boolean;
-  /** Prvé sa vyberá z dvoch, od kovu sa dá za dvojnásobok pridať aj druhé. */
+  /** Prvé sa vyberá z dvoch, od prvého nálezu vo vrte sa dá za dvojnásobok pridať aj druhé. */
   upgrades: UpgradeId[];
 }
 
@@ -397,11 +397,13 @@ export function repairAll(s: Station) {
   for (const b of worn(s)) repair(s, b.id);
 }
 
+/** Čo nepotrebuje ľudí, ide postaviť aj vtedy, keď ľudia chýbajú; ubytovňa ich práve pridá. */
+export const hasStaff = (s: Station, staff: number) => staff === 0 || crew(s).free >= staff;
 /** Druhé vylepšenie tej istej budovy stojí dvojnásobok. */
 export const upgradeCost = (b: Building, upgrade: UpgradeId) =>
   UPGRADE_COST[upgrade] * (b.upgrades.length > 0 ? 2 : 1);
-/** Koľko vylepšení budova teraz unesie: druhé až od kovu, skôr by zlákalo minúť zásoby na zimu. */
-export const slots = (s: Station) => (s.layer > 0 ? 2 : 1);
+/** Koľko vylepšení budova teraz unesie: druhé od prvého nálezu vo vrte, keď sa začnú hromadiť zásoby. */
+export const slots = (s: Station) => (s.drilled >= RULES.tremorEvery ? 2 : 1);
 export const canUpgrade = (s: Station, b: Building, upgrade: UpgradeId) =>
   b.built >= 1 &&
   b.upgrades.length < slots(s) &&
@@ -418,9 +420,7 @@ export function improve(s: Station, id: number, upgrade: UpgradeId): boolean {
 
 /** Bez veliteľstva, heliportu a ubytovne sa žiť nedá, tie vypnúť nejdú. */
 export const canSwitch = (s: Station, b: Building) =>
-  b.built >= 1 &&
-  !['hq', 'pad', 'habitat'].includes(b.type) &&
-  (b.on || crew(s).free >= staffOf(b));
+  b.built >= 1 && !['hq', 'pad', 'habitat'].includes(b.type) && (b.on || hasStaff(s, staffOf(b)));
 export function toggle(s: Station, id: number): boolean {
   const b = s.buildings.find((one) => one.id === id);
   if (!b || !canSwitch(s, b)) return false;
@@ -451,7 +451,7 @@ export function placeProblem(
 ): PlaceProblem | null {
   const { w, d, cost, staff } = SPECS[type];
   if (s.material < cost) return 'material';
-  if (crew(s).free < staff) return 'crew';
+  if (!hasStaff(s, staff)) return 'crew';
   for (let i = 0; i < w; i++) {
     for (let j = 0; j < d; j++) {
       if (!buildable(x + i + 0.5, z + j + 0.5)) return 'terrain';

@@ -12,7 +12,7 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
   Boti sú šikovnejší než ľudia: keď autor povie, že je hra ťažká, uber. Hra sa nesmie zaseknúť bez výhry aj prehry.
   Každá vyhratá hra má mať aspoň 20 minút herného času (želanie autora, stráži to test).
 - Každý nedostatok (ľudia, energia, palivo) musí mať viac riešení, nie len ubytovňu a generátor.
-  Slúžia na to vylepšenia `UPGRADES`: každá budova jedno z dvoch, od kovu aj druhé za dvojnásobok (`slots`). Test `lean` stráži, že stačí jedna ubytovňa.
+  Slúžia na to vylepšenia `UPGRADES`: každá budova jedno z dvoch, od prvého nálezu vo vrte aj druhé za dvojnásobok (`slots`). Test `lean` stráži, že stačí jedna ubytovňa.
 - Príbeh má päť častí: 3 signály → vrt po kov → ďalšie 3 signály → tavič → dutina a koniec. Vrstvu drží `layer`.
 - Cieľ hry: nájsť výpravu z roku 1958 a priviesť domov všetkých jedenásť. Dole ide čas asi 12 000× pomalšie,
   pre nich prešli dva dni a hučanie je ich spomalený hlas. Nové texty s tým musia sedieť.
@@ -36,6 +36,8 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
   nadpis `## dátum: názov`, pod ním odrážky v jednom riadku, civilne a z pohľadu hráča.
 - Ladenie: hru treba zahrať ako človek cez obrazovku, nielen botmi. Potom postrehy, úprava a znova.
 - `tests/unit/variety.test.ts` stráži, že vyhrá aj hráč s náhodným vkusom a že sa dá dôjsť k rôznym koncom.
+  Zmeny čísel porovnávaj s `REPORT=1` (120 hráčov). Na 40 hráčoch je rozdiel troch výhier náhoda a už raz zmiatol.
+- Tvrdá voľba (`harden`) niečo stojí aj pri nulovej dôvere a záver (`ending`) hovorí len to, čo sa naozaj stalo.
 - Rozhodnutia sú v `src/game/cards.ts`, ich texty v `src/ui/texts.ts`. Každá karta musí mať voľbu zadarmo
   a text musí presne sedieť s následkom.
 - Nikto nezomrie, prehra je evakuácia.

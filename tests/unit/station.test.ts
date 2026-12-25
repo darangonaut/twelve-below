@@ -413,11 +413,11 @@ describe('vylepšenia', () => {
     expect(winterExtra(warm.s)).toBe(RULES.winterHeat);
   });
 
-  it('druhé vylepšenie ide pridať až od kovu a stojí dvojnásobok', () => {
+  it('druhé vylepšenie ide pridať až od prvého nálezu vo vrte a stojí dvojnásobok', () => {
     const { s, b } = upgradedStation('lab', 'auto');
     s.material = 150;
     expect(improve(s, b.id, 'optics')).toBe(false);
-    s.layer = 1;
+    s.drilled = RULES.tremorEvery;
     expect(improve(s, b.id, 'auto')).toBe(false);
     expect(improve(s, b.id, 'optics')).toBe(true);
     expect([s.material, b.upgrades]).toEqual([150 - 2 * UPGRADE_COST.optics, ['auto', 'optics']]);
@@ -723,5 +723,36 @@ describe('čakanie pri dverách', () => {
     expect(decide(s, 3)).toBe(false);
     expect(decide(s, 2)).toBe(true);
     expect(s.over).toBe('seal');
+  });
+});
+
+describe('tvrdá cesta', () => {
+  it('bez dôvery sa ozve vlastná posádka, tvrdá voľba teda nie je zadarmo', () => {
+    const s = newStation(5);
+    Object.assign(s, { trust: 1, cards: ['photo'] });
+    decide(s, 1);
+    expect([s.trust, s.sick.people]).toEqual([0, 0]);
+    s.cards = ['stray'];
+    decide(s, 2);
+    expect([s.trust, s.sick.people]).toEqual([0, 1]);
+  });
+
+  it('záver hovorí o tom, čo sme naozaj urobili', () => {
+    const s = newStation(5);
+    Object.assign(s, { over: 'seal', strays: 4, asleep: 2 });
+    expect(ending(s).text).toContain('je tam len skala');
+    expect(ending(s).text).toContain('Šiestich');
+    s.choices.photo = 1;
+    expect(ending(s).text).not.toContain('je tam len skala');
+  });
+
+  it('ubytovňa sa dá postaviť, aj keď ľudia chýbajú', () => {
+    const s = newStation(5);
+    s.material = 100;
+    s.gone = 30;
+    expect(crew(s).free).toBeLessThan(0);
+    const spot = [...Array(40 * 40).keys()].map((i) => [i % 40, Math.floor(i / 40)] as const);
+    expect(spot.some(([x, z]) => placeProblem(s, 'habitat', x, z) === null)).toBe(true);
+    expect(spot.some(([x, z]) => placeProblem(s, 'lab', x, z) === null)).toBe(false);
   });
 });

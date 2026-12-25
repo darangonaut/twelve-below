@@ -57,10 +57,10 @@ test('úvodná obrazovka vysvetlí hru, spustí ju a dá sa k nej vrátiť', asy
   await expect(button(page, /Nová hra/)).toBeInViewport({ ratio: 1 });
   await page.setViewportSize({ width: 1280, height: 720 });
   await button(page, /Nová hra/).click();
-  await expect(page.getByText('Počúvaj okolie')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Postav vysielač' })).toBeVisible();
   await button(page, /Úvod a pomoc/).click();
   await button(page, /Pokračovať/).click();
-  await expect(page.getByText('Počúvaj okolie')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Postav vysielač' })).toBeVisible();
 });
 
 test('obrázky v denníku', async ({ page }) => {
@@ -197,7 +197,7 @@ test('vrt odhalí, čo leží pod ľadom', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Všetci sú doma' })).toBeVisible();
   await expect(page.locator('dialog')).toContainText('11 z 11');
   await button(page, /Založiť novú/).click();
-  await expect(page.getByText('Počúvaj okolie')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Postav vysielač' })).toBeVisible();
 });
 
 test('druhá vlna: tábor, tavič a zhodené zásoby', async ({ page }) => {
@@ -241,7 +241,7 @@ test('druhá vlna: tábor, tavič a zhodené zásoby', async ({ page }) => {
   await expect(page.getByText('Je tam niekto?')).toBeVisible();
   await expect(page.getByText(/Tavíme kov/)).toBeVisible();
   await expect(page.getByText(/Ďalší nález o/)).toBeVisible();
-  await expect(page.getByText(/Verí nám 4/)).toBeVisible();
+  await expect(page.getByText(/Teraz zachránime/)).toBeVisible();
   // Oddialenie, aby bolo vidno celé okolie.
   await page.mouse.move(640, 350);
   await page.mouse.wheel(0, 900);
@@ -446,7 +446,6 @@ for (const [name, width, height] of [
       // Rozbalený vrtuľník a úloha, potom pokazené budovy.
       await button(page, /^Vrtuľník/).click();
       await button(page, /^Palivo/).click();
-      await button(page, /^Vrtuľník/).click();
       await button(page, /Podrobnosti/).click();
       await page.screenshot({ path: 'test-results/mobil-uloha.png' });
       await button(page, /Zbaliť/).click();
@@ -477,4 +476,29 @@ test('pred koncom hra povie, koľkým chýba posteľ, a dá čas na prípravu', 
   await button(page, /Ešte sa pripraviť/).click();
   await expect(page.getByRole('heading', { name: /Dvere sa zavrú o/ })).toBeVisible();
   await page.screenshot({ path: 'test-results/dvere-cakanie.png' });
+});
+
+test('kým sa vyberá dvojica na zostup, čas stojí', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await resume(page, (s) => {
+    grown(s);
+    s.buildings.push({
+      id: s.nextId++,
+      type: 'drill',
+      x: 27,
+      z: 27,
+      built: 1,
+      wear: 0,
+      on: true,
+      upgrades: [],
+    });
+  });
+  await button(page, /^Zostúpiť pod ľad/).click();
+  await page.waitForTimeout(300);
+  const clock = page.locator('.forecast b').first();
+  const before = await clock.textContent();
+  await page.waitForTimeout(2500);
+  expect(await clock.textContent()).toBe(before);
+  await expect(button(page, /^Zostúpiť/).last()).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: 'test-results/vyber-mobil.png' });
 });

@@ -1,7 +1,7 @@
 import { UPGRADES as CHOICES, type UpgradeId } from '@/game/data';
 import { canUpgrade, slots, staffOf, upgradeCost } from '@/game/station';
 import { UPGRADES } from './texts';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { NoteId } from '@/game/data';
 import { picture } from '@/world/pictures';
 import { Dialog } from './Dialog';
@@ -114,7 +114,7 @@ export function Forecast({ s }: { s: Station }) {
   return (
     <div className="forecast">
       <span className={!winter && left < 75 ? 'soon' : ''}>
-        {winter ? 'Leto o' : 'Zima o'} <b>{clock(left)}</b>
+        {winter ? 'Zima ešte' : 'Zima o'} <b>{clock(left)}</b>
       </span>
       <span className={s.stormAt - s.time < 15 ? 'soon' : ''}>
         {storm(s) ? (
@@ -186,7 +186,7 @@ export function Modes({ s, onDrilling }: ModesProps) {
       </button>
       <button type="button" aria-pressed={s.drilling === 'full'} onClick={() => onDrilling('full')}>
         Naplno
-        <small>rýchlejšie, silné otrasy</small>
+        <small>{s.perks.warned ? 'otrasy oberú o dôveru' : 'rýchlejšie, silné otrasy'}</small>
       </button>
     </div>
   );
@@ -211,6 +211,7 @@ interface DetailProps {
   onClose: () => void;
 }
 export function Detail({ s, building: b, ...on }: DetailProps) {
+  const [sure, setSure] = useState(false);
   const fixed = b.type === 'hq' || b.type === 'pad';
   const wear = Math.round(b.wear * 100);
   return (
@@ -235,7 +236,7 @@ export function Detail({ s, building: b, ...on }: DetailProps) {
               : b.upgrades.length < CHOICES[b.type].length &&
                 (slots(s) > 1
                   ? 'Druhé vylepšenie stojí dvojnásobok.'
-                  : 'Druhé pôjde pridať, keď sa dostaneme ku kovu.'))}
+                  : 'Druhé pôjde pridať, po prvom náleze vo vrte.'))}
         </p>
       </div>
       {b.built >= 1 && b.upgrades.length < slots(s) && (
@@ -283,9 +284,9 @@ export function Detail({ s, building: b, ...on }: DetailProps) {
         </button>
       )}
       {b.type === 'hq' && (
-        <button type="button" onClick={on.onRestart}>
-          Začať odznova
-          <small>táto stanica sa zmaže</small>
+        <button type="button" onClick={() => (sure ? on.onRestart() : setSure(true))}>
+          {sure ? 'Naozaj zmazať stanicu?' : 'Začať odznova'}
+          <small>{sure ? 'späť sa to vrátiť nedá' : 'táto stanica sa zmaže'}</small>
         </button>
       )}
       <button type="button" onClick={on.onClose}>

@@ -27,11 +27,11 @@ export const EVENTS = [
 export const FITS: Partial<Record<(typeof EVENTS)[number], (s: Station) => boolean>> = {
   birthday: (s) => s.warmth < 75,
   volunteers: (s) => s.layer > 0 && s.choices.volunteers !== 0,
-  guest: (s) => s.material < 110,
+  guest: (s) => s.material < 110 && !season(s).winter,
   voice: (s) => s.material < 110,
   tanker: (s) => s.fuel < 110,
   pilot: (s) => s.material < 110 || s.fuel < 110,
-  choir: (s) => s.diary.includes('knock') && s.trust < EXPEDITION,
+  choir: (s) => s.diary.includes('knock') && s.trust < EXPEDITION - s.asleep,
   silent: (s) => s.diary.includes('knock') && s.trust > 0,
   leak: (s) => s.fuel > 80,
   penguin: (s) => s.buildings.some((b) => b.type === 'garage' && b.built >= 1),
@@ -88,6 +88,8 @@ export function bringUp(s: Station) {
   s.strayUntil = null;
   gainTrust(s, 0);
 }
+/** Tvrdá voľba niečo stojí vždy: keď nám dole už nikto neverí, ozve sa vlastná posádka. */
+const harden = (s: Station) => (s.trust > 0 ? gainTrust(s, -1) : rest(1, 40)(s));
 const trust = (people: number) => (s: Station) => gainTrust(s, people);
 
 const broken = (s: Station, ...types: Station['buildings'][number]['type'][]) => {
@@ -201,7 +203,7 @@ export const CARDS: Record<CardId, Option[]> = {
       apply: (s) => {
         s.order = 'pretend';
         s.material += 40;
-        gainTrust(s, -1);
+        harden(s);
       },
     },
     {
@@ -228,7 +230,7 @@ export const CARDS: Record<CardId, Option[]> = {
     {
       apply: (s) => {
         s.perks.adam = true;
-        trust(-1)(s);
+        harden(s);
       },
     },
   ],
@@ -268,7 +270,7 @@ export const CARDS: Record<CardId, Option[]> = {
     {
       apply: (s) => {
         s.material += 40;
-        trust(-1)(s);
+        harden(s);
       },
     },
   ],
@@ -290,9 +292,9 @@ export const CARDS: Record<CardId, Option[]> = {
   stray: [
     { apply: (s) => void (s.strayUntil = s.time + RULES.strayTime) },
     { material: 50, fuel: 30, apply: bringUp },
-    { apply: trust(-1) },
+    { apply: harden },
   ],
-  late: [{ apply: trust(-1) }],
+  late: [{ apply: harden }],
   flu: [{ apply: rest(2, 45) }, { apply: (s) => void (s.warmth = Math.max(5, s.warmth - 30)) }],
   neighbour: [
     { fuel: 15, apply: (s) => void s.parcels.push({ at: s.time + 60, material: 45, fuel: 0 }) },
@@ -393,7 +395,7 @@ export const CARDS: Record<CardId, Option[]> = {
   ],
   volunteers: [{ material: 60, apply: (s) => void (s.gone -= 2) }, {}],
   choir: [{ apply: (s) => (rest(3, 40)(s), gainTrust(s, 1)) }, { apply: gain(30, 0) }],
-  silent: [{ fuel: 30 }, { apply: trust(-1) }],
+  silent: [{ fuel: 30 }, { apply: harden }],
   leak: [{ material: 35 }, { apply: (s) => void (s.fuel *= 0.6) }],
   final: [
     { apply: (s) => void s.cards.unshift('hold') },
@@ -418,6 +420,7 @@ export function decide(s: Station, index: number): boolean {
   if (!option || !affordable(s, option)) return false;
   s.cards.shift();
   s.choices[id] = index;
+  s.eventAt = Math.max(s.eventAt, s.time + RULES.eventRest);
   s.material -= option.material ?? 0;
   s.fuel -= option.fuel ?? 0;
   option.apply?.(s);

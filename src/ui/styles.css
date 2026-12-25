@@ -1159,14 +1159,14 @@ aside > button.diary {
   .task.urgent + .second {
     padding-block: 0.5rem;
   }
-  .task.urgent ~ button.diary img {
+  aside > button.diary img {
     display: none;
   }
-  .task.urgent ~ button.diary {
+  aside > button.diary {
     display: block;
     padding: 0.5rem 1.1rem;
   }
-  .task.urgent ~ button.diary b {
+  aside > button.diary b {
     margin-right: 0.5rem;
   }
 }
@@ -1191,5 +1191,40 @@ aside > button.diary {
     flex: 1 1 auto;
     padding: 0.4rem 0.7rem;
     font-size: 1rem;
+  }
+}
+
+footer > button.fixall:disabled {
+  background: #4b4a45;
+  color: #d5d5d0;
+}
+@media (max-width: 760px) {
+  .setup .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .setup .grid button {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+  .leaf .plate {
+    min-height: 0;
+    overflow: hidden;
+  }
+  header .speed button {
+    width: 36px;
+    padding: 6px;
+  }
+}
+/* Na telefóne je pri denníku miesto na jeden údaj, dôležitejší je počet zachránených. */
+@media (max-width: 760px) {
+  aside > button.diary:has(small) span {
+    display: none;
+  }
+  aside > button.diary small {
+    font-size: 0.72rem;
+    white-space: normal;
+    line-height: 1.1;
   }
 }

@@ -47,7 +47,9 @@ export const RULES = {
   cold: 40,
   workshop: 0.012,
   firstEvent: 70,
-  eventGap: [60, 85],
+  eventGap: [45, 60],
+  /** Po každom rozhodnutí je aspoň toľko sekúnd pokoj, príhody tak vypĺňajú ticho medzi nálezmi. */
+  eventRest: 25,
   /** Viac sa do skladu nezmestí, zásoby treba míňať priebežne. */
   store: 170,
   /** Pri akej časti vrtu sa ozvú zatúlaní ľudia z výpravy a koľko sekúnd je na zostup po nich. */

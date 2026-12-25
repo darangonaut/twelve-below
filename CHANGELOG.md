@@ -1,5 +1,16 @@
 # Novinky
 
+## 25. december 2026: Aj tvrdá cesta má svoju cenu
+
+- Kto výprave nepomáha, stratí jej dôveru, a keď mu už neverí nikto, začne reptať vlastná posádka.
+- Keď ostanú dvere zavreté, záver povie, čo si naozaj urobil: koho si nechal v ľade a či si predal zábery.
+- Druhé vylepšenie budov ide pridať už po prvom náleze vo vrte.
+- Ubytovňa sa dá postaviť, aj keď na stanici chýbajú ľudia. Predtým to práve vtedy nešlo.
+- Medzi nálezmi sa na stanici častejšie niečo deje, čakania na vrt je menej.
+- Pri vŕtaní naplno je napísané, že otrasy oberú o dôveru.
+- Od prvého kontaktu vidno pri denníku, koľkých ľudí by sme práve zachránili.
+- Pribudlo tlačidlo, ktoré vráti mapu k stanici, a „Začať odznova“ sa najprv opýta.
+
 ## 25. december 2026: Ešte chvíľu pri dverách
 
 - Pred koncom hra povie, koľkých ľudí by sme práve zachránili a koľkým chýba posteľ. Dvere sa dajú raz podržať 90 sekúnd a pripraviť sa.
