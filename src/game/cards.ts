@@ -23,6 +23,25 @@ export const EVENTS = [
   'silent',
   'leak',
 ] as const;
+/** Drobné ponuky hru neprerušia: čakajú pri okraji a kto ich nechá tak, akoby odmietol. */
+export const OFFERS: readonly CardId[] = [
+  'neighbour',
+  'ministry',
+  'trader',
+  'pilot',
+  'birthday',
+  'guest',
+  'tanker',
+  'voice',
+  'penguin',
+  'volunteers',
+];
+/** Hráč si ponuku otvoril, odteraz je to bežná karta. */
+export function openOffer(s: Station) {
+  if (!s.offer) return;
+  s.cards.unshift(s.offer.id);
+  s.offer = null;
+}
 /** Kedy má príhoda zmysel; bez podmienky vždy. */
 export const FITS: Partial<Record<(typeof EVENTS)[number], (s: Station) => boolean>> = {
   neighbour: (s) => s.material < 110 && s.fuel > 30,

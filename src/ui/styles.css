@@ -1029,8 +1029,7 @@ dialog p {
   margin-top: 0.6rem;
   padding: 0.35rem 0.8rem;
 }
-footer > button.fixall {
-  align-self: flex-end;
+button.fixall {
   padding: 0.5rem 1rem;
   background: #a87a08;
 }
@@ -1194,7 +1193,7 @@ aside > button.diary {
   }
 }
 
-footer > button.fixall:disabled {
+button.fixall:disabled {
   background: #4b4a45;
   color: #d5d5d0;
 }
@@ -1226,5 +1225,27 @@ footer > button.fixall:disabled {
     font-size: 0.72rem;
     white-space: normal;
     line-height: 1.1;
+  }
+}
+
+button.offer {
+  padding: 0.5rem 1rem;
+  background: #0f6f86;
+}
+.offer small {
+  display: block;
+  color: #fff;
+}
+
+footer > .quick {
+  align-self: flex-end;
+  display: flex;
+  gap: 8px;
+  background: none;
+}
+@media (max-width: 760px) {
+  .quick button {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.95rem;
   }
 }

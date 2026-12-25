@@ -29,7 +29,7 @@ import {
   type NoteId,
   type SiteId,
 } from './data';
-import { EVENTS, FITS, tremor, type CardId } from './cards';
+import { EVENTS, FITS, OFFERS, tremor, type CardId } from './cards';
 import { buildable, distance, driveable } from './ground';
 import type { Evidence, Explorer, Relic, Trek } from './trek';
 import { between, random } from './random';
@@ -146,6 +146,8 @@ export interface Station {
   cards: CardId[];
   deck: CardId[];
   eventAt: number;
+  /** Drobná ponuka, ktorá čaká na hráča. */
+  offer: { id: CardId; until: number } | null;
   sick: { people: number; until: number };
   parcels: { at: number; material: number; fuel: number }[];
   perks: Record<Perk, boolean>;
@@ -243,6 +245,7 @@ export function newStation(seed: number): Station {
     cards: [],
     deck: [],
     eventAt: RULES.firstEvent,
+    offer: null,
     sick: { people: 0, until: 0 },
     parcels: [],
     perks: {
@@ -682,13 +685,15 @@ function supplies(s: Station, before: number) {
 }
 
 function events(s: Station) {
+  if (s.offer && s.time >= s.offer.until) s.offer = null;
   if (s.time < s.eventAt || solved(s)) return;
   const fits = (id: CardId) => FITS[id as (typeof EVENTS)[number]]?.(s) ?? true;
   if (!s.deck.some(fits)) s.deck = [...EVENTS];
   const fitting = s.deck.filter(fits);
   const card = fitting[Math.floor(random(s) * fitting.length)];
   s.deck = s.deck.filter((id) => id !== card);
-  if (card) s.cards.push(card);
+  if (card && OFFERS.includes(card)) s.offer = { id: card, until: s.time + RULES.offerTime };
+  else if (card) s.cards.push(card);
   s.eventAt = s.time + between(s, RULES.eventGap);
 }
 
@@ -785,7 +790,8 @@ function drill(s: Station, speed: number) {
     before + (Math.min(1, ready(s, 'drill')) * speed * rate * STEP) / RULES.drill,
   );
   if (s.drilling === 'full') s.strain += (s.drilled - before) / RULES.tremorEvery;
-  if (RULES.strays.some((at) => before < at && s.drilled >= at)) {
+  // Druhá podmienka chráni staršie uložené hry, kde dvojíc bolo viac.
+  if (RULES.strays.some((at) => before < at && s.drilled >= at) && s.strays < RULES.strays.length) {
     s.strays++;
     s.cards.push('stray');
   }

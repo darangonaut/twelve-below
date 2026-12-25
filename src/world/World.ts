@@ -755,7 +755,9 @@ export class World {
       const left = held
         ? Math.min(w - 84, Math.max(side, px))
         : Math.min(w - label.w / 2 - 4, Math.max(label.w / 2 + 4, px));
-      let top = held ? Math.min(cave ? h - 20 : below, Math.max(above, py)) : py;
+      // V jaskyni musí byť celý štítok pod panelom, inak sa naň nedá ťuknúť.
+      const under = cave && !wide ? above - 60 + label.h + 6 : above;
+      let top = held ? Math.min(cave ? h - 20 : below, Math.max(under, py)) : py;
       // Štítky sa nesmú prekryť, inak sa na ten spodný nedá ťuknúť.
       if (held || !(outside || covered)) {
         const size = { w: label.w, h: label.h + 4 };

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { decide } from '@/game/cards';
+import { decide, openOffer } from '@/game/cards';
 import {
   BUILDABLE,
   SITES as PLACES,
@@ -51,6 +51,8 @@ import {
   threat,
   contact,
   trustShort,
+  CARDS,
+  say,
   type Task,
 } from './texts';
 
@@ -185,6 +187,7 @@ export function App() {
     !building &&
     !active &&
     s.material >= 25 &&
+    s.time < 300 &&
     s.buildings.length > 5 &&
     s.buildings.every((b) => b.upgrades.length === 0);
   const card = s.cards[0];
@@ -272,6 +275,7 @@ export function App() {
       </button>
     );
   const repairs = worn(s);
+  const quick = !building && !active && (s.offer !== null || repairs.length > 1);
   const bill = repairs.reduce((sum, b) => sum + repairCost(s, b), 0);
 
   return (
@@ -544,21 +548,38 @@ export function App() {
                 })}
               </div>
             )}
-            {repairs.length > 1 && !building && !active && (
-              <button
-                type="button"
-                className="fixall"
-                disabled={s.material < Math.min(...repairs.map((b) => repairCost(s, b)))}
-                onClick={() => {
-                  repairAll(s);
-                  refresh();
-                }}
-              >
-                {s.material >= bill ? 'Opraviť všetko' : 'Opraviť, na čo je materiál'}
-                <small>{Math.ceil(bill)} materiálu</small>
-              </button>
+            {quick && (
+              <div className="quick">
+                {s.offer && (
+                  <button
+                    type="button"
+                    className="offer"
+                    onClick={() => {
+                      openOffer(s);
+                      refresh();
+                    }}
+                  >
+                    {say(s, CARDS[s.offer.id].title)}
+                    <small>pozrieť ponuku, ešte {clock(s.offer.until - s.time)}</small>
+                  </button>
+                )}
+                {repairs.length > 1 && (
+                  <button
+                    type="button"
+                    className="fixall"
+                    disabled={s.material < Math.min(...repairs.map((b) => repairCost(s, b)))}
+                    onClick={() => {
+                      repairAll(s);
+                      refresh();
+                    }}
+                  >
+                    {s.material >= bill ? 'Opraviť všetko' : 'Opraviť, na čo je materiál'}
+                    <small>{Math.ceil(bill)} materiálu</small>
+                  </button>
+                )}
+              </div>
             )}
-            {tip && (
+            {tip && !quick && (
               <p className="hint">
                 Klikni na hotovú budovu a vylepši ju. Vždy si vyberieš jedno z dvoch.
               </p>

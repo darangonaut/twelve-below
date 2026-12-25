@@ -1,5 +1,12 @@
 # Novinky
 
+## 26. december 2026: Menej prerušovania
+
+- Drobné ponuky hru nezastavia. Ukážu sa ako štítok nad stavebnou lištou, dá sa naň kliknúť alebo ho nechať zmiznúť.
+- Spiace dvojice sú tri a každá je v inej chodbe. Na zvyšných piatich ľuďoch záleží o to viac.
+- Keď už teplo na návrat nestačí, tlačidlo pod ľadom to povie rovno.
+- Kratšie texty pri voľbách.
+
 ## 26. december 2026: Stavanie bez hľadania
 
 - Budova sa pri stavaní sama prichytí na najbližšie voľné miesto.

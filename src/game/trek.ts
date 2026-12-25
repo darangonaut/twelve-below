@@ -102,19 +102,17 @@ const KINDS: RoomKind[] = [
   'hall',
 ];
 
-/** Každá zatúlaná dvojica zaspala inde: pokojná chodba, závaly, trhliny, padajúci strop. */
+/** Každá zatúlaná dvojica zaspala inde: pokojná chodba, závaly, trhliny a padajúci strop. */
 const STRAY_KINDS: RoomKind[][] = [
   KINDS,
   ['rubble', 'rubble', 'rubble', 'rubble', 'rubble', 'warm', 'warm', 'hall', 'voice'],
-  ['gap', 'gap', 'gap', 'gap', 'gap', 'warm', 'warm', 'warm', 'hall', 'hall', 'rubble', 'voice'],
-  KINDS,
+  ['gap', 'gap', 'gap', 'gap', 'warm', 'warm', 'warm', 'hall', 'voice'],
 ];
 
 /** Chodby: vchod vľavo, cieľ vpravo, medzi nimi stĺpce po troch miestnostiach. */
 function rooms(s: Station, target: Target): Room[] {
   // Každý ďalší zostup ide o kus ďalej, ľudia sú bližšie.
-  const columns =
-    target === 'people' ? (s.strays === 3 ? 4 : 3) : Math.min(5, 3 + Math.floor(s.treks / 2));
+  const columns = target === 'people' ? 3 : Math.min(5, 3 + Math.floor(s.treks / 2));
   const kinds = ((target === 'people' && STRAY_KINDS[s.strays - 1]) || KINDS).slice();
   const list: Room[] = [{ col: 0, row: 1, kind: 'entrance', seen: true, visited: true, links: [] }];
   for (let col = 1; col <= columns; col++)

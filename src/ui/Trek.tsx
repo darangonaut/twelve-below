@@ -181,12 +181,12 @@ export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
               : back === Infinity
                 ? 'Známa cesta späť je zasypaná, musia skúsiť iné chodby.'
                 : `Známa cesta späť stojí ${back}.${t.heat === back ? ' Presne toľko tepla máte!' : t.heat < back ? ' Toľko tepla už nemáte!' : ''}`}
-            {short < back && ` Cez neznáme chodby aspoň ${short}.`}
+            {short < back && ` Skratka cez neznáme chodby stojí ${short} alebo viac.`}
           </p>
           {back > 0 && back < Infinity && !t.done && (
             <button type="button" onClick={onHome}>
-              Ukončiť zostup a vrátiť sa
-              <small>−{back} teplo</small>
+              {t.heat < back ? 'Vzdať to' : 'Ukončiť zostup a vrátiť sa'}
+              <small>{t.heat < back ? 'vytiahnu ich, náklad ostane dole' : `−${back} teplo`}</small>
             </button>
           )}
         </section>

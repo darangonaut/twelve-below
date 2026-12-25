@@ -1,5 +1,5 @@
 import { DROPS, SIGNALS, SPECS, UPGRADES, type BuildingType } from '@/game/data';
-import { CARDS, affordable, decide } from '@/game/cards';
+import { CARDS, affordable, decide, openOffer } from '@/game/cards';
 import { STEP } from '@/game/data';
 import { closeTrek, pathHome, shortcut, step, stepCost } from '@/game/trek';
 import {
@@ -59,6 +59,7 @@ export function play(seed: number, style: Style, limit = 4000): Station {
   if (style === 'lean') plan.splice(6, 1);
   if (style === 'full' || style === 'greedy') s.drilling = 'full';
   while (!s.over && s.time < limit) {
+    openOffer(s);
     while (s.cards.length > 0)
       decide(
         s,
@@ -109,6 +110,7 @@ export function novice(seed: number, limit = 4000): Station {
   const s = newStation(seed);
   const has = (type: BuildingType) => s.buildings.some((b) => b.type === type);
   while (!s.over && s.time < limit) {
+    openOffer(s);
     while (s.cards.length > 0) {
       const options = CARDS[s.cards[0]!];
       const pick = (seed + Math.floor(s.time)) % options.length;

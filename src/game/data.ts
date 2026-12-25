@@ -50,13 +50,15 @@ export const RULES = {
   eventGap: [55, 75],
   /** Po každom rozhodnutí je aspoň toľko sekúnd pokoj, príhody tak vypĺňajú ticho medzi nálezmi. */
   eventRest: 25,
+  /** Koľko sekúnd čaká drobná ponuka, kým sama zmizne. */
+  offerTime: 45,
   /** Na koľko políčok sa budova prichytí k voľnému miestu; vrtná veža a tavič idú k anomálii aj zďaleka. */
   snap: 4,
   snapFar: 14,
   /** Viac sa do skladu nezmestí, zásoby treba míňať priebežne. */
   store: 170,
   /** Pri akej časti vrtu sa ozvú zatúlaní ľudia z výpravy a koľko sekúnd je na zostup po nich. */
-  strays: [0.52, 0.62, 0.72, 0.82],
+  strays: [0.52, 0.66, 0.8],
   strayPair: 2,
   /** Koľko sekúnd sa dajú dvere na konci ešte udržať, kým sa pripravia postele. */
   doorWait: 90,

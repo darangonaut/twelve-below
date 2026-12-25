@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { DROPS, SIGNALS, SPECS, UPGRADES, type BuildingType } from '@/game/data';
-import { CARDS, places, affordable, decide } from '@/game/cards';
+import { CARDS, openOffer, places, affordable, decide } from '@/game/cards';
 import {
   drillStop,
   improve,
@@ -28,6 +28,7 @@ function taste(seed: number, treks: boolean, stats: { go: number; relic: number;
   s.drilling = rnd() < 0.3 ? 'full' : 'careful';
   const log: Record<string, number> = {};
   while (!s.over && s.time < 5000) {
+    if (rnd() < 0.3) openOffer(s);
     while (s.cards.length) {
       const id = s.cards[0]!;
       const can = CARDS[id].map((o, i) => (affordable(s, o) ? i : -1)).filter((i) => i >= 0);

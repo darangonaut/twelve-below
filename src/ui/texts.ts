@@ -233,13 +233,12 @@ const more =
     );
 
 /** Dvojice, ktoré zablúdili od dverí. */
-const STRAYS = ['Viktor a Marta', 'Jozef a Ladislav', 'Oľga a Emil', 'Pavol a Zuzana'];
+const STRAYS = ['Viktor a Marta', 'Jozef a Ladislav', 'Oľga a Emil'];
 /** Kde ktorá dvojica zaspala; sedí s miestnosťami v `STRAY_KINDS`. */
 const STRAY_PLACES = [
   'Pri dverách chýbajú ľudia. Sonda zachytila dve postavy v bočnej chodbe, kde čas ešte celkom nestojí. Sedia opretí o seba a spia.',
   'Títo dvaja sa chceli prekopať von sami. Chodba k nim je samý zával a pri nich leží zlomená lopata.',
-  'Títo dvaja zašli najďalej. Pod chodbou k nim sú trhliny a mostíky z dosiek, ktoré tam položili sami.',
-  'Títo dvaja ostali kúsok od dverí. Strop nad nimi praská a len čo ich zdvihneme, cesta za nami sa zasype.',
+  'Títo dvaja ostali kúsok od dverí. Pod chodbou sú trhliny, strop praská a len čo ich zdvihneme, cesta za nami sa zasype.',
 ];
 
 /** Čo vieme o zradcovi. Závery necháva na hráča, stopa môže byť nastražená. */
@@ -774,10 +773,7 @@ export const CARDS: Record<CardId, CardText> = {
     options: [
       {
         label: 'Zostúpiť po nich',
-        effect: less(
-          (loss) =>
-            `na zostup je ${clock(RULES.strayTime)}, treba dvoch oddýchnutých ľudí; ak to nestihneme, ${loss}`,
-        ),
+        effect: less((loss) => `máme ${clock(RULES.strayTime)}; ak to nestihneme, ${loss}`),
       },
       { label: 'Prevŕtať sa k nim', effect: '−60 materiálu, −40 paliva, obaja budú hneď hore' },
       { label: 'Nechať ich tam', effect: less((loss) => loss) },
@@ -975,7 +971,7 @@ const short = (s: Station) => Math.max(0, s.trust - places(s));
 export const trustShort = (s: Station) =>
   `Teraz zachránime ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, chýbajú postele: ${short(s)}` : rescued(s) < EXPEDITION ? ', ostatní nám neveria' : ''}`;
 export const trustText = (s: Station) =>
-  `${s.asleep > 0 ? `Hore ${s.asleep === 2 ? 'spia dvaja' : s.asleep === 4 ? 'spia štyria' : `spí ${s.asleep} ľudí`}, zvyšných je ${EXPEDITION - s.asleep}. ` : ''}Verí nám ${s.trust} z ${EXPEDITION - s.asleep}, miesto máme pre ${places(s)}`;
+  `${s.asleep > 0 ? `Hore ${s.asleep === 2 ? 'spia dvaja' : s.asleep === 4 ? 'spia štyria' : `spí ${s.asleep} ľudí`}, zvyšných je ${EXPEDITION - s.asleep}. ` : ''}Verí nám ${s.trust} z ${EXPEDITION - s.asleep}, postele máme pre ${places(s)}`;
 
 export const clock = (seconds: number) => {
   const whole = Math.ceil(seconds);

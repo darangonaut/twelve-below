@@ -1,6 +1,15 @@
 import { ending, threat } from '@/ui/texts';
 import { describe, expect, it } from 'vitest';
-import { CARDS, affordable, decide, tremor, type CardId, places } from '@/game/cards';
+import {
+  CARDS,
+  affordable,
+  decide,
+  OFFERS,
+  openOffer,
+  tremor,
+  type CardId,
+  places,
+} from '@/game/cards';
 import {
   CARGO,
   CENTRE,
@@ -788,4 +797,22 @@ it('kto má dôveru všetkých, dostane za ďalšiu pomoc slabší otras', () =>
   Object.assign(s, { trust: 11, cards: ['photo'] });
   decide(s, 0);
   expect([s.trust, s.calm]).toEqual([11, 1]);
+});
+
+describe('drobné ponuky', () => {
+  it('nezastavia čas, dajú sa otvoriť a inak samy zmiznú', () => {
+    const s = newStation(5);
+    s.eventAt = Infinity;
+    s.offer = { id: 'trader', until: s.time + 1 };
+    const before = s.time;
+    for (let i = 0; i < 2 / STEP; i++) tick(s);
+    expect(s.time).toBeGreaterThan(before + 1);
+    expect([s.offer, s.cards.length]).toEqual([null, 0]);
+    s.offer = { id: 'trader', until: s.time + 1 };
+    openOffer(s);
+    expect([s.offer, s.cards]).toEqual([null, ['trader']]);
+  });
+  it('každá ponuka sa dá odmietnuť bez následkov, zmiznutie teda nikoho nepoškodí', () => {
+    for (const id of OFFERS) expect(CARDS[id].some((o) => Object.keys(o).length === 0)).toBe(true);
+  });
 });

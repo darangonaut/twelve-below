@@ -109,7 +109,7 @@ describe('zostup', () => {
   });
 
   it('chodby k zatúlaným dvojiciam sú také, ako hovorí karta', () => {
-    const kinds = [1, 2, 3, 4].map((nth) => {
+    const kinds = [1, 2, 3].map((nth) => {
       s.trek = null;
       s.restUntil = {};
       s.fuel = 100;
@@ -122,9 +122,9 @@ describe('zostup', () => {
       for (const id of middle()) step(s, id);
       return { list, fell: s.trek!.news.includes('collapse') };
     });
-    expect(kinds.map(({ fell }) => fell)).toEqual([false, false, false, true]);
+    expect(kinds.map(({ fell }) => fell)).toEqual([false, false, true]);
     expect(kinds[1]!.list.filter((kind) => kind === 'rubble')).toHaveLength(5);
-    expect(kinds[2]!.list.filter((kind) => kind === 'gap')).toHaveLength(5);
+    expect(kinds[2]!.list.filter((kind) => kind === 'gap')).toHaveLength(4);
   });
 
   it('zradca prereže lano, nevinná dvojica sa vráti celá', () => {

@@ -500,3 +500,17 @@ test('kým sa vyberá dvojica na zostup, čas stojí', async ({ page }) => {
   await expect(button(page, /^Zostúpiť/).last()).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: 'test-results/vyber-mobil.png' });
 });
+
+test('drobná ponuka čaká pri okraji a otvorí sa až po kliknutí', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await resume(page, (s) => {
+    grown(s);
+    s.offer = { id: 'trader', until: s.time + 40 };
+    s.buildings.slice(-2).forEach((b) => (b.wear = 0.8));
+  });
+  await page.waitForTimeout(500);
+  await expect(page.locator('dialog')).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/ponuka.png' });
+  await button(page, /Loď pri pobreží/).click();
+  await expect(page.locator('dialog')).toContainText('kapitán');
+});
