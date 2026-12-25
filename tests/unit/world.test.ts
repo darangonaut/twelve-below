@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gameData } from '@/data';
 import { findPath, knownPassable } from '@/engine/pathfinding';
-import { TERRAINS, generateWorld, tileX, tileY } from '@/engine';
+import { TERRAINS, generateWorld, knownWorld, tileX, tileY } from '@/engine';
 
 const { balance } = gameData;
 
@@ -51,4 +51,14 @@ describe('hľadanie trasy', () => {
     world.explored[hidden] = 1;
     expect(knownPassable(world, hidden)).toBe(false);
   });
+});
+
+it('na začiatku je zakreslené pohorie, ale nie osamelé štíty ani ľadovce', () => {
+  const world = knownWorld(gameData, 1, 1);
+  const count = (terrain: string, explored: number) =>
+    world.terrain.filter((t, i) => TERRAINS[t] === terrain && world.explored[i] === explored)
+      .length;
+  expect(count('mountain', 1)).toBeGreaterThan(150);
+  expect(count('mountain', 0)).toBeGreaterThan(0);
+  expect(count('glacier', 1)).toBe(0);
 });

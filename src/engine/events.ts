@@ -152,7 +152,8 @@ export function eventOptions(state: GameState): EventOption[] {
       ];
     case 'dogs_exhausted':
       return [
-        { id: 'rest_dogs', enabled: true, hours: 36 },
+        // Bez krmiva by oddych psom len ubral sily.
+        { id: 'rest_dogs', enabled: state.sled.store.feed > state.sled.dogs, hours: 36 },
         { id: 'cull_dogs', enabled: true, dogs: -culled(state), morale: -8 },
         { id: 'push_on', enabled: true },
       ];

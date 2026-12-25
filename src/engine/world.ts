@@ -200,13 +200,24 @@ export function reveal(world: World, centre: number, radius: number): number[] {
   return found;
 }
 
+/** Menšie skupiny štítov na mapách skorších výprav nie sú. */
+const SKETCHED_RANGE_TILES = 25;
+
 /** Zakreslí hlavné pohorie; osamelé štíty a ľadovce ostávajú neznáme. */
 export function sketchRange(world: World): void {
-  for (let i = 0; i < world.terrain.length; i++) {
-    // Štíty pohoria sú vyššie než ktorýkoľvek nunatak na šelfe a ležia v strednom páse.
-    const row = tileY(world, i);
-    if (terrainAt(world, i) !== 'mountain' || row < 14 || row > 46) continue;
-    const near = neighbours(world, i, (t) => terrainAt(world, t) === 'mountain').length;
-    if (near >= 4) world.explored[i] = 1;
+  const isMountain = (tile: number) => terrainAt(world, tile) === 'mountain';
+  const seen = new Uint8Array(world.terrain.length);
+  for (let start = 0; start < world.terrain.length; start++) {
+    if (seen[start] || !isMountain(start)) continue;
+    seen[start] = 1;
+    const range = [start];
+    for (let i = 0; i < range.length; i++) {
+      for (const { tile } of neighbours(world, range[i]!, isMountain)) {
+        if (seen[tile]) continue;
+        seen[tile] = 1;
+        range.push(tile);
+      }
+    }
+    if (range.length >= SKETCHED_RANGE_TILES) for (const tile of range) world.explored[tile] = 1;
   }
 }
