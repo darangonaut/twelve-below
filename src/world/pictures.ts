@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { TRAITS, type NoteId, type Trait } from '@/game/data';
-import type { Station } from '@/game/station';
+import { type NoteId, type Trait } from '@/game/data';
+import { clues, type Station } from '@/game/station';
 import { Kit, MATERIALS as M, findModel, person } from './models';
 import { snapshot } from './snapshot';
 
@@ -228,7 +228,7 @@ const cache = new Map<string, string>();
 
 /** Obrázok k strane denníka. Kreslí sa až pri prvom otvorení. */
 export function picture(s: Station, id: NoteId): string {
-  const key = id === 'trace1' ? TRAITS[s.traitor][0] : id === 'trace2' ? TRAITS[s.traitor][1] : id;
+  const key = id === 'trace1' ? clues(s)[0] : id === 'trace2' ? clues(s)[1] : id;
   let image = cache.get(key);
   if (!image) {
     const model = onMap(key) ? findModel(key) : PICTURES[key]();

@@ -1,6 +1,6 @@
 import { CARGO, EXPEDITION, PLOT, RULES, SUSPECTS, type NoteId } from './data';
 import { random } from './random';
-import { crew, type Station } from './station';
+import { crew, season, type Station } from './station';
 
 export const EVENTS = [
   'flu',
@@ -30,6 +30,7 @@ export const FITS: Partial<Record<(typeof EVENTS)[number], (s: Station) => boole
   choir: (s) => s.diary.includes('knock') && s.trust < EXPEDITION,
   silent: (s) => s.diary.includes('knock') && s.trust > 0,
   leak: (s) => s.fuel > 80,
+  ministry: (s) => !season(s).winter && season(s).left > 60,
   short: (s) => s.buildings.some((b) => b.type === 'generator' && b.built >= 1),
 };
 export type CardId =
@@ -38,6 +39,9 @@ export type CardId =
   /** Predely príbehu: prvá vrstva, plán tavenia, dutina a koniec. */
   | (typeof PLOT)[keyof typeof PLOT]
   | 'wrong'
+  /** Dvojica z výpravy zaspala v pomalom ľade; `late` = nestihli sme to. */
+  | 'stray'
+  | 'late'
   | 'hold'
   | 'metal'
   | 'plan'
@@ -61,7 +65,12 @@ const gain = (material: number, fuel: number) => (s: Station) => {
   s.fuel += fuel;
 };
 const rest = (people: number, seconds: number) => (s: Station) => {
-  s.sick = { people, until: s.time + seconds };
+  // Výpadky sa sčítajú, nový nesmie skrátiť ten predošlý.
+  const now = s.time < s.sick.until;
+  s.sick = {
+    people: people + (now ? s.sick.people : 0),
+    until: Math.max(s.time + seconds, now ? s.sick.until : 0),
+  };
 };
 
 /** Koľko ľudí z výpravy nám verí. Na konci vyjdú von len oni. */
@@ -95,10 +104,10 @@ const accuse = (index: number) => (s: Station) => {
   }
 };
 /** Pre koľkých z výpravy máme na stanici miesto: toľko, koľko ľudí má posádka navyše. */
-export const places = (s: Station) => Math.max(0, Math.min(EXPEDITION, crew(s).free));
+export const places = (s: Station) => Math.max(0, Math.min(EXPEDITION - s.asleep, crew(s).free));
 /** Koniec záchrany: koľkí vyšli a čo sa stalo s dvanástym. */
 const rescue = (saved: (s: Station) => number, twelfth: Station['twelfth']) => (s: Station) => {
-  s.saved = Math.min(saved(s), places(s));
+  s.saved = s.asleep + Math.min(saved(s), places(s));
   s.twelfth = twelfth;
   s.over = 'home';
 };
@@ -116,7 +125,7 @@ export const CARDS: Record<CardId, Option[]> = {
         s.material += 70;
         s.tremors++;
         damage(s, 0.6);
-        trust(-1)(s);
+        s.perks.grudge = true;
       },
     },
     {},
@@ -222,7 +231,7 @@ export const CARDS: Record<CardId, Option[]> = {
   knock: [
     {
       apply: (s) => {
-        gainTrust(s, s.perks.eva ? 4 : 2);
+        gainTrust(s, (s.perks.eva ? 4 : 2) - (s.perks.grudge ? 1 : 0));
         s.tremors++;
         damage(s, 0.4);
       },
@@ -264,6 +273,12 @@ export const CARDS: Record<CardId, Option[]> = {
   metal: [{ apply: (s) => void (s.perks.sample = true) }, { apply: gain(40, 0) }],
   plan: [{}],
   hollow: [{ material: 40, apply: (s) => void (s.perks.propped = true) }, {}],
+  stray: [
+    { apply: (s) => void (s.strayUntil = s.time + RULES.strayTime) },
+    { material: 50, fuel: 30, apply: (s) => void (s.asleep += RULES.strayPair) },
+    { apply: trust(-1) },
+  ],
+  late: [{ apply: trust(-1) }],
   flu: [{ apply: rest(2, 45) }, { apply: (s) => void (s.warmth = Math.max(5, s.warmth - 30)) }],
   neighbour: [
     { fuel: 15, apply: (s) => void s.parcels.push({ at: s.time + 60, material: 45, fuel: 0 }) },
@@ -394,14 +409,16 @@ export function decide(s: Station, index: number): boolean {
 export function tremor(s: Station) {
   s.tremors++;
   // Výprava poprosila, aby sme nevŕtali naplno.
-  if (s.perks.warned && s.drilling === 'full') trust(-1)(s);
+  if (s.perks.warned && s.strain > 0.5) trust(-1)(s);
   damage(
     s,
-    RULES.tremorWear[s.drilling] *
+    (RULES.tremorWear.careful +
+      Math.min(1, s.strain) * (RULES.tremorWear.full - RULES.tremorWear.careful)) *
       (s.perks.shard ? 1.5 : 1) *
       (s.buildings.some((b) => b.upgrade === 'damper') ? 0.6 : 1) *
       (s.relics.includes('braces') ? 0.5 : 1) *
       (s.layer === 2 && !s.perks.propped ? 1.4 : 1),
   );
+  s.strain = 0;
 }
 export { damage };

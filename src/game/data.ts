@@ -44,6 +44,10 @@ export const RULES = {
   eventGap: [60, 85],
   /** Viac sa do skladu nezmestí, zásoby treba míňať priebežne. */
   store: 200,
+  /** Pri akej časti vrtu sa ozvú zatúlaní ľudia z výpravy a koľko sekúnd je na zostup po nich. */
+  strays: [0.52, 0.62, 0.72, 0.82],
+  strayPair: 2,
+  strayTime: 170,
   /** Vrták musí stáť blízko anomálie, ale nie na nej. */
   drillMin: 3.4,
   drillMax: 6.5,

@@ -1,4 +1,4 @@
-import { SUSPECTS, type Suspect } from './data';
+import { RULES, SUSPECTS, type Suspect } from './data';
 import { random } from './random';
 import { gainTrust } from './cards';
 import type { Station } from './station';
@@ -31,6 +31,8 @@ export const EXPLORERS: Explorer[] = ['eva', ...SUSPECTS];
 /** Natrvalo zmenia stanicu, každý sa dá priniesť raz. `stock` je len kopa zásob a nedôjde nikdy. */
 export const RELICS = ['reactor', 'spring', 'bunks', 'robot', 'braces', 'tape', 'stock'] as const;
 export type Relic = (typeof RELICS)[number];
+/** Okrem vecí sa dá ísť aj po dvojicu z výpravy, ktorá zaspala v pomalom ľade. */
+export type Target = Relic | 'people';
 
 export type RoomKind =
   'entrance' | 'hall' | 'crates' | 'barrels' | 'warm' | 'rubble' | 'gap' | 'voice' | 'relic';
@@ -57,11 +59,12 @@ export type TrekNews =
   | 'silence'
   | 'relic'
   | 'collapse'
+  | 'full'
   | 'back'
   | 'rope';
 export interface Trek {
   team: [Explorer, Explorer];
-  target: Relic;
+  target: Target;
   rooms: Room[];
   at: number;
   heat: number;
@@ -98,9 +101,9 @@ const KINDS: RoomKind[] = [
 ];
 
 /** Chodby: vchod vľavo, cieľ vpravo, medzi nimi stĺpce po troch miestnostiach. */
-function rooms(s: Station): Room[] {
-  // Každý ďalší zostup ide o kus ďalej.
-  const columns = Math.min(5, 3 + Math.floor(s.treks / 2));
+function rooms(s: Station, target: Target): Room[] {
+  // Každý ďalší zostup ide o kus ďalej, ľudia sú vždy bližšie.
+  const columns = target === 'people' ? 3 : Math.min(5, 3 + Math.floor(s.treks / 2));
   const kinds = KINDS.slice();
   const list: Room[] = [{ col: 0, row: 1, kind: 'entrance', seen: true, visited: true, links: [] }];
   for (let col = 1; col <= columns; col++)
@@ -140,12 +143,17 @@ export const nextPair = (s: Station) =>
   here(s)
     .map((one) => resting(s, one))
     .sort((a, b) => a - b)[1] ?? Infinity;
-export const targets = (s: Station) =>
-  RELICS.filter((one) => !s.relics.includes(one) && (one !== 'tape' || s.diary.includes('knock')));
+export const targets = (s: Station): Target[] => [
+  ...(s.strayUntil === null ? [] : (['people'] as const)),
+  ...RELICS.filter(
+    (one) => !s.relics.includes(one) && (one !== 'tape' || s.diary.includes('knock')),
+  ),
+];
 
 export type TrekProblem = 'drill' | 'rest' | 'fuel';
 export function trekProblem(s: Station): TrekProblem | null {
-  if (!s.buildings.some((b) => b.type === 'drill' && b.built >= 1)) return 'drill';
+  if (!s.buildings.some((b) => b.type === 'drill' && b.on && b.built >= 1 && b.wear < 1))
+    return 'drill';
   if (available(s).length < 2) return 'rest';
   return s.fuel < TREK.fuel ? 'fuel' : null;
 }
@@ -153,7 +161,7 @@ export function trekProblem(s: Station): TrekProblem | null {
 export function startTrek(
   s: Station,
   team: [Explorer, Explorer],
-  target: Relic,
+  target: Target,
   stove: boolean,
 ): boolean {
   const cost = TREK.fuel + (stove ? TREK.stove : 0);
@@ -170,7 +178,7 @@ export function startTrek(
   s.trek = {
     team,
     target,
-    rooms: rooms(s),
+    rooms: rooms(s, target),
     at: 0,
     heat: TREK.heat + (stove ? TREK.stoveHeat : 0) + (team.includes('nina') ? TREK.nurse : 0),
     material: 0,
@@ -254,22 +262,24 @@ export function step(s: Station, id: number): boolean {
 
 function enter(s: Station, t: Trek, room: Room) {
   room.visited = true;
+  // Kto nesie človeka, neunesie už debny.
+  const hands = !(t.target === 'people' && t.hasRelic);
   switch (room.kind) {
     case 'crates':
-      t.material += TREK.crates;
+      if (hands) t.material += TREK.crates;
       break;
     case 'barrels':
-      t.fuel += TREK.barrels;
+      if (hands) t.fuel += TREK.barrels;
       break;
     case 'warm':
       t.heat += TREK.warm;
       break;
     case 'rubble':
-      t.material += TREK.behindRubble;
+      if (hands) t.material += TREK.behindRubble;
       t.news.push(t.team.includes('karol') ? 'cleared' : 'rubble');
       return;
     case 'gap':
-      t.material += TREK.behindGap;
+      if (hands) t.material += TREK.behindGap;
       if (random(s) < TREK.fall) {
         t.heat -= TREK.fallHeat;
         t.news.push('fell');
@@ -288,12 +298,13 @@ function enter(s: Station, t: Trek, room: Room) {
       break;
   }
   if (room.kind !== 'entrance') t.news.push(room.kind);
+  if (!hands && ['crates', 'barrels'].includes(room.kind)) t.news = ['full'];
   if (room.kind === 'relic') collapse(s, t);
 }
 
 /** Vyzdvihnutie cieľa pohne ľadom a chodba, ktorou prišli, sa zasype. Iná cesta vždy ostane. */
 function collapse(s: Station, t: Trek) {
-  if (s.treks === 0 || s.relics.includes('braces')) return;
+  if (s.treks === 0) return;
   const [next] = pathHome(t);
   const here = t.rooms[t.at]!;
   if (next === undefined || here.links.length < 2) return;
@@ -316,6 +327,11 @@ function finish(s: Station, t: Trek, how: 'home' | 'cold') {
   s.fuel += t.fuel;
   gainTrust(s, t.trust);
   if (!t.hasRelic) return;
+  if (t.target === 'people') {
+    s.asleep += RULES.strayPair;
+    s.strayUntil = null;
+    return;
+  }
   if (t.target === 'stock') {
     s.material += 50;
     s.fuel += 20;

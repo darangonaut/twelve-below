@@ -166,7 +166,7 @@ export function Modes({ s, onDrilling }: ModesProps) {
       </button>
       <button type="button" aria-pressed={s.drilling === 'full'} onClick={() => onDrilling('full')}>
         Naplno
-        <small>o štvrtinu rýchlejšie, silné otrasy</small>
+        <small>rýchlejšie, silné otrasy</small>
       </button>
     </div>
   );

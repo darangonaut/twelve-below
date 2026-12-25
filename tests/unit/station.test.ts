@@ -45,8 +45,10 @@ import {
   storm,
   tick,
   toggle,
+  clues,
   type Station,
 } from '@/game/station';
+import { targets } from '@/game/trek';
 import { build, play, run } from '../bot';
 
 /** Pokojná stanica bez príhod a búrok, aby sa dalo merať jedno pravidlo. */
@@ -416,7 +418,7 @@ describe('príbeh', () => {
     }
     expect(s.trust).toBe(EXPEDITION);
     // Po prosbe výpravy stojí vŕtanie naplno pri otrase dôveru.
-    s.drilling = 'full';
+    s.strain = 1;
     tremor(s);
     expect(s.trust).toBe(EXPEDITION - 1);
     // Vyjde len toľko ľudí, pre koľkých je na stanici miesto.
@@ -484,6 +486,52 @@ describe('príbeh', () => {
     expect(ally.buildings.every((b) => b.wear === 0)).toBe(true);
     const hidden = raid(() => {});
     expect([hidden.order, ready(hidden, 'generator')]).toEqual(['caught', 0]);
+  });
+
+  it('zatúlaná dvojica: vykúpi ju materiál, inak treba stihnúť zostup', () => {
+    const s = digging(1, RULES.strays[0] - 0.0001, true);
+    s.buildings.push({ id: 99, type: 'melter', x: 0, z: 0, built: 1, wear: 0, on: true });
+    s.trust = 5;
+    run(s, 3);
+    expect(s.cards).toEqual(['stray']);
+    const paid = structuredClone(s);
+    const { free } = crew(paid);
+    decide(paid, 1);
+    expect([paid.asleep, crew(paid).free]).toEqual([2, free - 2]);
+    decide(s, 0);
+    expect(targets(s)[0]).toBe('people');
+    // Vrt stojí, aby do toho neprišiel ďalší nález.
+    s.buildings.find((b) => b.type === 'melter')!.on = false;
+    run(s, RULES.strayTime + 1);
+    expect(s.cards).toEqual(['late']);
+    decide(s, 0);
+    expect([s.trust, s.asleep, targets(s).includes('people')]).toEqual([4, 0, false]);
+  });
+
+  it('spiaci sa rátajú medzi zachránených aj bez dôvery', () => {
+    const s = calm((x) => Object.assign(x, { asleep: 6, trust: 3, gone: -20, cards: ['hold'] }));
+    decide(s, 0);
+    expect(s.saved).toBe(9);
+  });
+
+  it('otras počíta, ako sa vŕtalo, nie to, čo je zapnuté práve teraz', () => {
+    const wear = (strain: number) => {
+      const s = calm((x) => (x.strain = strain));
+      s.drilling = 'careful';
+      tremor(s);
+      return s.buildings[1]!.wear;
+    };
+    expect(wear(1)).toBeGreaterThan(wear(0));
+  });
+
+  it('prvá stopa neprezradí zradcu ani tomu, kto hru už hral', () => {
+    const first = new Map<string, Set<string>>();
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = newStation(seed);
+      const [clue] = clues(s);
+      first.set(clue, (first.get(clue) ?? new Set()).add(s.traitor));
+    }
+    for (const who of first.values()) expect(who.size).toBe(2);
   });
 
   it('dôvera neklesne pod nulu', () => {

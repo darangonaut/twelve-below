@@ -48,7 +48,7 @@ import {
   task,
   threat,
   contact,
-  trustText,
+  trustShort,
 } from './texts';
 
 const SPEEDS = [
@@ -411,7 +411,7 @@ export function App() {
                 <span>
                   {pages.length} z {NOTES_TOTAL} zápisov
                 </span>
-                {contact(s) && <small>{trustText(s)}</small>}
+                {contact(s) && <small>{trustShort(s)}</small>}
               </button>
             )}
           </aside>

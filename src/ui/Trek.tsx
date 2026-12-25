@@ -10,7 +10,7 @@ import {
   targets,
   wayBack,
   type Explorer,
-  type Relic,
+  type Target,
 } from '@/game/trek';
 import type { Station } from '@/game/station';
 import { Cave } from '@/world/Cave';
@@ -20,7 +20,7 @@ import { EXPLORER, NEWS, RELICS, ROOMS, clock, evidenceText } from './texts';
 
 interface SetupProps {
   s: Station;
-  onStart: (team: [Explorer, Explorer], target: Relic, stove: boolean) => void;
+  onStart: (team: [Explorer, Explorer], target: Target, stove: boolean) => void;
   onClose: () => void;
 }
 
@@ -30,7 +30,7 @@ export function TrekSetup({ s, onStart, onClose }: SetupProps) {
   const crew = here(s);
   const goals = targets(s);
   const [team, setTeam] = useState<Explorer[]>([]);
-  const [target, setTarget] = useState<Relic>(goals[0]!);
+  const [target, setTarget] = useState<Target>(goals[0]!);
   const [stove, setStove] = useState(false);
   const cost = TREK.fuel + (stove ? TREK.stove : 0);
   const heat = TREK.heat + (stove ? TREK.stoveHeat : 0) + (team.includes('nina') ? TREK.nurse : 0);

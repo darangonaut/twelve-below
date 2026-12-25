@@ -185,7 +185,7 @@ test('vrt odhalí, čo leží pod ľadom', async ({ page }) => {
   await page.waitForTimeout(2500);
   await page.screenshot({ path: 'test-results/disc.png' });
   await expect(page.getByRole('heading', { name: 'Toto nepostavili ľudia' })).toBeVisible();
-  await expect(page.locator('dialog')).toContainText('veria všetci');
+  await expect(page.locator('dialog')).toContainText('Verí nám 11 z 11');
   await button(page, /Priviesť ich domov/).click();
   await expect(page.getByRole('heading', { name: 'Kto podrží dvere?' })).toBeVisible();
   await expect(button(page, /Dvere podrží Adam/)).toBeDisabled();
@@ -237,7 +237,7 @@ test('druhá vlna: tábor, tavič a zhodené zásoby', async ({ page }) => {
   await expect(page.getByText('Je tam niekto?')).toBeVisible();
   await expect(page.getByText(/Tavíme kov/)).toBeVisible();
   await expect(page.getByText(/Ďalší nález o/)).toBeVisible();
-  await expect(page.getByText('Z výpravy nám verí 4 z 11')).toBeVisible();
+  await expect(page.getByText(/Verí nám 4/)).toBeVisible();
   // Oddialenie, aby bolo vidno celé okolie.
   await page.mouse.move(640, 350);
   await page.mouse.wheel(0, 900);
@@ -353,6 +353,35 @@ test('najdlhšia jaskyňa sa zmestí vedľa panelov a dá sa klikať aj na miest
   await expect(button(page, /Výťah hore/)).toBeVisible();
   const lift = await button(page, /Výťah hore/).boundingBox();
   expect(lift!.x).toBeGreaterThan(300);
+});
+
+test('spiaca dvojica sa dá zachrániť zostupom', async ({ page }) => {
+  await resume(page, (s) => {
+    grown(s);
+    s.diary.push('knock');
+    s.trust = 6;
+    s.strays = 1;
+    s.cards = ['stray'];
+    s.buildings.push({
+      id: 99,
+      type: 'drill',
+      x: SITES.anomaly.x - 6,
+      z: SITES.anomaly.z - 1,
+      built: 1,
+      wear: 0,
+      on: true,
+    });
+  });
+  await page.screenshot({ path: 'test-results/dvojica-karta.png' });
+  await button(page, /Zostúpiť po nich/).click();
+  await expect(page.getByRole('heading', { name: /Dvojica čaká v ľade/ })).toBeVisible();
+  await page.screenshot({ path: 'test-results/dvojica-mapa.png' });
+  await button(page, /Zostúpiť pod ľad/).click();
+  await button(page, /^Eva/).click();
+  await button(page, /^Karol/).click();
+  await page.locator('.setup .go .main').click();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: 'test-results/dvojica-zostup.png' });
 });
 
 test('budova sa vylepší jedným z dvoch spôsobov', async ({ page }) => {

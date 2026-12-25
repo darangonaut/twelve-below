@@ -1,5 +1,15 @@
 # Novinky
 
+## 25. december 2026: Spiaci v ľade
+
+- Od polovice vrtu sa po dvojiciach ozývajú členovia výpravy, ktorí zaspali v bočných chodbách. Môžeš po nich zostúpiť, prevŕtať sa k nim, alebo ich nechať tam.
+- Zachránení spia na stanici až do konca. Potrebujú posteľ, ale domov sa dostanú aj vtedy, keď nám nikto iný neuverí.
+- Kto nesie človeka, neunesie už zásoby.
+- Otras sa riadi tým, ako sa naozaj vŕtalo. Prepnúť na opatrne tesne pred ním už nepomôže.
+- Stopy k zradcovi chodia v rôznom poradí a výstuhy už nebránia závalom.
+- Výpadky posádky sa sčítajú. Ministerstvo ponúka výmenu len v lete.
+- Záver povie, či niekto ostal dole pre nedôveru, alebo pre chýbajúcu posteľ.
+
 ## 25. december 2026: Ťažší návrat
 
 - Zostupy idú postupne hlbšie. Keď z chodieb vezmeš cieľ, ľad sa pohne a cesta, ktorou ste prišli, sa zasype.

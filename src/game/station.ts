@@ -4,6 +4,7 @@ import {
   DROPS,
   PLOT,
   SUSPECTS,
+  TRAITS,
   type Suspect,
   STORY,
   HABITAT_CREW,
@@ -71,7 +72,8 @@ export type Perk =
   | 'warned'
   | 'alert'
   | 'ally'
-  | 'adam';
+  | 'adam'
+  | 'grudge';
 
 export interface Station {
   version: 8;
@@ -111,6 +113,15 @@ export interface Station {
   evidence: Evidence[];
   /** Odpoveď ústavu; `caught` = predstieranú poslušnosť zradca vyzradil. */
   order: null | 'refuse' | 'pretend' | 'public' | 'caught';
+  /** Koľkí z výpravy už spia na stanici; potrebujú posteľ, ale nepracujú. */
+  asleep: number;
+  /** Koľká zatúlaná dvojica sa už ozvala a dokedy sa dá ísť po tú poslednú. */
+  strays: number;
+  strayUntil: number | null;
+  /** Od posledného otrasu: aká časť sa vŕtala naplno. */
+  strain: number;
+  /** V akom poradí sa nájdu stopy; inak by už prvá prezradila zradcu. */
+  swapped: boolean;
   saved: number;
   /** Čo sa pri ktorej karte rozhodlo, pre denník. */
   choices: Partial<Record<CardId, number>>;
@@ -202,6 +213,11 @@ export function newStation(seed: number): Station {
     relics: [],
     evidence: [],
     order: null,
+    asleep: 0,
+    strays: 0,
+    strayUntil: null,
+    strain: 0,
+    swapped: Math.floor(seed / SUSPECTS.length) % 2 === 1,
     saved: 0,
     choices: {},
     twelfth: null,
@@ -229,6 +245,7 @@ export function newStation(seed: number): Station {
       alert: false,
       ally: false,
       adam: false,
+      grudge: false,
     },
     over: null,
     nextId: 4,
@@ -270,10 +287,16 @@ export function output(s: Station, type: BuildingType, upgrade?: UpgradeId): num
     return (
       (upgrade === 'warm' ? 0 : base) -
       (season(s).winter ? heating(s, type, upgrade) : 0) -
-      (storm(s) ? 1 : 0)
+      (storm(s) && upgrade !== 'warm' ? 1 : 0)
     );
   return base + (upgrade === 'saver' ? 2 : 0);
 }
+
+/** Stopy k zradcovi v poradí, v akom sa v tejto hre nájdu. */
+export const clues = (s: Station) => {
+  const [a, b] = TRAITS[s.traitor];
+  return s.swapped ? ([b, a] as const) : ([a, b] as const);
+};
 
 /** Zimné kúrenie jednej budovy. Druhá zima je tuhšia, ďalej už to nerastie. */
 const heating = (s: Station, type: BuildingType, upgrade?: UpgradeId) =>
@@ -328,7 +351,7 @@ export function crew(s: Station) {
     (s.relics.includes('bunks') ? 3 : 0) -
     s.gone -
     (s.time < s.sick.until ? s.sick.people : 0);
-  const busy = s.buildings.reduce((sum, b) => sum + (b.on ? staffOf(b) : 0), 0);
+  const busy = s.buildings.reduce((sum, b) => sum + (b.on ? staffOf(b) : 0), s.asleep);
   return { total, free: total - busy };
 }
 
@@ -702,6 +725,11 @@ function drill(s: Station, speed: number) {
     end,
     before + (Math.min(1, ready(s, 'drill')) * speed * rate * STEP) / RULES.drill,
   );
+  if (s.drilling === 'full') s.strain += (s.drilled - before) / RULES.tremorEvery;
+  if (RULES.strays.some((at) => before < at && s.drilled >= at)) {
+    s.strays++;
+    s.cards.push('stray');
+  }
   if (s.drilled >= end) {
     s.cards.push((['metal', 'hollow', 'final'] as const)[s.layer]!);
     if (s.layer < LAYERS - 1) s.layer++;
@@ -768,4 +796,8 @@ export function tick(s: Station) {
   research(s, speed);
   if (s.drilled < 1) drill(s, speed);
   events(s);
+  if (s.strayUntil !== null && s.time >= s.strayUntil) {
+    s.strayUntil = null;
+    s.cards.push('late');
+  }
 }

@@ -25,7 +25,9 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
 - Zostup pod ľad je v `src/game/trek.ts` (ťahový, čas stanice stojí), kreslí ho `src/world/Cave.ts`, ovláda `src/ui/Trek.tsx`.
   Dvojica, v ktorej je zradca, sa vráti s prerezaným lanom; je to druhá cesta, ako ho odhaliť, popri stopách.
   Vyzdvihnutie cieľa zasype cestu, ktorou prišli (`collapse`), iná musí vždy ostať.
-- Na konci vyjde `min(trust, places)`: dôvera nestačí, treba aj voľných ľudí posádky (lôžka). Sklad má strop `RULES.store`,
+- Od 52 % vrtu sa ozývajú zatúlané dvojice (karta `stray`, `RULES.strays`). Zachránení (`asleep`) spia do konca, takže
+  nič neprezradia; zaberajú posteľ a rátajú sa medzi zachránených aj bez dôvery. Dajú stanici prácu v druhej polovici.
+- Na konci vyjde `asleep + min(trust, places)`: dôvera nestačí, treba aj voľných ľudí posádky (lôžka). Sklad má strop `RULES.store`,
   lebo hráčom sa v druhej polovici hromadili zásoby a voľby prestali niečo znamenať.
 - Úpravy, ktoré hráč spozná, zapíš do `CHANGELOG.md` (želanie autora). Hra ho ukazuje ako Novinky:
   nadpis `## dátum: názov`, pod ním odrážky v jednom riadku, civilne a z pohľadu hráča.

@@ -60,7 +60,12 @@ function taste(seed: number, treks: boolean, stats: { go: number; relic: number;
         .sort(() => rnd() - 0.5)
         .slice(0, 2) as [Explorer, Explorer];
       const goals = targets(s);
-      startTrek(s, team, goals[Math.floor(rnd() * goals.length)]!, rnd() < 0.5);
+      startTrek(
+        s,
+        team,
+        goals.includes('people') ? 'people' : goals[Math.floor(rnd() * goals.length)]!,
+        rnd() < 0.5,
+      );
       const r = explore(s, Math.floor(rnd() * 3));
       stats.go++;
       if (r.done === 'cold') stats.cold++;
@@ -85,7 +90,7 @@ for (const treks of [false, true])
         const mean = (f: (s: (typeof won)[number]) => number) =>
           Math.round(won.reduce((sum, s) => sum + f(s), 0) / won.length);
         console.log(
-          `na konci materiál ${mean((s) => s.material)}, palivo ${mean((s) => s.fuel)}, dôvera ${mean((s) => s.trust)}, miesto ${mean(places)}`,
+          `na konci materiál ${mean((s) => s.material)}, palivo ${mean((s) => s.fuel)}, dôvera ${mean((s) => s.trust)}, spiacich ${mean((s) => s.asleep)}, miesto ${mean(places)}`,
         );
         const saved = won.filter((s) => s.over === 'home').map((s) => s.saved);
         console.log(

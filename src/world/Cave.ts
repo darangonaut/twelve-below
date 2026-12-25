@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Explorer, Relic, Room, RoomKind, Trek } from '@/game/trek';
+import type { Explorer, Target, Room, RoomKind, Trek } from '@/game/trek';
 import { Kit, MATERIALS as M, buildingModel, person } from './models';
 
 const GAP = { x: 7.4, z: 6.4 };
@@ -23,7 +23,7 @@ const small = (group: THREE.Group, scale: number) => {
   group.scale.setScalar(scale);
   return new THREE.Group().add(group);
 };
-const RELICS: Record<Relic, () => THREE.Group> = {
+const RELICS: Record<Target, () => THREE.Group> = {
   reactor: () => small(buildingModel('generator'), 0.62),
   bunks: () => small(buildingModel('habitat'), 0.42),
   spring: () => {
@@ -64,6 +64,20 @@ const RELICS: Record<Relic, () => THREE.Group> = {
     for (const x of [-0.35, 0.35]) k.tube(M.silver, 0.28, 0.1, x, 0.78, 0, 12);
     k.box(M.beacon, 0.12, 0.1, 0.12, 0.6, 0.78, 0.3);
     return k.done();
+  },
+  people: () => {
+    const group = new THREE.Group();
+    for (const [x, turn] of [
+      [-0.45, 0.5],
+      [0.45, 2.4],
+    ] as const) {
+      const one = person(M.navy);
+      one.scale.setScalar(1.7);
+      one.position.set(x, -0.25, 0);
+      one.rotation.set(0, turn, x * 0.6);
+      group.add(one);
+    }
+    return group;
   },
   stock: () => {
     const k = new Kit();
