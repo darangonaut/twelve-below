@@ -1,7 +1,7 @@
 {
   "name": "90-south",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,16 +13,12 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "balance": "BALANCE=1 vitest run tests/integration/balance.test.ts"
+    "balance": "BALANCE=1 vitest run --reporter=default --silent=false"
   },
   "dependencies": {
-    "@fontsource/barlow-semi-condensed": "^5.2.0",
-    "@fontsource/old-standard-tt": "^5.2.0",
-    "dexie": "^4.4.6",
+    "@fontsource/baloo-2": "^6.0.0",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0",
-    "zod": "^4.6.7",
-    "zustand": "^5.0.15"
+    "react-dom": "^19.3.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -35,7 +31,6 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
-    "fake-indexeddb": "^6.2.5",
     "globals": "^17.13.0",
     "prettier": "^3.9.10",
     "typescript": "~6.0.3",

@@ -1,37 +1,20 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { eventOptions, storeWeight, type EventOption, type GameState } from '@/engine';
-import { SLOTS, type SaveInfo, type SlotId } from '@/persistence/saves';
-import { execute, leaveExpedition, loadFrom, saveTo, saves, setSpeed, useUi } from './game';
-import { EVENTS, OPTIONS, OUTCOMES, dateOf, days, logText, memberName, num } from './texts';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { stars } from '@/game/game';
+import { RULES, type Action, type Card, type OptionId, type State } from '@/game/rules';
+import { BigScene, CardScene } from '@/art/Scene';
+import { EVENTS, FINDS, OPTION_COST, RESULTS, daysText, optionText } from './texts';
 
-function Modal({
-  children,
-  label,
-  onClose,
-}: {
-  children: ReactNode;
-  label: string;
-  onClose?: () => void;
-}) {
+export function Modal({ label, children }: { label: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    ref.current?.showModal();
-  }, []);
+  useEffect(() => ref.current?.showModal(), []);
+  // Karta čaká na voľbu: Escape ju nesmie zavrieť (Chrome pri druhom Escape `cancel` obíde).
   return (
     <dialog
       ref={ref}
       aria-label={label}
-      onCancel={(event) => {
-        // Kritická udalosť sa nedá zavrieť bez rozhodnutia.
-        event.preventDefault();
-        onClose?.();
-      }}
+      onCancel={(event) => event.preventDefault()}
       onKeyDown={(event) => {
-        // Chrome pri druhom Escape zavrie dialóg aj napriek preventDefault v `cancel`.
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          onClose?.();
-        }
+        if (event.key === 'Escape') event.preventDefault();
       }}
     >
       {children}
@@ -39,204 +22,109 @@ function Modal({
   );
 }
 
-/** Odhad následkov: istoty bez „asi“, šance percentami. */
-function consequences(option: EventOption, cargoKg: number): string {
-  const parts: string[] = [];
-  if (option.chance !== undefined) parts.push(`šanca na úspech asi ${num(option.chance * 100)} %`);
-  if (option.hours) parts.push(`zdržanie ${option.hours} h`);
-  if (option.losesCargo) parts.push(`strata ${num(cargoKg)} kg nákladu`);
-  if (option.parts) parts.push(`spotrebuje ${option.parts} kg dielov`);
-  if (option.fuel) parts.push(`spotrebuje ${num(option.fuel, 1)} kg paliva`);
-  if (option.health)
-    parts.push(`zdravie ${option.health > 0 ? '+' : '−'}${Math.abs(option.health)}`);
-  if (option.morale) parts.push(`morálka −${Math.abs(option.morale)}`);
-  if (option.dogs) parts.push(`o ${Math.abs(option.dogs)} psov menej`);
-  return parts.join(', ');
+function content(card: Card): { title: string; text: string; fact?: string; reward?: string } {
+  if (card.type === 'find') return FINDS[card.id];
+  if (card.type === 'event') return EVENTS[card.id];
+  if (card.type === 'pole')
+    return {
+      title: 'Južný pól!',
+      text: 'Sme na najjužnejšom mieste Zeme. Odtiaľto vedú všetky cesty na sever.',
+      fact: 'Prvý sem 14. decembra 1911 prišiel Roald Amundsen. Tiež na psích záprahoch.',
+      reward: 'teraz treba domov',
+    };
+  return card.ok
+    ? {
+        title: 'Podarilo sa!',
+        text: 'Psy sa rozbehli, sane preleteli a pristáli na druhej strane.',
+      }
+    : {
+        title: 'Tesne vedľa',
+        text: `Sme na druhej strane, ale časť nákladu spadla do trhliny. Prišli sme o ${RULES.jumpLoss} jedlá.`,
+      };
 }
 
-const NOTES: Partial<Record<string, string>> = {
-  'blizzard:shelter': 'čaká sa, kým vánica neustúpi',
-  'blizzard:push_on': 'pomalý pochod, väčšie riziko omrzlín a strát',
-  'crevasse:rescue': 'pri neúspechu sa stratí náklad a človek sa zraní',
-  'lost_supplies:search': 'pri neúspechu je náklad preč',
-  'sled_broken:push_on': 'sane ostanú pomalé a ďalej sa ničia',
-  'dogs_exhausted:push_on': 'psy môžu začať hynúť',
-};
-
-export function EventDialog({ state }: { state: Readonly<GameState> }) {
-  const { pending } = state;
-  if (!pending) return null;
-  const text = EVENTS[pending.id];
-  const cargoKg = pending.cargo ? storeWeight(pending.cargo) : 0;
-  const noWay = pending.id === 'route_blocked' && pending.amount === undefined;
-  return (
-    <Modal key={`${pending.id}-${state.tick}`} label={text.title}>
-      <h2>{text.title}</h2>
-      <p>{text.text(pending.memberId ? memberName(pending.memberId) : '')}</p>
-      {cargoKg > 0 && <p>V hre je {num(cargoKg)} kg nákladu.</p>}
-      {noWay && <p>K cieľu trasy nevedie žiadna známa cesta.</p>}
-      {pending.id === 'route_blocked' && !noWay && (
-        <p>Obchádzka je dlhšia asi o {num(pending.amount!)} km.</p>
-      )}
-      <div className="options">
-        {eventOptions(state).map((option) => {
-          const note = [consequences(option, cargoKg), NOTES[`${pending.id}:${option.id}`]]
-            .filter(Boolean)
-            .join('; ');
-          return (
-            <button
-              key={option.id}
-              type="button"
-              disabled={!option.enabled}
-              onClick={() => execute({ type: 'RESOLVE_EVENT', option: option.id })}
-            >
-              <strong>{OPTIONS[option.id]}</strong>
-              {note && <span>{note}</span>}
-              {!option.enabled && (
-                <span>
-                  {option.id === 'rest_dogs' ? 'bez krmiva nepomôže' : 'teraz nedostupné'}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-    </Modal>
-  );
-}
-
-export function ResultDialog({ state }: { state: Readonly<GameState> }) {
-  const savesOpen = useUi((s) => s.savesOpen);
-  if (!state.result || savesOpen) return null;
-  const { title, text } = OUTCOMES[state.result.outcome];
-  const chronicle = state.log.filter(
-    (e) => e.kind === 'milestone' || e.kind === 'decision' || e.key === 'member_died',
-  );
+export function CardDialog({ state, act }: { state: State; act: (action: Action) => void }) {
+  const card = state.card!;
+  const { title, text, fact, reward } = content(card);
+  const options: OptionId[] =
+    card.type !== 'event' ? [] : card.id === 'crevasse' ? ['careful', 'jump'] : ['wait', 'hurry'];
   return (
     <Modal label={title}>
-      <h2>{title}</h2>
-      <p>{text}</p>
-      <dl className="estimate">
-        <div>
-          <dt>Trvanie</dt>
-          <dd>{days(Math.ceil(state.tick / 144))}</dd>
-        </div>
-        <div>
-          <dt>Prejdené</dt>
-          <dd>{num(state.stats.km)} km</dd>
-        </div>
-        <div>
-          <dt>Pól</dt>
-          <dd>
-            {state.stats.poleTick === null ? 'nedosiahnutý' : dateOf(state.stats.poleTick).day}
-          </dd>
-        </div>
-        <div>
-          <dt>Zvyšné zásoby na saniach</dt>
-          <dd>
-            jedlo {num(state.sled.store.food)}, palivo {num(state.sled.store.fuel)}, krmivo{' '}
-            {num(state.sled.store.feed)} kg
-          </dd>
-        </div>
-        {state.crew.map((m) => (
-          <div key={m.id}>
-            <dt>{memberName(m.id)}</dt>
-            <dd className={m.alive ? '' : 'risk'}>
-              {m.alive ? `zdravie ${num(m.health)}, morálka ${num(m.morale)}` : 'zahynul'}
-            </dd>
+      <CardScene card={card} hero={state.hero} dusk={(state.day - 1) / RULES.days} />
+      <div className="card-body">
+        <h2>{title}</h2>
+        <p>{text}</p>
+        {fact && (
+          <p className="fact">
+            <b>Vieš, že…</b> {fact}
+          </p>
+        )}
+        {card.type === 'event' ? (
+          <div className="options">
+            {options.map((option) => (
+              <button key={option} type="button" onClick={() => act({ type: 'choose', option })}>
+                {optionText(card.id, option)}
+                <small>{OPTION_COST[option]}</small>
+              </button>
+            ))}
           </div>
-        ))}
-      </dl>
-      <h3>Kronika</h3>
-      <ol className="chronicle" tabIndex={0} aria-label="Kronika">
-        {chronicle.map((entry, i) => (
-          <li key={i} className={entry.kind}>
-            <time>{dateOf(entry.tick).short}</time>
-            <span>{logText(entry)}</span>
-          </li>
-        ))}
-      </ol>
-      <div className="actions">
-        <button type="button" className="primary" onClick={leaveExpedition}>
-          Pripraviť novú výpravu
-        </button>
-        <button type="button" onClick={() => useUi.setState({ savesOpen: true })}>
-          Uloženia
-        </button>
+        ) : (
+          <button type="button" className="main" autoFocus onClick={() => act({ type: 'close' })}>
+            Ideme ďalej
+            {reward && <small>{reward}</small>}
+          </button>
+        )}
       </div>
     </Modal>
   );
 }
 
-const slotName = (id: SlotId) => (id === 'auto' ? 'Automatické' : `Pozícia ${id.slice(-1)}`);
+const Star = ({ on }: { on: boolean }) => (
+  <svg viewBox="-26 -26 52 52" aria-hidden="true">
+    <path
+      d="M0 -23L7 -8L23 -6L11 5L14 21L0 13L-14 21L-11 5L-23 -6L-7 -8Z"
+      fill={on ? '#ffc62e' : '#d5dff2'}
+      stroke={on ? '#e09a00' : '#b4c3e2'}
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
 
-export function SavesDialog({ playing }: { playing: boolean }) {
-  const [list, setList] = useState<SaveInfo[]>([]);
-  const close = () => useUi.setState({ savesOpen: false });
-  const reload = () => void saves.list().then(setList);
-  useEffect(() => {
-    setSpeed(0);
-    void saves.list().then(setList);
-  }, []);
+export function ResultDialog(props: { state: State; onAgain: () => void; onNew: () => void }) {
+  const { state, onAgain, onNew } = props;
+  const { title, text } = RESULTS[state.result!];
+  const won = stars(state);
+  const goals = [
+    [won.pole, 'Dosiahnuť južný pól'],
+    [won.home, 'Vrátiť sa domov'],
+    [won.finds, `Nájsť aspoň ${RULES.findsForStar} objavy (máš ${state.found.length})`],
+  ] as const;
   return (
-    <Modal label="Uloženia" onClose={close}>
-      <h2>Uloženia</h2>
-      <p>Hra sa ukladá sama každý herný deň a po každej udalosti. Sem sa dá odložiť kópia.</p>
-      <ul className="saves">
-        {SLOTS.map((id) => {
-          const info = list.find((s) => s.id === id);
-          return (
-            <li key={id}>
-              <div>
-                <strong>{slotName(id)}</strong>
-                <span>
-                  {info
-                    ? `${dateOf(info.tick).day}, živých ${info.alive}${info.poleReached ? ', pól dosiahnutý' : ''}`
-                    : 'prázdne'}
-                </span>
-              </div>
-              {playing && id !== 'auto' && (
-                <button
-                  type="button"
-                  aria-label={`Uložiť do: ${slotName(id)}`}
-                  onClick={() => {
-                    if (!info || window.confirm(`Prepísať uloženie ${slotName(id)}?`))
-                      void saveTo(id).then(reload);
-                  }}
-                >
-                  Uložiť
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={!info}
-                aria-label={`Načítať: ${slotName(id)}`}
-                onClick={() => {
-                  if (!playing || window.confirm('Načítať? Aktuálny postup sa nahradí.'))
-                    void loadFrom(id);
-                }}
-              >
-                Načítať
-              </button>
+    <Modal label={title}>
+      <BigScene hero={state.hero} dusk={(state.day - 1) / RULES.days} />
+      <div className="card-body">
+        <h2>{title}</h2>
+        <p>
+          {text} Výprava trvala {daysText(state.day - 1)}.
+        </p>
+        <ul className="stars">
+          {goals.map(([on, label]) => (
+            <li key={label} className={on ? 'won' : ''}>
+              <Star on={on} />
+              {label}
+              <span className="sr">{on ? 'splnené' : 'nesplnené'}</span>
             </li>
-          );
-        })}
-      </ul>
-      <div className="actions">
-        <button type="button" className="primary" onClick={close}>
-          Zavrieť
-        </button>
-        {playing && (
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm('Opustiť túto výpravu a začať novú? Uložené pozície ostanú.'))
-                leaveExpedition();
-            }}
-          >
-            Nová výprava
+          ))}
+        </ul>
+        <div className="options">
+          <button type="button" className="main" onClick={onNew}>
+            Nová mapa
           </button>
-        )}
+          <button type="button" onClick={onAgain}>
+            Skúsiť tú istú mapu
+          </button>
+        </div>
       </div>
     </Modal>
   );

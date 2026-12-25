@@ -1,116 +1,140 @@
-import { useEffect, useState } from 'react';
-import { gameData } from '@/data';
-import { estimateRoute } from '@/engine';
-import { CargoPanel } from './CargoPanel';
-import { CrewPanel } from './CrewPanel';
-import { EventDialog, ResultDialog, SavesDialog } from './Dialogs';
-import { LogPanel } from './LogPanel';
-import { MapView } from './MapView';
-import { PlanPanel } from './PlanPanel';
-import { Reserve } from './Reserve';
-import { SetupScreen } from './SetupScreen';
-import { TopBar } from './TopBar';
-import { game, goTo, setSpeed, startSkip, togglePause, useGame, useUi } from './game';
+import { useEffect, useRef, useState } from 'react';
+import { act, moveProblem, newGame } from '@/game/game';
+import { columnOf, rowOf } from '@/game/map';
+import type { Action, HeroId, State } from '@/game/rules';
+import { Portrait } from '@/art/People';
+import { BigScene } from '@/art/Scene';
+import { Board } from './Board';
+import { CardDialog, ResultDialog } from './Dialogs';
+import { BottomHud, TopHud } from './Hud';
+import { load, save } from './save';
+import { HEROES, PROBLEMS } from './texts';
 
-const TABS = { plan: 'Plán', cargo: 'Náklad', crew: 'Posádka' } as const;
-type Tab = keyof typeof TABS;
+/** `?mapa=5` otvorí konkrétnu mapu (kamarátovi, testom). */
+function seedFromUrl(): number | null {
+  const seed = Number(new URLSearchParams(window.location.search).get('mapa'));
+  return Number.isInteger(seed) && seed > 0 ? seed : null;
+}
+const randomSeed = () => 1 + (crypto.getRandomValues(new Uint32Array(1))[0]! % 99_999);
 
-function useShortcuts() {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement;
-      if (event.metaKey || event.ctrlKey || event.altKey || document.querySelector('dialog[open]'))
-        return;
-      if (target.closest('input, select, textarea')) return;
-      if (event.key === ' ' && !target.closest('button')) togglePause();
-      else if (event.key === '1') setSpeed(1);
-      else if (event.key === '2') setSpeed(2);
-      else if (event.key === '3') setSpeed(4);
-      else if (event.key.toLowerCase() === 'd') startSkip('day');
-      else if (event.key.toLowerCase() === 'u') startSkip('event');
-      else return;
-      event.preventDefault();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+function Start({
+  saved,
+  onStart,
+  onContinue,
+}: {
+  saved: boolean;
+  onStart: (hero: HeroId) => void;
+  onContinue: () => void;
+}) {
+  const [hero, setHero] = useState<HeroId>('olav');
+  return (
+    <div className="start">
+      <BigScene hero={hero} dusk={0.25} width={1000} />
+      <div className="start-body">
+        <h1>90° South</h1>
+        <p>
+          Je rok 1911. Dôjdi so psím záprahom na južný pól a vráť sa domov skôr, než zapadne polárne
+          slnko.
+        </p>
+        <fieldset>
+          <legend>Kto povedie výpravu?</legend>
+          {(Object.keys(HEROES) as HeroId[]).map((id) => (
+            <label key={id}>
+              <input type="radio" name="hero" checked={hero === id} onChange={() => setHero(id)} />
+              <Portrait hero={id} />
+              <b>
+                {HEROES[id].name}, {HEROES[id].job}
+              </b>
+              <span>{HEROES[id].perk}</span>
+            </label>
+          ))}
+        </fieldset>
+        <div className="options">
+          {saved && (
+            <button type="button" onClick={onContinue}>
+              Pokračovať v rozohranej
+            </button>
+          )}
+          <button type="button" className="main" onClick={() => onStart(hero)}>
+            Vyraziť
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
-function Expedition() {
-  useShortcuts();
-  const state = useGame();
-  const { selected, notice, savesOpen, readOnly } = useUi();
-  const [tab, setTab] = useState<Tab>('plan');
-  const preview = selected === null ? null : estimateRoute(state, gameData, [selected]);
+function Game({ initial, onExit }: { initial: State; onExit: () => void }) {
+  const [state, setState] = useState(initial);
+  const [facing, setFacing] = useState<1 | -1>(1);
+  const [camping, setCamping] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const timer = useRef(0);
+  useEffect(() => save(state), [state]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const say = (text: string) => {
+    window.clearTimeout(timer.current);
+    setMessage(text);
+    timer.current = window.setTimeout(() => setMessage(null), 3500);
+  };
+  const run = (action: Action) => {
+    const next = act(state, action);
+    if (next === state) return;
+    setMessage(null);
+    setCamping(action.type === 'camp');
+    setState(next);
+  };
+  const goTo = (tile: number) => {
+    const problem = moveProblem(state, tile);
+    if (problem) return say(PROBLEMS[problem]);
+    const x = (t: number) => columnOf(t) + (rowOf(t) % 2) / 2;
+    setFacing(x(tile) >= x(state.at) ? 1 : -1);
+    run({ type: 'move', to: tile });
+  };
+  const restart = (seed: number) => {
+    setFacing(1);
+    setCamping(false);
+    setState(newGame(seed, state.hero));
+  };
 
   return (
-    <div className="game">
-      <TopBar />
+    <div className={`game ${state.weather}`}>
+      <TopHud state={state} />
       <main>
-        <MapView
-          world={state.world}
-          label="Mapa výpravy. Šípkami vyberieš miesto, Enter tam výpravu pošle, plus a mínus menia priblíženie."
-          selected={selected}
-          onSelect={(tile) => {
-            useUi.setState({ selected: tile });
-            setTab('plan');
-          }}
-          onConfirm={goTo}
-          focus={() => game().sled.tile}
-          getScene={() => ({
-            world: state.world,
-            kmPerTile: gameData.balance.map.kmPerTile,
-            base: state.base.tile,
-            state,
-            selected,
-            preview: preview?.path ?? [],
-          })}
-        />
-        <LogPanel state={state} />
-      </main>
-      <aside>
-        {!state.result && <Reserve state={state} />}
-        {notice && (
-          <p className="notice" role="alert">
-            {notice}
+        <Board state={state} facing={facing} camping={camping} onTile={goTo} />
+        {state.weather !== 'sun' && <div className="snowfall" aria-hidden="true" />}
+        {message && (
+          <p className="message" role="alert">
+            {message}
           </p>
         )}
-        {readOnly && <p className="notice">Hra je otvorená v inej karte, táto sa neukladá.</p>}
-        <div className="tabs" role="tablist" aria-label="Panely">
-          {(Object.keys(TABS) as Tab[]).map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={`tab-${id}`}
-              aria-selected={tab === id}
-              aria-controls="panel"
-              onClick={() => setTab(id)}
-            >
-              {TABS[id]}
-            </button>
-          ))}
-        </div>
-        <div className="panel" role="tabpanel" id="panel" aria-labelledby={`tab-${tab}`}>
-          {tab === 'plan' && <PlanPanel state={state} />}
-          {tab === 'cargo' && <CargoPanel state={state} />}
-          {tab === 'crew' && <CrewPanel state={state} />}
-        </div>
-      </aside>
-      <EventDialog state={state} />
-      <ResultDialog state={state} />
-      {savesOpen && <SavesDialog playing />}
+        <button type="button" className="exit" onClick={onExit} title="Rozohraná výprava sa uloží">
+          Menu
+        </button>
+      </main>
+      <BottomHud state={state} act={run} />
+      {state.card && <CardDialog key={`${state.day}-${state.card.type}`} state={state} act={run} />}
+      {state.result && (
+        <ResultDialog
+          state={state}
+          onAgain={() => restart(state.seed)}
+          onNew={() => restart(randomSeed())}
+        />
+      )}
     </div>
   );
 }
 
 export function App() {
-  const { playing, savesOpen } = useUi();
-  if (playing) return <Expedition />;
+  const [game, setGame] = useState<State | null>(null);
+  if (game) return <Game initial={game} onExit={() => setGame(null)} />;
+  const saved = load();
   return (
-    <>
-      <SetupScreen />
-      {savesOpen && <SavesDialog playing={false} />}
-    </>
+    <Start
+      saved={saved !== null}
+      onContinue={() => setGame(saved)}
+      onStart={(hero) => setGame(newGame(seedFromUrl() ?? randomSeed(), hero))}
+    />
   );
 }

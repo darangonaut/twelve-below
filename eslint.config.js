@@ -25,7 +25,7 @@ export default tseslint.config(
   },
   {
     // Simulačný engine musí zostať nezávislý od UI a renderera.
-    files: ['src/engine/**/*.ts'],
+    files: ['src/game/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -35,10 +35,8 @@ export default tseslint.config(
               group: ['react', 'react-dom', 'react/*'],
               message: 'Engine nesmie importovať React.',
             },
-            { group: ['zustand', 'zustand/*'], message: 'Engine nesmie importovať Zustand.' },
-            { group: ['dexie'], message: 'Engine nesmie importovať Dexie.' },
             {
-              group: ['@/rendering/*', '@/ui/*', '@/persistence/*'],
+              group: ['@/art/*', '@/ui/*'],
               message: 'Engine nesmie závisieť od vyšších vrstiev.',
             },
           ],

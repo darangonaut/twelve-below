@@ -1,264 +1,138 @@
-import type {
-  Cargo,
-  CommandError,
-  Duty,
-  Equipment,
-  EventId,
-  LogEntry,
-  LogKey,
-  OptionId,
-  Outcome,
-  Pace,
-  Rations,
-  Role,
-  SetupError,
-  Task,
-  Terrain,
-} from '@/engine';
-import { gameData } from '@/data';
+import type { MoveProblem } from '@/game/game';
+import type { EventId, FindId, HeroId, Kind, OptionId, State, Weather } from '@/game/rules';
 
-/** Všetky texty rozhrania. Engine pozná iba kľúče. */
+export const daysText = (n: number) => `${n} ${n === 1 ? 'deň' : n < 5 && n > 0 ? 'dni' : 'dní'}`;
 
-const formats = [0, 1].map(
-  (digits) => new Intl.NumberFormat('sk-SK', { maximumFractionDigits: digits }),
-);
-export const num = (value: number, digits: 0 | 1 = 0) => formats[digits]!.format(value);
+export const HEROES: Record<HeroId, { name: string; job: string; perk: string }> = {
+  olav: { name: 'Olav', job: 'prieskumník', perk: 'Vidí o políčko ďalej ako ostatní.' },
+  runa: { name: 'Runa', job: 'psovodka', perk: 'Jej psy vládzu o 2 ťahy viac.' },
+  emil: { name: 'Emil', job: 'kuchár', perk: 'Na sane zmestí o 3 jedlá viac.' },
+  tonka: { name: 'Tonka', job: 'horolezkyňa', perk: 'Trhliny a ľadovce ju nespomalia.' },
+};
 
-export const plural = (n: number, one: string, few: string, many: string) =>
-  n === 1 ? one : n >= 2 && n <= 4 ? few : many;
-export const days = (n: number) => `${num(n)} ${plural(Math.round(n), 'deň', 'dni', 'dní')}`;
+export const WEATHER: Record<Weather, { name: string; effect: string }> = {
+  sun: { name: 'Slnečno', effect: 'ideálne na cestu' },
+  wind: { name: 'Vietor', effect: 'na ceste −1 teplo' },
+  blizzard: { name: 'Vánica', effect: 'na ceste −3 teplo' },
+};
 
-/** Odhad času s neistotou, napr. „38–52 dní“. */
-export const range = (estimate: { days: number; margin: number }) =>
-  `${num(Math.max(0, estimate.days * (1 - estimate.margin)))}–${days(Math.ceil(estimate.days * (1 + estimate.margin)))}`;
+export const KINDS: Record<Kind, string> = {
+  snow: 'sneh',
+  glacier: 'strmý ľadovec, stojí 2 sily psov',
+  crevasse: 'trhliny',
+  mountain: 'hory, tadiaľ sa nedá',
+  sea: 'more',
+};
 
-const MONTHS =
-  'januára februára marca apríla mája júna júla augusta septembra októbra novembra decembra'.split(
-    ' ',
-  );
+export const PROBLEMS: Record<MoveProblem, string> = {
+  far: 'Tam je to priďaleko. Ísť sa dá len na susedné políčko.',
+  blocked: 'Tadiaľ sa prejsť nedá, treba to obísť.',
+  tired: 'Psy už nevládzu. Utáborme sa.',
+  cold: 'Dnes by sme tam zamrzli. Radšej sa utáborme.',
+};
 
-/** Herný dátum z ticku; počíta sa v UTC, aby ho neposunul letný čas prehliadača. */
-export function dateOf(tick: number) {
-  const { startDayOfYearIso, startTickOfDay } = gameData.balance.time;
-  const date = new Date(Date.parse(startDayOfYearIso) + (tick + startTickOfDay) * 600_000);
-  const two = (n: number) => String(n).padStart(2, '0');
-  return {
-    day: `${date.getUTCDate()}. ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`,
-    short: `${date.getUTCDate()}. ${date.getUTCMonth() + 1}.`,
-    time: `${two(date.getUTCHours())}:${two(date.getUTCMinutes())}`,
+export const FINDS: Record<FindId, { title: string; text: string; fact: string; reward: string }> =
+  {
+    fishing: {
+      title: 'Diera v ľade',
+      text: 'Spustili sme udice a ryby berú jedna radosť.',
+      fact: 'Niektoré antarktické ryby majú v krvi látku, ktorá im nedovolí zamrznúť.',
+      reward: '+5 jedla',
+    },
+    crate: {
+      title: 'Zabudnutá debna',
+      text: 'Niekto tu bol pred nami! V debne sú sušienky, čokoláda a čaj.',
+      fact: 'V chatách starých polárnikov sa našlo jedlo, ktoré v mraze vydržalo sto rokov.',
+      reward: '+5 jedla',
+    },
+    penguins: {
+      title: 'Tučniaky cisárske',
+      text: 'Celá kolónia sa prišla pozrieť, čo sme zač. Psy od radosti zabudli na únavu.',
+      fact: 'Vajce si tučniaky cisárske držia na nohách, aby nezamrzlo. Stará sa oň otec.',
+      reward: 'psy sú oddýchnuté',
+    },
+    cave: {
+      title: 'Ľadová jaskyňa',
+      text: 'Vnútri nefúka a steny svietia namodro. Konečne sme sa poriadne zohriali.',
+      fact: 'Ľad vyzerá modrý, lebo červenú časť svetla pohltí a modrú prepustí.',
+      reward: 'teplo je na maxime',
+    },
+    meteorite: {
+      title: 'Kameň z vesmíru',
+      text: 'Čierny kameň uprostred bielej pláne. Spadol z oblohy!',
+      fact: 'Najviac meteoritov na svete sa našlo práve v Antarktíde, na snehu ich dobre vidno.',
+      reward: 'nový objav',
+    },
+    fossil: {
+      title: 'Skamenený list',
+      text: 'V skale je odtlačok listu. Tu, kde dnes nerastie ani jeden strom.',
+      fact: 'Antarktída bola kedysi teplá a rástli v nej lesy.',
+      reward: 'nový objav',
+    },
+    aurora: {
+      title: 'Polárna žiara',
+      text: 'Obloha sa rozsvietila nazeleno. Nikto z nás nepovedal ani slovo.',
+      fact: 'Polárna žiara vzniká, keď častice zo Slnka narazia do vzduchu vysoko nad nami.',
+      reward: 'nový objav',
+    },
+    whale: {
+      title: 'Veľryba pod ľadom',
+      text: 'V prasklinke sa vynorila veľryba, vyfúkla vodu a zase zmizla.',
+      fact: 'Vráskavec obrovský je najväčšie zviera, aké kedy žilo. V lete sa chodí kŕmiť práve sem.',
+      reward: 'nový objav',
+    },
   };
-}
 
-export const memberName = (id: string) => gameData.candidates.find((c) => c.id === id)?.name ?? id;
-
-export const CARGO_NAMES: Record<Cargo, string> = {
-  food: 'Potraviny',
-  fuel: 'Palivo',
-  feed: 'Krmivo pre psy',
-  parts: 'Náhradné diely',
-  materials: 'Materiál na sklady',
-};
-export const ROLE_NAMES: Record<Role, string> = {
-  leader: 'veliteľ',
-  navigator: 'navigátor',
-  doctor: 'lekár',
-  mechanic: 'mechanik',
-  scout: 'prieskumník',
-};
-export const ROLE_HELP: Record<Role, string> = {
-  leader: 'Drží morálku celej výpravy.',
-  navigator: 'Udrží smer v zlej viditeľnosti.',
-  doctor: 'Lieči zranených a chorých.',
-  mechanic: 'Opravuje výstroj, pomáha pri záchrane.',
-  scout: 'Vidí ďalej a skôr zbadá trhliny.',
-};
-export const PACE_NAMES: Record<Pace, string> = {
-  easy: 'Pokojné',
-  normal: 'Bežné',
-  forced: 'Nútené',
-};
-export const RATION_NAMES: Record<Rations, string> = { full: 'Plné', reduced: 'Znížené' };
-export const DUTY_NAMES: Record<Duty, string> = {
-  repair: 'Opravy',
-  care: 'Ošetrovanie',
-  scout: 'Prieskum',
-  camp: 'Táborenie',
-  rest: 'Šetriť sily',
-};
-export const TASK_NAMES: Record<Task, string> = {
-  march: 'pochoduje',
-  work: 'pracuje',
-  camp: 'chystá tábor',
-  eat: 'je a pije',
-  rest: 'odpočíva',
-  repair: 'opravuje',
-  care: 'ošetruje',
-};
-export const EQUIPMENT_NAMES: Record<Equipment, string> = {
-  sleds: 'Sane',
-  tents: 'Stany',
-  clothing: 'Oblečenie',
-  navigation: 'Prístroje',
-};
-export const TERRAIN_NAMES: Record<Terrain, string> = {
-  coast: 'Pobrežie',
-  ice: 'Ľadová plošina',
-  mountain: 'Pohorie',
-  glacier: 'Ľadovec',
-};
-
-export const ERRORS: Record<CommandError, string> = {
-  game_over: 'Výprava sa už skončila.',
-  event_pending: 'Najprv treba rozhodnúť o udalosti.',
-  no_event: 'Niet o čom rozhodovať.',
-  option_unavailable: 'Táto možnosť teraz nie je dostupná.',
-  no_route: 'Tam známa cesta nevedie.',
-  impassable: 'Toto miesto je nepriechodné.',
-  moving: 'Dá sa len na bode trasy, nie medzi dvoma bodmi.',
-  no_materials: 'Na saniach chýba materiál na sklad.',
-  depot_exists: 'Tu už sklad stojí.',
-  at_base: 'Na základni sklad netreba.',
-  not_at_place: 'Výprava tu žiadny sklad nemá.',
-  not_enough: 'Toľko zásob tu nie je.',
-  over_capacity: 'Sane toľko neunesú.',
-  not_at_base: 'Ukončiť výpravu sa dá len na základni.',
-  invalid: 'Toto sa teraz nedá.',
-};
-export const SETUP_ERRORS: Record<SetupError, string> = {
-  crew: 'Vyber jedného človeka na každú rolu.',
-  budget: 'Prekročený rozpočet.',
-  sleds: 'Bez saní sa nedá vyraziť.',
-  materials: `Na stavbu základne treba aspoň ${gameData.balance.base.materials} kg materiálu.`,
-  site: 'Vyber miesto pristátia.',
-  amounts: 'Niektoré množstvo je mimo povoleného rozsahu.',
-};
-
-export const EVENTS: Record<EventId, { title: string; text: (member: string) => string }> = {
-  blizzard: {
-    title: 'Vánica',
-    text: () =>
-      'Vietor zosilnel tak, že nevidno predné psy. V stane je bezpečne, ale zásoby ubúdajú. Pochod vo vánici je pomalý, mrazivý a ľahko sa pri ňom stratí náklad.',
-  },
+export const EVENTS: Record<EventId, { title: string; text: string }> = {
   crevasse: {
-    title: 'Trhlina',
-    text: (m) =>
-      `Snehový most sa prepadol. ${m} visí na lane aj s časťou nákladu. Vyslobodiť sa dajú oboje, ale nemusí to vyjsť. Odrezaním nákladu je človek hneď v bezpečí.`,
+    title: 'Pozor, trhlina!',
+    text: 'Pred saňami sa otvorila hlboká puklina. Ako cez ňu?',
   },
-  sled_broken: {
-    title: 'Zlomená sanica',
-    text: () =>
-      'Opotrebované sane nevydržali. S náhradnými dielmi to pôjde rýchlo, bez nich sa dajú zviazať remeňmi. Dá sa ísť aj ďalej, len oveľa pomalšie.',
+  lostDog: {
+    title: 'Kde je Bruno?',
+    text: 'Jeden zo psov sa odviazal a zmizol za kopcom. Počuť ho štekať.',
   },
-  frostbite: {
-    title: 'Omrzliny',
-    text: (m) =>
-      `${m} si necíti prsty a líca má biele. Treba sa zahriať v stane, alebo riskovať trvalé následky.`,
+  sled: {
+    title: 'Praskla sanica',
+    text: 'Sane sa nakláňajú na jednu stranu. Treba s tým niečo urobiť.',
   },
-  lost_supplies: {
-    title: 'Stratený náklad',
-    text: () =>
-      'Povolil popruh a zo saní cestou spadla časť nákladu. Dá sa po vlastnej stope vrátiť, kým ju nezaveje.',
-  },
-  critical_condition: {
-    title: 'Vážny stav',
-    text: (m) => `${m} už ledva stojí. Bez oddychu a ošetrenia sa to zhorší.`,
-  },
-  dogs_exhausted: {
-    title: 'Vyčerpaný záprah',
-    text: () =>
-      'Psy si líhajú do postrojov. Pomôže oddych a krmivo. Druhá možnosť je utratiť najslabšie a nakŕmiť nimi ostatné.',
-  },
-  route_blocked: {
-    title: 'Cesta je zatarasená',
-    text: () =>
-      'Terén pred výpravou vyzerá inak, než ukazoval plán. Treba rozhodnúť, kadiaľ ďalej.',
-  },
+  fog: { title: 'Biela tma', text: 'Hmla je taká hustá, že nevidno ani predného psa.' },
 };
 
-export const OPTIONS: Record<OptionId, string> = {
-  shelter: 'Prečkať v stane',
-  push_on: 'Pokračovať',
-  rescue: 'Vytiahnuť človeka aj náklad',
-  cut_loose: 'Odrezať náklad',
-  repair_parts: 'Opraviť náhradnými dielmi',
-  improvise: 'Zviazať remeňmi',
-  warm_up: 'Zastaviť a zahriať sa',
-  search: 'Vrátiť sa po náklad',
-  leave: 'Nechať ho tak',
-  treat: 'Zastaviť a ošetrovať',
-  rest_dogs: 'Nechať psy oddýchnuť',
-  cull_dogs: 'Utratiť najslabšie psy',
-  detour: 'Ísť obchádzkou',
-  return: 'Vrátiť sa na základňu',
-  stay: 'Utáboriť sa a naplánovať inú trasu',
+const OPTION_TEXT: Record<OptionId, string> = {
+  careful: 'Postaviť snehový most',
+  jump: 'Preskočiť to!',
+  wait: 'Počkať',
+  hurry: 'Ísť hneď ďalej',
+};
+const SPECIAL: Partial<Record<`${EventId}:${OptionId}`, string>> = {
+  'lostDog:wait': 'Ísť ho hľadať',
+  'lostDog:hurry': 'Pískať a ísť, dobehne nás',
+  'sled:wait': 'Opraviť sane',
+  'sled:hurry': 'Ťahať ich takto',
+  'fog:wait': 'Počkať, kým sa zdvihne',
+  'fog:hurry': 'Ísť pomaly podľa kompasu',
+};
+export const optionText = (event: EventId, option: OptionId) =>
+  SPECIAL[`${event}:${option}`] ?? OPTION_TEXT[option];
+export const OPTION_COST: Record<OptionId, string> = {
+  careful: 'stojí to 1 deň',
+  jump: 'buď sa podarí, alebo stratíte 3 jedlá',
+  wait: 'stojí to 1 deň',
+  hurry: 'psy stratia 2 sily',
 };
 
-export const OUTCOMES: Record<Outcome, { title: string; text: string }> = {
-  full: {
-    title: 'Pól dosiahnutý, všetci doma',
-    text: 'Výprava stála na 90° južnej šírky a celá sa vrátila na základňu.',
+export const RESULTS: Record<NonNullable<State['result']>, { title: string; text: string }> = {
+  home: {
+    title: 'Sme doma!',
+    text: 'Pól je zdolaný a celá výprava sa vrátila. Loď už húka na privítanie.',
   },
-  incomplete: {
-    title: 'Návrat so stratami',
-    text: 'Časť výpravy sa vrátila. Nie všetci.',
+  cold: {
+    title: 'Záchrana dorazila',
+    text: 'Boli sme premrznutí na kosť, ale priatelia z lode nás našli. Všetci aj psy sú v poriadku.',
   },
-  partial: {
-    title: 'Bezpečný návrat bez pólu',
-    text: 'Pól ostal nedosiahnutý, ale všetci sú živí.',
-  },
-  defeat: {
-    title: 'Výprava zahynula',
-    text: 'Zo zápiskov, ktoré po nej ostali, sa dá zistiť, kde sa to zlomilo.',
+  night: {
+    title: 'Slnko zapadlo',
+    text: 'Začala sa polárna noc a loď po nás poslala záchranné sane. Všetci aj psy sú v poriadku.',
   },
 };
-
-const CAUSES: Record<string, string> = {
-  thirst: 'smäd',
-  hunger: 'hlad',
-  cold: 'zima',
-  injury: 'zranenia a vyčerpanie',
-};
-const placeName = (id: string | number | undefined) =>
-  id === 'base' ? 'na základni' : `v sklade ${id}`;
-
-type Params = LogEntry['params'];
-const LOG: Record<LogKey, (p: Params) => string> = {
-  landed: () => 'Výprava pristála na pobreží. Najprv treba postaviť základňu.',
-  base_ready: () => 'Základňa stojí. Dá sa vyraziť.',
-  departed: (p) => `Odchod zo základne s nákladom ${p.kg} kg.`,
-  arrived: (p) => `Výprava došla do cieľa trasy (${String(p.lat).replace('.', ',')}° j. š.).`,
-  depot_reached: (p) => `Výprava je pri sklade ${p.depot}.`,
-  depot_built: (p) => `Postavený sklad ${p.depot}.`,
-  stored: (p) => `Uložené ${placeName(p.depot)}: ${p.kg} kg.`,
-  taken: (p) => `Naložené ${placeName(p.depot)}: ${p.kg} kg.`,
-  base_reached: () => 'Výprava je na základni.',
-  pole_reached: (p) => `Južný pól, ${p.day}. deň výpravy. Teraz treba domov.`,
-  glacier_entered: () => 'Výprava vstúpila na ľadovec.',
-  rerouted: (p) => `Nový terén si vyžiadal obchádzku asi ${p.km} km.`,
-  exhausted: () => 'Posádka už nevládze, do rána sa táborí.',
-  storm_over: () => 'Vánica ustúpila.',
-  repaired: (p) => `Opravené: ${EQUIPMENT_NAMES[p.item as Equipment].toLowerCase()}.`,
-  dog_died: (p) => `Uhynul pes. Ostáva ich ${p.left}.`,
-  member_died: (p) =>
-    `${memberName(String(p.member))} zomiera. Príčina: ${CAUSES[String(p.cause)]}.`,
-  member_weak: (p) => `${memberName(String(p.member))} je na tom zle a potrebuje oddych.`,
-  low_food: (p) => `Potravín na saniach je na ${days(Number(p.days))}.`,
-  low_fuel: (p) => `Paliva na saniach je na ${days(Number(p.days))}. Bez neho nebude voda.`,
-  low_feed: (p) => `Krmiva na saniach je na ${days(Number(p.days))}.`,
-  season_late: () => 'Leto sa končí. Odteraz bude každý týždeň výrazne chladnejšie.',
-  day_summary: (p) =>
-    `${num(Number(p.km), 1)} km, ${p.temperature} °C, zdravie ${p.health}. Spotreba: jedlo ${num(Number(p.food), 1)}, palivo ${num(Number(p.fuel), 1)}, krmivo ${num(Number(p.feed), 1)} kg.`,
-  event: (p) =>
-    p.member
-      ? `${EVENTS[p.event as EventId].title}: ${memberName(String(p.member))}.`
-      : `${EVENTS[p.event as EventId].title}.`,
-  resolved: (p) =>
-    `${EVENTS[p.event as EventId].title}: ${OPTIONS[p.option as OptionId].toLowerCase()}.`,
-  rescue_ok: () => 'Záchrana sa podarila, náklad je späť na saniach.',
-  rescue_failed: (p) =>
-    `Lano nevydržalo. Stratených ${p.kg} kg nákladu, ${memberName(String(p.member))} má zranenia.`,
-  search_ok: () => 'Náklad sa našiel.',
-  search_failed: (p) => `Stopu zavialo. Stratených ${p.kg} kg.`,
-  finished: (p) => OUTCOMES[p.outcome as Outcome].title + '.',
-};
-export const logText = (entry: LogEntry) => LOG[entry.key](entry.params);
