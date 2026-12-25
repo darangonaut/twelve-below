@@ -1,4 +1,6 @@
-# 90° South
+# Dvanásty
+
+Predtým „90° South“; priečinok, balík a kľúč uloženia ostali `90-south`.
 
 Budovateľská stratégia: moderná polárna stanica a záhada pod ľadom. Low-poly 3D, plynulý čas s pauzou.
 Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.html` patrí k prvej a už neplatí.

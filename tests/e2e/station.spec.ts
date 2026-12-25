@@ -48,7 +48,7 @@ const grown = (s: Station) => {
 
 test('úvodná obrazovka vysvetlí hru, spustí ju a dá sa k nej vrátiť', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: '90° South' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dvanásty' })).toBeVisible();
   await expect(button(page, /Pokračovať/)).toHaveCount(0);
   await expect(page.locator('.how img')).toHaveCount(4);
   await page.screenshot({ path: 'test-results/uvod.png' });

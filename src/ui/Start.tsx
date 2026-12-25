@@ -35,7 +35,7 @@ export function Start({ images, saved, onContinue, onNew }: StartProps) {
   return (
     <main className="start">
       <div className="pitch">
-        <h1>90° South</h1>
+        <h1>Dvanásty</h1>
         <p className="lead">V marci 1958 tu zmizlo jedenásť ľudí.</p>
         <p>
           Nikto nenašiel telá, tábor ani jedinú správu. Postav na tom mieste polárnu stanicu,

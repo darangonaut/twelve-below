@@ -1,4 +1,4 @@
-# 90° South
+# Dvanásty
 
 Budovateľská stratégia o polárnej stanici. V marci 1958 tu zmizla výprava jedenástich ľudí.
 Nájdi ich, zisti, čo sa stalo pod ľadom, a priveď domov čo najviac z nich. Niekto z tvojej posádky ti v tom bráni. Jedna hra trvá 20 až 30 minút.
