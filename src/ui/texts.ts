@@ -14,6 +14,7 @@ import {
 import {
   crew,
   drillStop,
+  fuelUse,
   idleVehicle,
   power,
   ready,
@@ -32,7 +33,10 @@ export const BUILDINGS: Record<BuildingType, { name: string; text: string }> = {
     name: 'Heliport',
     text: `Každých ${RULES.supplyEvery} sekúnd sem priletí vrtuľník. Pokazený heliport prijme len polovicu nákladu.`,
   },
-  generator: { name: 'Generátor', text: 'Vyrába najviac energie, ale páli palivo.' },
+  generator: {
+    name: 'Generátor',
+    text: 'Vyrába najviac energie. Páli len toľko paliva, koľko nepokryjú turbíny.',
+  },
   turbine: { name: 'Veterná turbína', text: 'Energia bez paliva a bez obsluhy. V búrke stojí.' },
   workshop: { name: 'Dielňa', text: 'Priebežne opravuje opotrebenie všetkých budov.' },
   mast: {
@@ -368,6 +372,18 @@ export function threat(s: Station): Task | null {
         : 'Generátory stoja. Vypni, čo netreba, a objednaj palivo.',
       urgent,
     };
+  const use = fuelUse(s);
+  if (use > 0 && s.fuel / use < 45)
+    return {
+      title: 'Dochádza palivo',
+      text:
+        s.sites.dropEast === 'found'
+          ? 'Pošli vozidlo po zhodené palivo, na mape má zelenú značku.'
+          : winter
+            ? 'Vypni, čo netreba, alebo postav turbínu. Vysielač hľadá zhodené palivo v okolí.'
+            : 'Objednaj ho vrtuľníkom. Každá turbína navyše palivo šetrí.',
+      urgent,
+    };
   if (used > made && s.warmth < 90)
     return {
       title: 'Stanica chladne',
@@ -382,8 +398,7 @@ export function threat(s: Station): Task | null {
     };
   if (!winter && left < 120) {
     const missing = Math.ceil(used + winterExtra(s) - made);
-    const generators = s.buildings.filter((b) => b.type === 'generator' && b.on).length;
-    const fuel = Math.ceil(generators * RULES.burn * (RULES.winter + left) - s.fuel);
+    const fuel = Math.ceil(fuelUse(s) * left + fuelUse(s, winterExtra(s)) * RULES.winter - s.fuel);
     const needs = [
       missing > 0 && `energia +${missing} (turbína, generátor alebo niečo vypni)`,
       fuel > 0 && `palivo +${fuel}`,

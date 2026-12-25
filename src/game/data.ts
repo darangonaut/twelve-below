@@ -16,9 +16,9 @@ export const RULES = {
   collect: 8,
   analyse: 24,
   /** Všetky tri vrstvy spolu. */
-  drill: 1220,
+  drill: 1250,
   speed: 2,
-  /** Spotreba paliva jedného bežiaceho generátora za sekundu. */
+  /** Spotreba paliva jedného naplno vyťaženého generátora za sekundu. */
   burn: 0.18,
   stormLength: 22,
   /** Rozpätie pokoja medzi búrkami. */
@@ -47,9 +47,9 @@ export const RULES = {
 
 /** Čo si hráč objedná na ďalší let. */
 export const CARGO = {
-  material: { material: 27, fuel: 0 },
-  fuel: { material: 0, fuel: 35 },
-  both: { material: 14, fuel: 16 },
+  material: { material: 27, fuel: 8 },
+  fuel: { material: 0, fuel: 45 },
+  both: { material: 16, fuel: 24 },
 };
 export type Cargo = keyof typeof CARGO;
 

@@ -6,6 +6,7 @@ import {
   canSwitch,
   crew,
   flight,
+  fuelUse,
   power,
   repairCost,
   season,
@@ -40,13 +41,18 @@ function Stat({
 export function Stats({ s }: { s: Station }) {
   const { made, used } = power(s);
   const { free, total } = crew(s);
+  const use = fuelUse(s);
   return (
     <div className="stats">
       <Stat label="Materiál" value={String(Math.floor(s.material))}>
         <path d="M12 2l9 5v10l-9 5l-9-5V7z" fill="#e0b72e" />
         <path d="M3 7l9 5l9-5M12 12v10" stroke="#8a6b0f" strokeWidth="1.6" fill="none" />
       </Stat>
-      <Stat label="Palivo" value={String(Math.ceil(s.fuel))} bad={s.fuel < 12}>
+      <Stat
+        label={use > 0 && s.fuel > 0 ? `Palivo na ${clock(s.fuel / use)}` : 'Palivo'}
+        value={String(Math.ceil(s.fuel))}
+        bad={s.fuel < 12}
+      >
         <path d="M4 5h16v16H4z" fill="#48b3c4" />
         <path d="M7 2h7v3H7zM4 10h16M4 16h16" stroke="#17606e" strokeWidth="1.6" fill="#48b3c4" />
       </Stat>

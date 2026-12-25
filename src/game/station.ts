@@ -221,6 +221,16 @@ export function power(s: Station) {
   return { made, used, efficiency: used > made ? made / used : 1 };
 }
 
+/** Palivo za sekundu. Generátory pália len toľko, koľko nepokryjú turbíny. */
+export function fuelUse(s: Station, extra = 0): number {
+  const { made, used } = power(s);
+  const running = ready(s, 'generator');
+  const full = running * SPECS.generator.power;
+  const others = made - running * output(s, 'generator');
+  const load = Math.min(full, Math.max(0, used + extra - others));
+  return (load / SPECS.generator.power) * RULES.burn;
+}
+
 export function crew(s: Station) {
   const total =
     RULES.crew + ready(s, 'habitat') * HABITAT_CREW - (s.time < s.sick.until ? s.sick.people : 0);
@@ -496,9 +506,9 @@ export function searching(s: Station): SiteId | undefined {
   const known = SIGNALS.slice(0, s.layer > 0 ? SIGNALS.length : WAVE);
   const signal = known.find((id) => s.sites[id] === 'hidden');
   if (signal) return signal;
-  return DROPS.some((id) => s.sites[id] === 'found')
-    ? undefined
-    : DROPS.find((id) => s.sites[id] === 'hidden');
+  // Zo zásob najprv to, čoho má stanica menej.
+  const drops = s.fuel < s.material ? [...DROPS].reverse() : DROPS;
+  return drops.find((id) => s.sites[id] === 'hidden');
 }
 
 function research(s: Station, speed: number) {
@@ -566,7 +576,7 @@ export function tick(s: Station) {
 
   const { efficiency } = power(s);
   const speed = pace(s);
-  s.fuel = Math.max(0, s.fuel - ready(s, 'generator') * RULES.burn * STEP);
+  s.fuel = Math.max(0, s.fuel - fuelUse(s) * STEP);
   s.warmth = Math.min(
     100,
     s.warmth + (efficiency < 1 ? -(1 - efficiency) * RULES.cooling : RULES.warming) * STEP,

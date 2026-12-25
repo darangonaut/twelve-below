@@ -8,6 +8,7 @@ import {
   canRemove,
   crew,
   drillStop,
+  fuelUse,
   flight,
   newStation,
   output,
@@ -99,7 +100,13 @@ describe('teplo, palivo a zima', () => {
   it('generátor páli palivo a bez neho stanica vychladne až po evakuáciu', () => {
     const s = calm((x) => (x.fuel = 1));
     run(s, 5);
-    expect(s.fuel).toBeCloseTo(1 - 5 * RULES.burn, 1);
+    const use = fuelUse(s);
+    expect(use).toBeGreaterThan(0);
+    expect(use).toBeLessThan(RULES.burn);
+    expect(s.fuel).toBeCloseTo(1 - 5 * use, 2);
+    s.fuel = 0.01;
+    // Zima, aby palivo nedoviezol vrtuľník.
+    s.shift = RULES.summer;
     run(s, 5);
     expect([s.fuel, power(s).made]).toEqual([0, 0]);
     expect(s.warmth).toBeLessThan(100);
@@ -129,6 +136,35 @@ describe('teplo, palivo a zima', () => {
     expect(winter(1)).toBeLessThan(winter(0));
   });
 
+  it('turbíny šetria palivo a nečinný generátor nepáli nič', () => {
+    const s = calm();
+    const before = fuelUse(s);
+    const turbine = () =>
+      s.buildings.push({
+        id: s.nextId++,
+        type: 'turbine',
+        x: 0,
+        z: 0,
+        built: 1,
+        wear: 0,
+        on: true,
+      });
+    turbine();
+    expect(fuelUse(s)).toBeLessThan(before);
+    for (let i = 0; i < 5; i++) turbine();
+    expect(fuelUse(s)).toBe(0);
+  });
+
+  it('vysielač hľadá najprv zásoby, ktorých je menej', () => {
+    const s = calm((x) => {
+      for (const id of ['cache', 'wreck', 'shard'] as const) x.sites[id] = 'done';
+      x.fuel = 10;
+    });
+    expect(searching(s)).toBe('dropEast');
+    s.sites.dropEast = 'found';
+    expect(searching(s)).toBe('dropWest');
+  });
+
   it('vrtuľník privezie, čo sa objednalo; na pokazený heliport polovicu', () => {
     const delivered = (wear: number) => {
       const s = calm((x) => {
@@ -140,8 +176,8 @@ describe('teplo, palivo a zima', () => {
       run(s, 1);
       return [s.material - 500, s.fuel - 500];
     };
-    expect(delivered(0)).toEqual([0, 35]);
-    expect(delivered(1)).toEqual([0, 17.5]);
+    expect(delivered(0)).toEqual([0, CARGO.fuel.fuel]);
+    expect(delivered(1)).toEqual([0, CARGO.fuel.fuel / 2]);
   });
 });
 
