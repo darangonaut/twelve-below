@@ -106,7 +106,7 @@ test('vrt odhalí, čo leží pod ľadom', async ({ page }) => {
     s.fuel = 90;
   });
   await expect(page.getByText('Našli sme to')).toBeVisible({ timeout: 20_000 });
-  await page.waitForTimeout(4000);
+  await page.waitForTimeout(2500);
   await page.screenshot({ path: 'test-results/disc.png' });
   await expect(page.getByRole('heading', { name: 'Toto nepostavili ľudia' })).toBeVisible();
   await button(page, /Otvoriť ho/).click();
