@@ -32,7 +32,7 @@ export const MATERIALS = {
 type Paint = THREE.Material;
 const M = MATERIALS;
 
-class Kit {
+export class Kit {
   readonly group = new THREE.Group();
 
   add(geometry: THREE.BufferGeometry, material: Paint, x = 0, y = 0, z = 0) {

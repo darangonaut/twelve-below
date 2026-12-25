@@ -5,6 +5,8 @@ import {
   CARGO,
   CENTRE,
   EXPEDITION,
+  SUSPECTS,
+  TRAITS,
   PARKING,
   RULES,
   SIGNALS,
@@ -45,7 +47,6 @@ import { build, play, run } from '../bot';
 /** Pokojná stanica bez príhod a búrok, aby sa dalo merať jedno pravidlo. */
 const calm = (change: (s: Station) => void = () => {}) => {
   const s = newStation(1);
-  s.cards = [];
   s.eventAt = s.stormAt = 1e9;
   s.material = 500;
   s.fuel = 500;
@@ -366,7 +367,65 @@ describe('príbeh', () => {
     expect(s.trust).toBe(EXPEDITION - 1);
     s.cards = ['final'];
     decide(s, 0);
-    expect([s.over, ending(s).title]).toEqual(['home', 'Väčšina je doma']);
+    expect(s.cards).toEqual(['hold']);
+    expect(decide(s, 2)).toBe(false);
+    expect(decide(s, 0)).toBe(true);
+    expect([s.over, s.saved, ending(s).title]).toEqual(['home', 10, 'Väčšina je doma']);
+  });
+
+  it('dve stopy ukážu práve na jedného a správne obvinenie ho odhalí', () => {
+    for (const [index, traitor] of SUSPECTS.entries()) {
+      const both = SUSPECTS.filter((one) => TRAITS[traitor].every((t) => TRAITS[one].includes(t)));
+      expect(both).toEqual([traitor]);
+      const s = calm((x) => {
+        x.traitor = traitor;
+        x.cards = ['search', 'search', 'accuse'];
+      });
+      for (const choice of [0, 0, 0, 0]) decide(s, choice);
+      expect([s.traces, s.diary]).toEqual([2, ['trace1', 'trace2']]);
+      expect(s.cards).toEqual(['accuse']);
+      // Pátrači sa vrátia do práce.
+      s.sick.until = 0;
+      const wrong = structuredClone(s);
+      decide(s, index);
+      expect([s.exposed, s.cards, crew(s).total]).toEqual([true, ['brother'], 4]);
+      decide(wrong, (index + 1) % 3);
+      expect([wrong.exposed, wrong.cards, crew(wrong).total]).toEqual([false, ['wrong'], 3]);
+    }
+  });
+
+  it('koniec závisí od skorších rozhodnutí, voľná cesta je vždy', () => {
+    const hold = (change: (s: Station) => void) =>
+      calm((x) => {
+        x.cards = ['hold'];
+        x.trust = 9;
+        x.perks.shard = true;
+        change(x);
+      });
+    const alone = hold(() => {});
+    expect([0, 1, 2].map((i) => decide(alone, i))).toEqual([false, false, false]);
+    expect(decide(alone, 3)).toBe(true);
+    expect([alone.saved, alone.twelfth]).toEqual([4, 'lost']);
+    const ally = hold((x) => (x.perks.ally = true));
+    expect(decide(ally, 1)).toBe(true);
+    expect([ally.saved, ally.twelfth]).toEqual([9, 'swapped']);
+  });
+
+  it('odhalený spojenec opraví stanicu, neodhalený zradca ju rozbije a prezradí nás', () => {
+    const raid = (change: (s: Station) => void) => {
+      const s = calm((x) => {
+        x.cards = ['raid'];
+        x.order = 'pretend';
+        for (const b of x.buildings) b.wear = 0.5;
+        change(x);
+      });
+      decide(s, 0);
+      return s;
+    };
+    const ally = raid((x) => (x.exposed = x.perks.ally = true));
+    expect(ally.buildings.every((b) => b.wear === 0)).toBe(true);
+    const hidden = raid(() => {});
+    expect([hidden.order, ready(hidden, 'generator')]).toEqual(['caught', 0]);
   });
 
   it('dôvera neklesne pod nulu', () => {

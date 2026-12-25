@@ -2,6 +2,9 @@ import {
   BUILDABLE,
   CARGO,
   DROPS,
+  PLOT,
+  SUSPECTS,
+  type Suspect,
   STORY,
   HABITAT_CREW,
   LAYERS,
@@ -59,10 +62,13 @@ export type Perk =
   | 'plan'
   | 'propped'
   | 'eva'
-  | 'warned';
+  | 'warned'
+  | 'alert'
+  | 'ally'
+  | 'adam';
 
 export interface Station {
-  version: 6;
+  version: 7;
   rng: number;
   time: number;
   /** O koľko sekúnd skôr príde zima, než mala. */
@@ -82,6 +88,18 @@ export interface Station {
   diary: NoteId[];
   /** Koľko ľudí z výpravy nám verí. */
   trust: number;
+  /** Kto z posádky škodí, koľko stôp k nemu máme a či sme ho odhalili. */
+  traitor: Suspect;
+  traces: number;
+  exposed: boolean;
+  /** Ľudia, ktorí z posádky natrvalo odišli. */
+  gone: number;
+  /** Odpoveď ústavu; `caught` = predstieranú poslušnosť zradca vyzradil. */
+  order: null | 'refuse' | 'pretend' | 'public' | 'caught';
+  saved: number;
+  /** Čo sa pri ktorej karte rozhodlo, pre denník. */
+  choices: Partial<Record<CardId, number>>;
+  twelfth: null | 'out' | 'swapped' | 'stayed' | 'lost';
   drilled: number;
   /** Práve vŕtaná vrstva 0–2. */
   layer: number;
@@ -128,7 +146,7 @@ const building = (
 
 export function newStation(seed: number): Station {
   return {
-    version: 6,
+    version: 7,
     rng: seed,
     time: 0,
     shift: 0,
@@ -158,12 +176,20 @@ export function newStation(seed: number): Station {
     analysis: 0,
     diary: [],
     trust: 0,
+    traitor: SUSPECTS[seed % SUSPECTS.length]!,
+    traces: 0,
+    exposed: false,
+    gone: 0,
+    order: null,
+    saved: 0,
+    choices: {},
+    twelfth: null,
     drilled: 0,
     layer: 0,
     drilling: 'careful',
     stormAt: 95,
     tremors: 0,
-    cards: ['intro'],
+    cards: [],
     deck: [],
     eventAt: RULES.firstEvent,
     sick: { people: 0, until: 0 },
@@ -179,6 +205,9 @@ export function newStation(seed: number): Station {
       propped: false,
       eva: false,
       warned: false,
+      alert: false,
+      ally: false,
+      adam: false,
     },
     over: null,
     nextId: 4,
@@ -249,7 +278,10 @@ export function fuelUse(s: Station, extra = 0): number {
 
 export function crew(s: Station) {
   const total =
-    RULES.crew + ready(s, 'habitat') * HABITAT_CREW - (s.time < s.sick.until ? s.sick.people : 0);
+    RULES.crew +
+    ready(s, 'habitat') * HABITAT_CREW -
+    s.gone -
+    (s.time < s.sick.until ? s.sick.people : 0);
   const busy = s.buildings.reduce((sum, b) => sum + (b.on ? SPECS[b.type].staff : 0), 0);
   return { total, free: total - busy };
 }
@@ -497,7 +529,8 @@ function supplies(s: Station, before: number) {
   const landed = Math.floor(s.time / RULES.supplyEvery) > Math.floor(before / RULES.supplyEvery);
   if (landed && !season(s).winter) {
     // Na pokazený heliport sa dá vyložiť len polovica; nulou by sa hra mohla zaseknúť.
-    const share = ready(s, 'pad') ? 1 : 0.5;
+    const cut = s.order !== null && s.order !== 'pretend';
+    const share = (ready(s, 'pad') ? 1 : 0.5) * (cut ? 0.5 : 1);
     s.material += CARGO[s.cargo].material * share;
     s.fuel += CARGO[s.cargo].fuel * share;
   }
@@ -592,11 +625,16 @@ function drill(s: Station, speed: number) {
     return;
   }
   const step = Math.floor(s.drilled / RULES.tremorEvery);
-  if (step === Math.floor(before / RULES.tremorEvery)) return;
-  tremor(s);
-  const find = STORY[step - 1]!;
-  s.diary.push(find);
-  s.cards.push(find);
+  if (step > Math.floor(before / RULES.tremorEvery)) {
+    tremor(s);
+    const find = STORY[step - 1]!;
+    s.diary.push(find);
+    s.cards.push(find);
+  }
+  const half = Math.floor((s.drilled * 2) / RULES.tremorEvery);
+  if (half === Math.floor((before * 2) / RULES.tremorEvery)) return;
+  const twist = PLOT[half as keyof typeof PLOT];
+  if (twist) s.cards.push(twist);
 }
 
 /** Jeden krok simulácie dlhý `STEP`. Kým čaká rozhodnutie, čas stojí. */

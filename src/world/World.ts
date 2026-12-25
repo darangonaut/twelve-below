@@ -62,7 +62,7 @@ export class World {
   private readonly people: { model: THREE.Group; target: THREE.Vector2 }[] = [];
   private readonly chopper = helicopter();
   private readonly saucer = disc();
-  private readonly rescued = Array.from({ length: EXPEDITION }, person);
+  private readonly rescued = Array.from({ length: EXPEDITION + 1 }, person);
   private readonly shadowUnderIce: THREE.Mesh;
   private readonly snow: THREE.Points;
   private readonly smoke: THREE.InstancedMesh;
@@ -506,15 +506,16 @@ export class World {
   /** Zachránená výprava vychádza z telesa jeden po druhom a postaví sa pred neho. */
   private drawRescued(s: Station, seconds: number) {
     const { x, z } = this.shadowUnderIce.position;
+    const count = s.saved + (s.twelfth === 'out' || s.twelfth === 'swapped' ? 1 : 0);
     this.rescued.forEach((model, i) => {
-      const out = s.over === 'home' && i < s.trust;
+      const out = s.over === 'home' && i < count;
       if (!out) {
         model.visible = false;
         model.userData.walked = -i * 0.15;
         return;
       }
       const walked = (model.userData.walked = Math.min(1, model.userData.walked + seconds * 0.55));
-      const angle = Math.PI / 4 + (i - (s.trust - 1) / 2) * 0.19;
+      const angle = Math.PI / 4 + (i - (count - 1) / 2) * 0.19;
       const far = 1.5 + Math.max(0, walked) * (i % 2 ? 4.6 : 5.4);
       model.visible = walked > 0;
       model.position.set(
@@ -652,39 +653,4 @@ export class World {
       element.style.transform = `translate(${left}px, ${top}px) translate(-50%, -100%)`;
     }
   }
-}
-
-/** Obrázky budov do lišty, vykreslené z tých istých modelov. */
-export function thumbnails(types: readonly BuildingType[]): Record<string, string> {
-  const canvas = document.createElement('canvas');
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    alpha: true,
-    antialias: true,
-    preserveDrawingBuffer: true,
-  });
-  renderer.setSize(176, 132, false);
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
-  const result: Record<string, string> = {};
-  for (const type of types) {
-    const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight('#ffffff', '#8fb8ee', 2.4));
-    const sun = new THREE.DirectionalLight('#fff3df', 2.6);
-    sun.position.set(-3, 6, 5);
-    const model = buildingModel(type);
-    scene.add(sun, model);
-    const box = new THREE.Box3().setFromObject(model);
-    const middle = box.getCenter(new THREE.Vector3());
-    const size = box.getSize(new THREE.Vector3());
-    const half = Math.max(size.y * 0.5 + (size.x + size.z) * 0.18, (size.x + size.z) * 0.29);
-    Object.assign(camera, { left: -half * 1.333, right: half * 1.333, top: half, bottom: -half });
-    camera.position.set(middle.x + 20, middle.y + 17, middle.z + 20);
-    camera.lookAt(middle);
-    camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
-    result[type] = canvas.toDataURL();
-  }
-  renderer.dispose();
-  renderer.forceContextLoss();
-  return result;
 }

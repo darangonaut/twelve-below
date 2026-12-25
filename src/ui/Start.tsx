@@ -1,0 +1,72 @@
+import type { BuildingType } from '@/game/data';
+
+const STEPS: { image: BuildingType; title: string; text: string }[] = [
+  {
+    image: 'mast',
+    title: 'Pátraj',
+    text: 'Vysielač zachytí signál, vozidlo privezie nález a laboratórium ukáže, čo to je. Potom sa začne vŕtať.',
+  },
+  {
+    image: 'habitat',
+    title: 'Stavaj',
+    text: 'Klikni dole na budovu a potom na mapu. Každá niečo stojí: materiál, energiu alebo ľudí.',
+  },
+  {
+    image: 'generator',
+    title: 'Udrž teplo',
+    text: 'V zime vrtuľník nelieta a kúri sa viac. Keď teplo klesne na nulu, stanicu treba opustiť.',
+  },
+  {
+    image: 'drill',
+    title: 'Rozhoduj',
+    text: 'Pri rozhodnutí čas stojí. Komu uveríš a komu pomôžeš, zmení, kto sa na konci vráti.',
+  },
+];
+
+interface StartProps {
+  images: Record<string, string>;
+  /** Je čo dohrať. */
+  saved: boolean;
+  onContinue: () => void;
+  onNew: () => void;
+}
+
+export function Start({ images, saved, onContinue, onNew }: StartProps) {
+  return (
+    <main className="start">
+      <div className="pitch">
+        <h1>90° South</h1>
+        <p className="lead">V marci 1958 tu zmizlo jedenásť ľudí.</p>
+        <p>
+          Nikto nenašiel telá, tábor ani jedinú správu. Postav na tom mieste polárnu stanicu,
+          prevŕtaj sa ľadom a zisti, čo sa im stalo. Ak sa ešte dá, priveď ich domov.
+        </p>
+        <p>Dávaj si však pozor. Niekto z tvojej posádky nechce, aby sa ti to podarilo.</p>
+        <div className="go">
+          {saved && (
+            <button type="button" className="main" onClick={onContinue}>
+              Pokračovať
+            </button>
+          )}
+          <button type="button" className={saved ? '' : 'main'} onClick={onNew}>
+            Nová hra
+            {saved && <small>rozohraná sa zmaže</small>}
+          </button>
+        </div>
+      </div>
+      <section className="how" aria-label="Ako sa hrá">
+        {STEPS.map(({ image, title, text }) => (
+          <div key={title}>
+            {images[image] ? <img src={images[image]} alt="" /> : <span className="blank" />}
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </div>
+        ))}
+        <p className="controls">
+          Mapu posúvaš ťahaním a približuješ kolieskom. Medzerník je pauza. Hra trvá asi pol hodiny
+          a ukladá sa sama.
+        </p>
+      </section>
+    </main>
+  );
+}

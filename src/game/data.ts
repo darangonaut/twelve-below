@@ -147,7 +147,28 @@ export const STORY = [
   'door',
 ] as const;
 export type StoryId = (typeof STORY)[number];
-export type NoteId = FindId | StoryId;
+/** Zápletka medzi nálezmi: po nepárnych dvadsatinách vrtu. */
+export const PLOT = {
+  1: 'cut',
+  3: 'search',
+  5: 'search',
+  9: 'again',
+  11: 'accuse',
+  13: 'order',
+  15: 'raid',
+  17: 'whom',
+  19: 'hinge',
+} as const;
+/** Kto z posádky môže byť zradca a ktoré dve stopy na neho ukážu. Každá stopa vylúči práve jedného. */
+export const SUSPECTS = ['karol', 'nina', 'oskar'] as const;
+export type Suspect = (typeof SUSPECTS)[number];
+export type Trait = 'left' | 'night' | 'smoke';
+export const TRAITS: Record<Suspect, readonly [Trait, Trait]> = {
+  karol: ['left', 'night'],
+  nina: ['night', 'smoke'],
+  oskar: ['smoke', 'left'],
+};
+export type NoteId = FindId | StoryId | 'crew' | 'trace1' | 'trace2' | 'brother';
 /** Koľko ľudí malo výpravu z roku 1958. */
 export const EXPEDITION = 11;
 /** Hĺbka celého vrtu v metroch. */

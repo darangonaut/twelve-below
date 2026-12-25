@@ -1,4 +1,4 @@
-import { CARGO, EXPEDITION, RULES, type NoteId } from './data';
+import { CARGO, EXPEDITION, PLOT, RULES, SUSPECTS, type NoteId } from './data';
 import { random } from './random';
 import type { Station } from './station';
 
@@ -21,8 +21,10 @@ export const EVENTS = [
 export type CardId =
   | NoteId
   | (typeof EVENTS)[number]
-  /** Predely príbehu: úvod, prvá vrstva, plán tavenia, dutina a koniec. */
-  | 'intro'
+  /** Predely príbehu: prvá vrstva, plán tavenia, dutina a koniec. */
+  | (typeof PLOT)[keyof typeof PLOT]
+  | 'wrong'
+  | 'hold'
   | 'metal'
   | 'plan'
   | 'hollow'
@@ -31,6 +33,8 @@ export type CardId =
 interface Option {
   material?: number;
   fuel?: number;
+  /** Podmienka z predošlých rozhodnutí. */
+  need?: (s: Station) => boolean;
   apply?: (s: Station) => void;
 }
 
@@ -51,6 +55,36 @@ const trust = (people: number) => (s: Station) => {
   s.trust = Math.max(0, Math.min(EXPEDITION, s.trust + people));
 };
 
+const broken = (s: Station, ...types: Station['buildings'][number]['type'][]) => {
+  for (const b of s.buildings) if (types.includes(b.type) && b.built >= 1) b.wear = 1;
+};
+/** Zápis do denníka, ktorý sa hráčovi hneď ukáže. */
+const note = (s: Station, id: NoteId) => {
+  s.diary.push(id);
+  s.cards.unshift(id);
+};
+/** Prehľadanie nájde ďalšiu stopu; viac než dve ich nie je. */
+const trace = (s: Station) => {
+  if (s.traces >= 2) return;
+  s.traces++;
+  note(s, s.traces === 1 ? 'trace1' : 'trace2');
+};
+const accuse = (index: number) => (s: Station) => {
+  if (SUSPECTS[index] === s.traitor) {
+    s.exposed = true;
+    note(s, 'brother');
+  } else {
+    s.gone++;
+    s.cards.unshift('wrong');
+  }
+};
+/** Koniec záchrany: koľkí vyšli a čo sa stalo s dvanástym. */
+const rescue = (saved: (s: Station) => number, twelfth: Station['twelfth']) => (s: Station) => {
+  s.saved = saved(s);
+  s.twelfth = twelfth;
+  s.over = 'home';
+};
+
 /** `material` a `fuel` sú cena voľby. Každá karta má aspoň jednu voľbu zadarmo. */
 export const CARDS: Record<CardId, Option[]> = {
   cache: [{ apply: gain(25, 0) }, { apply: (s) => void (s.perks.maps = true) }],
@@ -69,7 +103,98 @@ export const CARDS: Record<CardId, Option[]> = {
     },
     {},
   ],
-  intro: [{}],
+  crew: [{}],
+  trace1: [{}],
+  trace2: [{}],
+  cut: [
+    { apply: (s) => (broken(s, 'mast'), note(s, 'crew')) },
+    {
+      apply: (s) => {
+        broken(s, 'mast');
+        s.perks.alert = true;
+        rest(2, 40)(s);
+        note(s, 'crew');
+      },
+    },
+  ],
+  search: [
+    {
+      apply: (s) => {
+        rest(2, 40)(s);
+        trace(s);
+      },
+    },
+    {},
+  ],
+  again: [
+    {
+      apply: (s) => {
+        broken(s, 'generator');
+        rest(2, 40)(s);
+        trace(s);
+      },
+    },
+    { apply: (s) => broken(s, 'generator') },
+  ],
+  accuse: [{ apply: accuse(0) }, { apply: accuse(1) }, { apply: accuse(2) }, {}],
+  wrong: [{}],
+  brother: [
+    { apply: (s) => void (s.perks.ally = true) },
+    {
+      apply: (s) => {
+        s.gone++;
+        s.material += 30;
+      },
+    },
+  ],
+  order: [
+    {
+      apply: (s) => {
+        s.order = 'refuse';
+        trust(1)(s);
+      },
+    },
+    {
+      apply: (s) => {
+        s.order = 'pretend';
+        s.material += 50;
+      },
+    },
+    {
+      apply: (s) => {
+        s.order = 'public';
+        s.parcels.push({ at: s.time + 30, material: 60, fuel: 40 });
+      },
+    },
+  ],
+  raid: [
+    {
+      apply: (s) => {
+        if (s.perks.ally) for (const b of s.buildings) b.wear = 0;
+        else if (!s.exposed) {
+          if (s.order === 'pretend') s.order = 'caught';
+          broken(s, 'drill');
+          if (!s.perks.alert) broken(s, 'generator');
+        }
+      },
+    },
+  ],
+  whom: [
+    { apply: trust(1) },
+    {
+      apply: (s) => {
+        s.perks.adam = true;
+        trust(-1)(s);
+      },
+    },
+  ],
+  hinge: [{}],
+  hold: [
+    { material: 40, need: (s) => !s.perks.shard, apply: rescue((s) => s.trust, 'out') },
+    { need: (s) => s.perks.ally, apply: rescue((s) => s.trust, 'swapped') },
+    { need: (s) => s.perks.adam, apply: rescue((s) => s.trust, 'stayed') },
+    { apply: rescue((s) => Math.floor(s.trust / 2), 'lost') },
+  ],
   glove: [{ apply: (s) => void (s.perks.eva = true) }, { apply: gain(30, 0) }],
   steps: [{ apply: trust(1) }, { apply: gain(30, 0) }],
   lamp: [{ fuel: 10, apply: trust(1) }, {}],
@@ -199,20 +324,23 @@ export const CARDS: Record<CardId, Option[]> = {
   ],
   tired: [{ apply: rest(3, 40) }, { material: 25 }],
   final: [
-    { apply: (s) => void (s.over = 'home') },
+    { apply: (s) => void s.cards.unshift('hold') },
     { apply: (s) => void (s.over = 'stay') },
     { apply: (s) => void (s.over = 'seal') },
   ],
 };
 
 export const affordable = (s: Station, option: Option) =>
-  s.material >= (option.material ?? 0) && s.fuel >= (option.fuel ?? 0);
+  (option.need?.(s) ?? true) &&
+  s.material >= (option.material ?? 0) &&
+  s.fuel >= (option.fuel ?? 0);
 
 export function decide(s: Station, index: number): boolean {
   const id = s.cards[0];
   const option = id && CARDS[id][index];
   if (!option || !affordable(s, option)) return false;
   s.cards.shift();
+  s.choices[id] = index;
   s.material -= option.material ?? 0;
   s.fuel -= option.fuel ?? 0;
   option.apply?.(s);

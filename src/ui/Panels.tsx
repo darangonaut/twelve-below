@@ -1,4 +1,7 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import type { NoteId } from '@/game/data';
+import { picture } from '@/world/pictures';
+import { Dialog } from './Dialog';
 import { CARDS as RULES_OF, affordable, type CardId } from '@/game/cards';
 import { CARGO, type Cargo, DEPTH, EXPEDITION, STORY } from '@/game/data';
 import {
@@ -22,6 +25,8 @@ import {
   cargoText,
   clock,
   contact,
+  NOTES,
+  say,
   trustText,
 } from './texts';
 
@@ -212,24 +217,10 @@ export function Detail({ s, building: b, ...on }: DetailProps) {
   );
 }
 
-function Dialog({ label, children }: { label: string; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => ref.current?.showModal(), []);
-  // Escape nesmie zavrieť kartu, ktorá čaká na rozhodnutie.
-  const keep = (event: { preventDefault: () => void }) => event.preventDefault();
-  return (
-    <dialog
-      ref={ref}
-      aria-label={label}
-      onCancel={keep}
-      onKeyDown={(e) => e.key === 'Escape' && keep(e)}
-    >
-      {children}
-    </dialog>
-  );
-}
+const isStory = (id: CardId) =>
+  ['final', 'hold', 'whom', 'order'].includes(id) || STORY.some((one) => one === id);
 
-const isStory = (id: CardId) => id === 'final' || STORY.some((one) => one === id);
+const isNote = (id: CardId): id is NoteId => id in NOTES;
 
 export function CardDialog({
   s,
@@ -240,9 +231,11 @@ export function CardDialog({
   id: CardId;
   onChoose: (index: number) => void;
 }) {
-  const { title, text, options } = CARDS[id];
+  const { options } = CARDS[id];
+  const [title, text] = [say(s, CARDS[id].title), say(s, CARDS[id].text)];
   return (
     <Dialog label={title}>
+      {isNote(id) && <img className="find" src={picture(s, id)} alt="" />}
       <h2>{title}</h2>
       <p>{text}</p>
       {contact(s) && isStory(id) && <p className="trust">{trustText(s)}</p>}
@@ -251,35 +244,15 @@ export function CardDialog({
           const can = affordable(s, rule);
           return (
             <button key={i} type="button" disabled={!can} onClick={() => onChoose(i)}>
-              {options[i]!.label}
+              {say(s, options[i]!.label)}
               <small>
-                {options[i]!.effect}
-                {!can && <b className="lack"> (na to nemáme)</b>}
+                {say(s, options[i]!.effect)}
+                {!can && (rule.need?.(s) ?? true) && <b className="lack"> (na to nemáme)</b>}
               </small>
             </button>
           );
         })}
       </div>
-    </Dialog>
-  );
-}
-
-export function NoteDialog({
-  title,
-  text,
-  onClose,
-}: {
-  title: string;
-  text: string;
-  onClose: () => void;
-}) {
-  return (
-    <Dialog label={title}>
-      <h2>{title}</h2>
-      <p>{text}</p>
-      <button type="button" className="main" onClick={onClose}>
-        Zavrieť denník
-      </button>
     </Dialog>
   );
 }
@@ -304,7 +277,7 @@ export function EndDialog({ s, onRestart }: { s: Station; onRestart: () => void 
           <dt>{s.over === 'home' ? 'Zachránení' : 'Hĺbka'}</dt>
           <dd>
             {s.over === 'home'
-              ? `${s.trust} z ${EXPEDITION}`
+              ? `${s.saved} z ${EXPEDITION}`
               : `${Math.floor(s.drilled * DEPTH)} m`}
           </dd>
         </div>

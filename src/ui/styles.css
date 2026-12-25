@@ -168,8 +168,7 @@ aside {
 aside > :not(.diary) {
   flex: none;
 }
-.task,
-.diary {
+.task {
   padding: 0.8rem 1.1rem 0.9rem;
 }
 .task small {
@@ -200,27 +199,31 @@ progress::-webkit-progress-value {
 progress::-moz-progress-bar {
   background: var(--yellow);
 }
-.diary {
-  flex: 0 1 auto;
-  min-height: 0;
-  overflow-y: auto;
+button.diary {
   display: grid;
-  grid-auto-rows: max-content;
-  gap: 4px;
+  grid-template-columns: 72px 1fr;
+  column-gap: 0.8rem;
+  align-items: center;
+  padding: 0.5rem 0.9rem 0.5rem 0.6rem;
+  text-align: left;
+  background: var(--panel);
 }
-.diary h3 small {
-  display: block;
-  font-size: 0.85rem;
-  color: #ffd84a;
+button.diary:hover:enabled {
+  background: #1d4273;
 }
+.diary img {
+  grid-row: 1 / span 3;
+  width: 72px;
+  height: 54px;
+  object-fit: contain;
+}
+.diary b {
+  font-size: 1.15rem;
+}
+.diary small,
 .trust {
   font-weight: 600;
   color: #ffd84a;
-}
-.diary button {
-  text-align: left;
-  min-height: 38px;
-  font-weight: 500;
 }
 
 footer {
@@ -346,6 +349,7 @@ dialog h2 {
   font-size: 1.8rem;
 }
 dialog p {
+  white-space: pre-line;
   margin: 0.7rem 0 1.3rem;
   font-size: 1.12rem;
   line-height: 1.5;
@@ -399,7 +403,11 @@ dialog p {
     margin: 0;
     line-height: 1.25;
   }
-  .diary {
+  button.diary {
+    grid-template-columns: auto auto 1fr;
+    padding: 0.4rem 0.8rem;
+  }
+  .diary img {
     display: none;
   }
   .message {
@@ -601,5 +609,184 @@ dd {
   }
   .message {
     top: 270px;
+  }
+}
+
+.start {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 30rem) minmax(0, 27rem);
+  justify-content: space-between;
+  align-content: center;
+  gap: 2rem;
+  padding: 2rem clamp(1.2rem, 5vw, 5rem);
+  background: linear-gradient(90deg, rgb(15 38 72 / 0.95) 36%, rgb(15 38 72 / 0.2) 66%);
+}
+.start h1 {
+  margin: 0;
+  font-size: clamp(3.4rem, 9vw, 6.6rem);
+  line-height: 0.9;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.start .lead {
+  margin-top: 1.4rem;
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #ffd84a;
+}
+.pitch p:not(.lead) {
+  margin-top: 0.8rem;
+  font-size: 1.12rem;
+  line-height: 1.45;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 1.6rem;
+}
+.go button {
+  min-height: 56px;
+  padding: 0.5rem 1.6rem;
+  font-size: 1.15rem;
+}
+.go small {
+  display: block;
+  font-size: 0.85rem;
+}
+.how {
+  align-self: center;
+  display: grid;
+  gap: 8px;
+}
+.how > * {
+  background: var(--panel);
+  border-radius: 10px;
+}
+.how div {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  column-gap: 0.9rem;
+  align-content: center;
+  padding: 0.6rem 1.1rem 0.7rem 0.6rem;
+}
+.how img,
+.how .blank {
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 92px;
+  height: 76px;
+  object-fit: contain;
+}
+.how h2 {
+  align-self: end;
+  font-size: 1.15rem;
+}
+.how p {
+  line-height: 1.35;
+}
+.how .controls {
+  padding: 0.7rem 1.1rem;
+}
+@media (max-width: 860px) {
+  .start {
+    grid-template-columns: minmax(0, 34rem);
+    justify-content: center;
+    align-content: start;
+    background: rgb(15 38 72 / 0.86);
+  }
+}
+
+dialog .find {
+  display: block;
+  width: calc(100% + 3.4rem);
+  height: 190px;
+  margin: -1.6rem -1.7rem 1rem;
+  padding: 10px;
+  object-fit: contain;
+  background: linear-gradient(#6f9fdc, #c4dcf7);
+}
+dialog.book {
+  width: min(940px, calc(100vw - 28px));
+  padding: 0;
+  overflow: hidden;
+  background: #edf4fd;
+  color: #14305a;
+}
+.leaf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: min(470px, calc(100dvh - 120px));
+}
+.plate {
+  display: grid;
+  place-items: center;
+  padding: 2.2rem;
+  background: linear-gradient(#5f92d6, #bfd9f6);
+  min-height: 0;
+}
+.plate img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.leaf article {
+  overflow-y: auto;
+  padding: 2.2rem 2.2rem 1rem;
+}
+.book h2 {
+  font-size: 2.1rem;
+  line-height: 1.1;
+}
+.book p {
+  margin: 0.9rem 0 0;
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+.book .chosen {
+  padding-top: 0.8rem;
+  border-top: 2px solid #b9d1ee;
+  font-size: 1.1rem;
+}
+.book nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.8rem 1rem;
+  background: var(--panel);
+  color: #fff;
+}
+.book nav button {
+  min-height: 46px;
+  padding: 0.3rem 1.2rem;
+}
+.book nav span {
+  min-width: 4rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.book nav .main {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .leaf {
+    grid-template-columns: 1fr;
+    grid-template-rows: 200px 1fr;
+    height: calc(100dvh - 150px);
+  }
+  .leaf article {
+    padding: 1.2rem 1.2rem 0.8rem;
+  }
+  .book h2 {
+    font-size: 1.6rem;
+  }
+  .book p {
+    font-size: 1.15rem;
+  }
+  .book nav button {
+    padding: 0.3rem 0.7rem;
   }
 }

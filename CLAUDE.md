@@ -14,6 +14,10 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
   pre nich prešli dva dni a hučanie je ich spomalený hlas. Nové texty s tým musia sedieť.
   `trust` = koľko ľudí nám verí, toľko ich na konci vyjde. Pred nálezom `knock` hra neprezradí, že niekto žije.
 - Po každej desatine vrtu príde nález zo `STORY`. Hra nemá mať dlhé čakanie bez príbehu.
+- Zápletka (`PLOT`, medzi nálezmi): zradca z posádky je v každej hre iný, dve stopy (`TRAITS`) ho určia jednoznačne.
+  Dvanásty dole je Adam, zradcov brat, ktorého poslal ústav v roku 2003 a drží dvere otvorené.
+  Koniec (`hold`) závisí od skorších volieb: kus kovu mimo siete, odpustenie zradcovi, dôvera Adamovi. Voľná cesta je vždy.
+- Každý zápis denníka má obrázok: nález z mapy z `models.ts`, ostatné sú scény v `src/world/pictures.ts`.
 - Rozhodnutia sú v `src/game/cards.ts`, ich texty v `src/ui/texts.ts`. Každá karta musí mať voľbu zadarmo
   a text musí presne sedieť s následkom.
 - Nikto nezomrie, prehra je evakuácia.

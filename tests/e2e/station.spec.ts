@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { NOTES } from '../../src/ui/texts';
 import { SITES } from '../../src/game/data';
 import { newStation, type Station } from '../../src/game/station';
 
@@ -23,6 +24,7 @@ async function resume(page: Page, change: (s: Station) => void) {
     if (!localStorage.getItem('90-south.stanica')) localStorage.setItem('90-south.stanica', data);
   }, JSON.stringify(s));
   await page.goto('/');
+  await button(page, /Pokračovať/).click();
   await expect(page.locator('.build img')).toHaveCount(9);
 }
 
@@ -43,6 +45,74 @@ const grown = (s: Station) => {
   add('turbine', 14, 19);
   add('workshop', 17, 17);
 };
+
+test('úvodná obrazovka vysvetlí hru, spustí ju a dá sa k nej vrátiť', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: '90° South' })).toBeVisible();
+  await expect(button(page, /Pokračovať/)).toHaveCount(0);
+  await expect(page.locator('.how img')).toHaveCount(4);
+  await page.screenshot({ path: 'test-results/uvod.png' });
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.screenshot({ path: 'test-results/uvod-mobil.png' });
+  await expect(button(page, /Nová hra/)).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await button(page, /Nová hra/).click();
+  await expect(page.getByText('Počúvaj okolie')).toBeVisible();
+  await button(page, /Úvod a pomoc/).click();
+  await button(page, /Pokračovať/).click();
+  await expect(page.getByText('Počúvaj okolie')).toBeVisible();
+});
+
+test('obrázky v denníku', async ({ page }) => {
+  const ids = Object.keys(NOTES) as (keyof typeof NOTES)[];
+  await resume(page, (s) => (s.diary = ids));
+  await button(page, /^Denník/).click();
+  const shots = [];
+  for (let i = ids.length; i > 0; i--) {
+    await expect(page.locator('.leaf img')).toBeVisible();
+    shots.push(await page.locator('.leaf img').getAttribute('src'));
+    if (i > 1) await button(page, /Predošlá/).click();
+  }
+  expect(new Set(shots).size).toBe(ids.length);
+  expect(errors).toEqual([]);
+  // Všetky naraz na jednom hárku, aby sa dali pozrieť.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setContent(
+    `<body style="margin:0;display:grid;grid-template-columns:repeat(6,1fr);background:#8fb6e6">${shots.map((src) => `<img width="100%" src="${src}">`).join('')}</body>`,
+  );
+  await page.screenshot({ path: 'test-results/obrazky.png' });
+  // Hárok nie je stránka hry, jeho chýbajúca ikona nevadí.
+  errors.length = 0;
+});
+
+test('zradcu odhalia dve stopy', async ({ page }) => {
+  await resume(page, (s) => {
+    grown(s);
+    s.traitor = 'nina';
+    s.traces = 1;
+    s.cards = ['search', 'accuse'];
+  });
+  await button(page, /Hľadať stopy/).click();
+  await expect(page.getByRole('heading', { name: 'Druhá stopa' })).toBeVisible();
+  await button(page, /Zapísať/).click();
+  await expect(page.locator('dialog')).toContainText('slúžil v noci a fajčí');
+  await page.screenshot({ path: 'test-results/zradca.png' });
+  await button(page, /^Nina/).click();
+  await expect(page.locator('dialog')).toContainText('povie Nina');
+  await button(page, /Odpustiť/).click();
+  await button(page, /^Denník/).click();
+  await expect(page.getByRole('heading', { name: 'Priznanie' })).toBeVisible();
+  await expect(page.locator('dialog')).toContainText('Rozhodli sme sa: Odpustiť');
+  await page.screenshot({ path: 'test-results/dennik.png' });
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('heading', { name: 'Druhá stopa' })).toBeVisible();
+  await button(page, /Ďalšia/).click();
+  await button(page, /Ďalšia/).click();
+  await expect(page.getByRole('heading', { name: 'Prázdna strana' })).toBeVisible();
+  await expect(button(page, /Ďalšia/)).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog')).toHaveCount(0);
+});
 
 test('postaví vysielač a pošle vozidlo za signálom', async ({ page }) => {
   await resume(page, (s) => (s.scan = 0.97));
@@ -115,14 +185,14 @@ test('vrt odhalí, čo leží pod ľadom', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Toto nepostavili ľudia' })).toBeVisible();
   await expect(page.locator('dialog')).toContainText('verí 11 z 11');
   await button(page, /Priviesť ich domov/).click();
+  await expect(page.getByRole('heading', { name: 'Kto podrží dvere?' })).toBeVisible();
+  await expect(button(page, /Dvere podrží Adam/)).toBeDisabled();
+  await button(page, /Zakliniť ich/).click();
   await page.waitForTimeout(5000);
   await page.screenshot({ path: 'test-results/domov.png' });
   await expect(page.getByRole('heading', { name: 'Všetci sú doma' })).toBeVisible();
   await expect(page.locator('dialog')).toContainText('11 z 11');
   await button(page, /Založiť novú/).click();
-  await expect(page.getByRole('heading', { name: 'Jedenásť ľudí a žiadna stopa' })).toBeVisible();
-  await page.screenshot({ path: 'test-results/uvod.png' });
-  await button(page, /Začať pátrať/).click();
   await expect(page.getByText('Počúvaj okolie')).toBeVisible();
 });
 
@@ -224,6 +294,7 @@ test('zima a chladnúca stanica', async ({ page }) => {
 test('hra prežije obnovenie stránky', async ({ page }) => {
   await resume(page, (s) => (s.material = 777));
   await page.reload();
+  await button(page, /Pokračovať/).click();
   await expect(page.locator('.stat').first()).toContainText('777');
 });
 

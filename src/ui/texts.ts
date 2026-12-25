@@ -8,6 +8,10 @@ import {
   SIGNALS,
   isDrop,
   type NoteId,
+  type Suspect,
+  type Trait,
+  TRAITS,
+  SUSPECTS,
   DEPTH,
   EXPEDITION,
   type SiteId,
@@ -78,7 +82,51 @@ export const MARKERS: Record<SiteId, string> = {
   dropEast: 'Zhodené palivo',
 };
 
-export const NOTES: Record<NoteId, { title: string; text: string }> = {
+/** Text, ktorý môže závisieť od toho, čo sa v hre stalo. */
+type Text = string | ((s: Station) => string);
+export const say = (s: Station, text: Text) => (typeof text === 'string' ? text : text(s));
+
+const NAMES: Record<Suspect, string> = { karol: 'Karol', nina: 'Nina', oskar: 'Oskar' };
+const traitor = (s: Station) => NAMES[s.traitor];
+const TRACES: Record<Trait, { find: string; short: string }> = {
+  left: {
+    find: 'Káble sú prestrihnuté zľava a kliešte nechali odtlačok naopak. Takto ich drží len ľavák.',
+    short: 'je ľavák',
+  },
+  night: {
+    find: 'Dvere si pamätajú každú kartu. O tretej ráno ich otvorila tá, ktorú má len nočná služba.',
+    short: 'slúžil v noci',
+  },
+  smoke: {
+    find: 'Za stenou je v snehu čerstvý ohorok. Kto tam stál, stál tam dlho a fajčil.',
+    short: 'fajčí',
+  },
+};
+const ROSTER: Record<Suspect, string> = {
+  karol: 'mechanik, ľavák, nefajčí, slúžil v noci',
+  nina: 'lekárka, praváčka, fajčí, slúžila v noci',
+  oskar: 'spojár, ľavák, fajčí, slúžil cez deň',
+};
+const known = (s: Station) =>
+  s.traces === 0
+    ? 'Nemáme ani jednu stopu.'
+    : `Vieme, že ten človek ${TRAITS[s.traitor]
+        .slice(0, s.traces)
+        .map((trait) => TRACES[trait].short)
+        .join(' a ')}.`;
+
+export const NOTES: Record<NoteId, { title: string; text: Text }> = {
+  crew: {
+    title: 'Traja podozriví',
+    text: `Von sa vtedy dostali len traja ľudia.\n${SUSPECTS.map((id) => `${NAMES[id]}: ${ROSTER[id]}`).join('\n')}`,
+  },
+  trace1: { title: 'Prvá stopa', text: (s) => TRACES[TRAITS[s.traitor][0]].find },
+  trace2: { title: 'Druhá stopa', text: (s) => TRACES[TRAITS[s.traitor][1]].find },
+  brother: {
+    title: 'Priznanie',
+    text: (s) =>
+      `„Áno, robím to pre ústav,“ povie ${traitor(s)}. „O tých ľuďoch vedia od začiatku. V roku 2003 poslali dole môjho brata Adama, aby dvere zavrel. Sľúbili, že mi ho vrátia, ak vás zastavím.“`,
+  },
   cache: {
     title: 'Debny z roku 1958',
     text: 'Zásoby stratenej výpravy, nedotknuté. V denníku vedúcej Ireny je posledná veta: „Ľad pod táborom v noci hučí. Zajtra ideme dole.“',
@@ -109,7 +157,7 @@ export const NOTES: Record<NoteId, { title: string; text: string }> = {
   },
   steps: {
     title: 'Schody',
-    text: 'Vedľa vrtu sú v ľade vysekané schody, široké akurát pre jedného. Stopy na nich vedú len dole. Je ich jedenásť párov.',
+    text: 'Vedľa vrtu sú v ľade vysekané schody, široké akurát pre jedného. Stopy na nich vedú len dole. Jedenásť párov a jeden navyše, z topánok, aké sa v roku 1958 ešte nerobili.',
   },
   lamp: {
     title: 'Lampa, ktorá svieti',
@@ -129,7 +177,7 @@ export const NOTES: Record<NoteId, { title: string; text: string }> = {
   },
   photo: {
     title: 'Kamera ich vidí',
-    text: 'Stoja v kruhu a pozerajú hore do nášho svetla. Nehýbu sa. Až na zábere z ďalšieho dňa má Irena ruku o kúsok vyššie. Zakrýva si oči.',
+    text: 'Stoja v kruhu a pozerajú hore do nášho svetla. Eva ich počíta tretíkrát. Na zozname je jedenásť mien, ale ľudí je dvanásť. Ten posledný stojí bokom a opiera sa o dvere.',
   },
   cable: {
     title: 'Prvá veta',
@@ -158,10 +206,11 @@ export const cargoText = (cargo: Cargo) => {
 };
 
 interface CardText {
-  title: string;
-  text: string;
-  options: { label: string; effect: string }[];
+  title: Text;
+  text: Text;
+  options: { label: Text; effect: Text }[];
 }
+export const NOTES_TOTAL = Object.keys(NOTES).length;
 const found = (id: NoteId) => ({ title: NOTES[id].title, text: NOTES[id].text });
 
 export const CARDS: Record<CardId, CardText> = {
@@ -186,7 +235,7 @@ export const CARDS: Record<CardId, CardText> = {
         label: 'Zapojiť ho do siete',
         effect: '+4 energie natrvalo, ale otrasy budú o polovicu silnejšie',
       },
-      { label: 'Zamknúť do olovenej skrine', effect: 'nič sa nezmení' },
+      { label: 'Zamknúť do olovenej skrine', effect: 'teraz nič, neskôr sa môže zísť' },
     ],
   },
   anomaly: {
@@ -297,10 +346,162 @@ export const CARDS: Record<CardId, CardText> = {
       { label: 'Zlepšiť ubytovanie', effect: '−25 materiálu' },
     ],
   },
-  intro: {
-    title: 'Jedenásť ľudí a žiadna stopa',
-    text: 'V marci 1958 tu zmizla celá výprava. Nikto nenašiel telá, tábor ani jedinú správu. Eva z našej posádky je vnučka ich radistu Antona. Nájdi ich, zisti, čo sa stalo, a ak sa ešte dá, priveď ich domov.',
-    options: [{ label: 'Začať pátrať', effect: 'najprv treba postaviť vysielač' }],
+  crew: {
+    ...found('crew'),
+    options: [{ label: 'Zapamätať si to', effect: 'nájdeš to aj v pátraní' }],
+  },
+  trace1: { ...found('trace1'), options: [{ label: 'Zapísať', effect: 'nájdeš to aj v pátraní' }] },
+  trace2: { ...found('trace2'), options: [{ label: 'Zapísať', effect: 'nájdeš to aj v pátraní' }] },
+  cut: {
+    title: 'Niekto prestrihol káble',
+    text: 'Vysielač v noci stíchol. Búrka to nebola, káble sú prestrihnuté a nahrávky zmazané. Najbližší ľudia sú stovky kilometrov odtiaľto. Urobil to niekto z nás.',
+    options: [
+      { label: 'Pátrať potichu', effect: 'vysielač treba opraviť' },
+      {
+        label: 'Povedať to všetkým',
+        effect:
+          'vysielač treba opraviť, na 40 sekúnd o 2 ľudí menej, ale ďalšia veľká sabotáž bude slabšia',
+      },
+    ],
+  },
+  search: {
+    title: 'Kto to robí?',
+    text: (s) => `${known(s)} Eva navrhuje prehľadať okolie vysielača skôr, než stopy zafúka.`,
+    options: [
+      { label: 'Hľadať stopy', effect: 'na 40 sekúnd o 2 ľudí menej, nájdeme ďalšiu stopu' },
+      { label: 'Nemáme na to ľudí', effect: 'nič sa nezmení' },
+    ],
+  },
+  again: {
+    title: 'Stalo sa to znova',
+    text: 'V generátoroch je piesok. Kto to urobil, vie presne, čo robí, a začína sa ponáhľať.',
+    options: [
+      {
+        label: 'Hľadať stopy',
+        effect: (s) =>
+          `generátory treba opraviť, na 40 sekúnd o 2 ľudí menej${s.traces < 2 ? ', nájdeme ďalšiu stopu' : ', novú stopu už nenájdeme'}`,
+      },
+      { label: 'Len to opraviť', effect: 'generátory treba opraviť' },
+    ],
+  },
+  accuse: {
+    title: 'Kto z nás to je?',
+    text: (s) =>
+      `Všetci sedia v jedálni a mlčia. ${known(s)} Ak sa pomýlime, odíde nevinný človek a zradca ostane.`,
+    options: [
+      { label: 'Karol', effect: ROSTER.karol },
+      { label: 'Nina', effect: ROSTER.nina },
+      { label: 'Oskar', effect: ROSTER.oskar },
+      { label: 'Neobviniť nikoho', effect: 'zradca ostane medzi nami' },
+    ],
+  },
+  wrong: {
+    title: 'Nebol to on ani ona',
+    text: 'Vrtuľník odviezol nevinného človeka. V tú istú noc zmizla z dielne ďalšia sada klieští. Ten, koho hľadáme, sa na nás ďalej usmieva pri raňajkách.',
+    options: [{ label: 'Pokračovať', effect: 'posádka má natrvalo o človeka menej' }],
+  },
+  brother: {
+    ...found('brother'),
+    options: [
+      { label: 'Odpustiť', effect: (s) => `${traitor(s)} ostane a bude nám pomáhať` },
+      {
+        label: 'Poslať preč',
+        effect: '+30 materiálu z ukrytých zásob, natrvalo o človeka menej',
+      },
+    ],
+  },
+  order: {
+    title: 'Rozkaz z ústavu',
+    text: 'Volá riaditeľ ústavu, ktorý nám platí lety. „Okamžite prestaňte vŕtať a dieru zasypte. Tí ľudia sú oficiálne mŕtvi a tak to ostane.“',
+    options: [
+      {
+        label: 'Odmietnuť',
+        effect: 'vrtuľník bude voziť polovicu, z výpravy nám uverí ďalší človek',
+      },
+      {
+        label: 'Sľúbiť to a vŕtať ďalej',
+        effect: (s) =>
+          s.exposed
+            ? '+50 materiálu, nemá nás kto prezradiť'
+            : '+50 materiálu, ale zradca medzi nami nás môže prezradiť',
+      },
+      {
+        label: 'Zverejniť nahrávku',
+        effect: 'vrtuľník bude voziť polovicu, okolité stanice pošlú 60 materiálu a 40 paliva',
+      },
+    ],
+  },
+  raid: {
+    title: (s) => (s.exposed ? 'Ticho v dielni' : 'Zradca udrel naplno'),
+    text: (s) =>
+      s.perks.ally
+        ? `${traitor(s)} celú noc nespí a ráno je na stanici opravená každá skrutka. „Dlžím vám to. A Adamovi tiež.“`
+        : s.exposed
+          ? 'Prvá noc bez strachu. Nikto nič neprestrihol a kuchár upiekol koláč.'
+          : s.order === 'pretend'
+            ? 'Ústav vie, že vŕtame ďalej. Niekto im to povedal a potom rozbil vrtnú vežu.'
+            : 'Niekto v noci rozbil vrtnú vežu. Na stene je kriedou napísané: „Prestaňte, kým sa dá.“',
+    options: [
+      {
+        label: 'Do práce',
+        effect: (s) =>
+          s.perks.ally
+            ? 'všetky budovy sú opravené'
+            : s.exposed
+              ? 'nič sa nepokazilo'
+              : `vrtnú vežu${s.perks.alert ? '' : ' aj generátory'} treba opraviť${s.order === 'pretend' ? ', vrtuľník bude voziť polovicu' : ''}`,
+      },
+    ],
+  },
+  whom: {
+    title: 'Komu veriť?',
+    text: (s) =>
+      `Irena píše: „Je tu cudzí muž. Zavrel nás tu, nepočúvajte ho.“ O minútu príde druhá správa: „Volám sa Adam. Ja tie dvere držím otvorené.“${s.exposed ? ` To meno už poznáme od niekoho iného.` : ''}`,
+    options: [
+      { label: 'Veriť Irene', effect: 'z výpravy nám uverí ďalší človek, Adam sa stiahne' },
+      { label: 'Veriť Adamovi', effect: 'jeden človek nám prestane veriť, Adam bude pri dverách' },
+    ],
+  },
+  hinge: {
+    title: 'Dvere niekto drží',
+    text: 'Teraz je to jasné. Dvere sa chcú zavrieť od roku 1958 a dvanásty muž ich podopiera vlastným ramenom. Keď pustí, zavrú sa. V závese chýba kus kovu, asi taký veľký ako ten, čo sme našli na začiatku.',
+    options: [
+      {
+        label: 'Rozumieme',
+        effect: (s) =>
+          s.perks.shard
+            ? 'ten kus je však zapojený v našej sieti'
+            : 'ten kus máme v olovenej skrini',
+      },
+    ],
+  },
+  hold: {
+    title: 'Kto podrží dvere?',
+    text: 'Výprava sa rozbehla k svetlu, no krídlo dverí sa hýbe. Niekto alebo niečo ich musí udržať, kým všetci prejdú.',
+    options: [
+      {
+        label: 'Zakliniť ich kusom kovu',
+        effect: (s) =>
+          s.perks.shard
+            ? 'nedá sa, kus kovu je zapojený v sieti'
+            : '−40 materiálu, vyjde každý, kto nám verí, aj Adam',
+      },
+      {
+        label: (s) => (s.perks.ally ? `Dvere podrží ${traitor(s)}` : 'Dvere podrží niekto z nás'),
+        effect: (s) =>
+          s.perks.ally
+            ? 'vyjde každý, kto nám verí, aj Adam, ale jeho miesto dole ostane obsadené'
+            : 'nedá sa, nikto nemá dôvod tam ostať',
+      },
+      {
+        label: 'Dvere podrží Adam',
+        effect: (s) =>
+          s.perks.adam
+            ? 'vyjde každý, kto nám verí, Adam ostane dole'
+            : 'nedá sa, Adamovi sme neverili',
+      },
+      { label: 'Len utekať', effect: 'vyjde polovica z tých, čo nám veria' },
+    ],
   },
   glove: {
     ...found('glove'),
@@ -433,9 +634,9 @@ export const CARDS: Record<CardId, CardText> = {
   },
   final: {
     title: 'Toto nepostavili ľudia',
-    text: 'Z ľadu sa vynoril trup bez jediného zvaru. V strede má dvere a za nimi stojí výprava z roku 1958. O pár minút sa dvere zavrú a znova sa už neotvoria.',
+    text: 'Z ľadu sa vynoril trup bez jediného zvaru. V strede má dvere a za nimi stojí výprava z roku 1958. O pár minút sa zavrú a znova sa už neotvoria.',
     options: [
-      { label: 'Priviesť ich domov', effect: 'von vyjde každý, kto nám verí' },
+      { label: 'Priviesť ich domov', effect: 'treba podržať dvere, kým vyjdú' },
       { label: 'Zísť za nimi', effect: 'dvere sa zavrú a my ostaneme s nimi' },
       { label: 'Zavrieť dvere', effect: 'ostanú dole a svet sa o nich nedozvie' },
     ],
@@ -458,26 +659,53 @@ export function ending(s: Station): { title: string; text: string } {
       title: 'Dvere ostali zavreté',
       text: 'Do hlásenia sme napísali, že je tam len skala. Hučanie prestalo v tú istú noc. Eva s nami odvtedy neprehovorila.',
     };
-  if (s.trust === EXPEDITION)
+  const { title, text } = home(s);
+  return { title, text: [text, twelfth(s), institute(s)].join(' ') };
+}
+
+function home({ saved }: Station) {
+  if (saved === EXPEDITION)
     return {
       title: 'Všetci sú doma',
-      text: 'Vyšli po schodoch všetci jedenásti a žmurkali do slnka. Anton sa Evy spýtal, či nevidela jeho dcéru, vraj má šesť rokov. „Čaká ťa,“ povedala Eva. „Má sedemdesiatštyri.“',
+      text: 'Vyšli všetci jedenásti a žmurkali do slnka. Anton sa Evy spýtal, či nevidela jeho dcéru, vraj má šesť rokov. „Čaká ťa,“ povedala Eva. „Má sedemdesiatštyri.“',
     };
-  if (s.trust >= 6)
+  if (saved >= 6)
     return {
       title: 'Väčšina je doma',
       text: 'Anton vyšiel prvý a Evu si pomýlil s jej babkou. Ostatní sa vo dverách zastavili. Neverili nám dosť, aby urobili posledný krok.',
     };
-  if (s.trust > 0)
+  if (saved > 0)
     return {
       title: 'Vyšlo ich len pár',
-      text: 'Tí, čo nám verili, prebehli von tesne pred koncom. Ostatní sa nás báli viac než tmy. Dvere sa zavreli a pod ľadom je ticho.',
+      text: 'Prebehli von tesne pred koncom a obzerali sa za tými, čo ostali.',
     };
   return {
-    title: 'Nikto nevyšiel',
-    text: 'Volali sme na nich, kým sa dvere nezavreli. Stáli a pozerali na nás ako na cudzích. Nikdy sme im nepovedali, kto sme.',
+    title: 'Z výpravy nevyšiel nikto',
+    text: 'Volali sme na nich, kým sa dvere nezavreli. Pozerali na nás ako na cudzích.',
   };
 }
+
+const twelfth = (s: Station) => {
+  switch (s.twelfth) {
+    case 'out':
+      return s.exposed
+        ? `Adam vyšiel posledný. ${s.perks.ally ? `${traitor(s)} má sivé vlasy a on stále dvadsaťpäť rokov.` : 'Prvé, čo chcel vedieť, bolo, kde je jeho rodina. Museli sme mu povedať, koho sme poslali preč.'}`
+        : `Adam vyšiel posledný a v dave hľadal známu tvár. Našiel ju. ${traitor(s)}. Až vtedy sme pochopili, kto strihal káble.`;
+    case 'swapped':
+      return `Na druhej strane dverí ostáva ${traitor(s)}. Adam chodí každé ráno k ľadu a klope.`;
+    case 'stayed':
+      return 'Adam držal dvere do poslednej chvíle a ostal dole sám.';
+    default:
+      return 'Dvere sa zavreli uprostred behu. Kto nestihol, ostal dole aj s Adamom.';
+  }
+};
+
+const institute = (s: Station) => {
+  if (s.order === 'public') return 'Celý svet to počúval naživo a ústav už nemal čo zatajiť.';
+  if (s.order === 'pretend')
+    return 'Ústav dostal hlásenie, že vrt je zasypaný. Zatiaľ nám to verí.';
+  return 'Vrtuľníky ústavu prileteli na druhý deň. Prišli neskoro.';
+};
 
 /** Kým sa dole nikto neozval, hra neprezradí, že je komu veriť. */
 export const contact = (s: Station) => s.diary.includes('knock');

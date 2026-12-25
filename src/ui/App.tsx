@@ -8,8 +8,6 @@ import {
   type BuildingType,
   isDrop,
   type NoteId,
-  STORY,
-  SIGNALS,
   type SiteId,
 } from '@/game/data';
 import {
@@ -28,14 +26,18 @@ import {
   unlocked,
   type Station,
 } from '@/game/station';
-import { World, thumbnails } from '@/world/World';
-import { CardDialog, Detail, EndDialog, Flight, Forecast, NoteDialog, Stats } from './Panels';
+import { World } from '@/world/World';
+import { thumbnails } from '@/world/snapshot';
+import { picture } from '@/world/pictures';
+import { Diary } from './Diary';
+import { CardDialog, Detail, EndDialog, Flight, Forecast, Stats } from './Panels';
 import { load, save } from './save';
+import { Start } from './Start';
 import {
   BUILDINGS,
   MARKERS,
   PLACE_PROBLEMS,
-  NOTES,
+  NOTES_TOTAL,
   task,
   threat,
   contact,
@@ -50,8 +52,11 @@ const SPEEDS = [
 /** Od tohto opotrebenia svieti pri budove značka. */
 const WORN = 0.6;
 
-/** Všetky zápisky: signály, anomália a nálezy z vrtu. */
-const CLUES = SIGNALS.length + 1 + STORY.length;
+/** Rozohraná a neskončená hra z minula. */
+const unfinished = () => {
+  const s = load();
+  return s !== null && s.over === null;
+};
 
 const fresh = () => newStation(crypto.getRandomValues(new Uint32Array(1))[0]!);
 const loadOnce = { station: null as Station | null };
@@ -71,6 +76,9 @@ export function App() {
   const [note, setNote] = useState<NoteId | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [ended, setEnded] = useState(false);
+  const [start, setStart] = useState(true);
+  const [saved, setSaved] = useState(unfinished);
+  const paused = useRef(true);
   const refresh = useCallback(() => redraw((n) => n + 1), []);
 
   const choose = useCallback(
@@ -90,7 +98,7 @@ export function App() {
       canvas: canvas.current!,
       station: () => station.current,
       onFrame: (seconds) => {
-        rest += reading.current ? 0 : seconds * speed.current;
+        rest += reading.current || paused.current ? 0 : seconds * speed.current;
         for (; rest >= STEP; rest -= STEP) tick(station.current);
         shown += seconds;
         if (shown > 0.15) {
@@ -101,6 +109,7 @@ export function App() {
       onTile: (x, z) => {
         const s = station.current;
         const type = tool.current;
+        if (paused.current) return;
         if (!type) {
           setSelected(buildingAt(s, x, z)?.id ?? null);
           return;
@@ -155,6 +164,7 @@ export function App() {
   const now = task(s);
   const building = s.buildings.find((b) => b.id === selected);
   const card = s.cards[0];
+  const pages = s.diary.filter((id) => !s.cards.includes(id));
   const finale = card === 'final';
   useEffect(() => {
     if (!finale) return;
@@ -186,6 +196,17 @@ export function App() {
     if (!repair(s, id)) setMessage('Na opravu chýba materiál.');
     refresh();
   };
+  const enter = () => {
+    paused.current = false;
+    setStart(false);
+  };
+  const menu = () => {
+    choose(null);
+    save(s);
+    paused.current = true;
+    setSaved(s.over === null);
+    setStart(true);
+  };
   const restart = () => {
     loadOnce.station = station.current = fresh();
     save(station.current);
@@ -202,203 +223,228 @@ export function App() {
       <div className={storm(s) ? 'blizzard on' : 'blizzard'} aria-hidden="true" />
       <div className={s.warmth < 50 ? 'frost on' : 'frost'} aria-hidden="true" />
 
-      {s.buildings
-        .filter((b) => b.wear >= WORN)
-        .map((b) => {
-          const { w, d } = SPECS[b.type];
-          return (
-            <button
-              key={b.id}
-              type="button"
-              className={b.wear >= 1 ? 'marker repair broken' : 'marker repair'}
-              ref={marker(`repair-${b.id}`, b.x + w / 2, b.z + d / 2, 3, false)}
-              onClick={() => fix(b.id)}
-              aria-label={`Opraviť: ${BUILDINGS[b.type].name}, ${repairCost(b)} materiálu`}
-            >
-              {b.wear >= 1 ? 'Pokazené' : 'Opraviť'}
-              <small>{repairCost(b)} mat.</small>
-            </button>
-          );
-        })}
-      {(Object.keys(PLACES) as SiteId[])
-        .filter(
-          (id) =>
-            s.sites[id] === 'found' &&
-            !(id === 'anomaly' && s.buildings.some((b) => b.type === 'drill')),
-        )
-        .map((id) => (
-          <button
-            key={id}
-            type="button"
-            className={isDrop(id) ? 'marker drop' : `marker ${id}`}
-            ref={marker(id, PLACES[id].x, PLACES[id].z)}
-            onClick={() => visit(id)}
-          >
-            {MARKERS[id]}
-            <small>
-              {id === 'anomaly'
-                ? 'čo o nej vieme'
-                : isDrop(id)
-                  ? `+${PLACES[id].material + PLACES[id].fuel}, poslať vozidlo`
-                  : 'poslať vozidlo'}
-            </small>
-          </button>
-        ))}
-
-      <header>
-        <Stats s={s} />
-        <div className="time">
-          <Forecast s={s} />
-          <div className="speed" role="group" aria-label="Rýchlosť hry">
-            {SPEEDS.map(({ value, label, icon }) => (
-              <button
-                key={value}
-                type="button"
-                aria-label={label}
-                title={label}
-                aria-pressed={pace === value}
-                onClick={() => {
-                  speed.current = value;
-                  refresh();
-                }}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d={icon} fill="currentColor" />
-                </svg>
-              </button>
-            ))}
-          </div>
-        </div>
-      </header>
-
-      <aside>
-        {danger && (
-          <section className="task urgent" role="status">
-            <h2>{danger.title}</h2>
-            <p>{danger.text}</p>
-          </section>
-        )}
-        <section className={danger ? 'task second' : 'task'}>
-          {now.step && <small>{now.step}</small>}
-          <h2>{now.title}</h2>
-          <p>{now.text}</p>
-          {now.progress !== undefined && <progress value={now.progress} aria-label={now.title} />}
-        </section>
-        <Flight
-          s={s}
-          onChange={(cargo) => {
-            s.cargo = cargo;
-            refresh();
+      {start ? (
+        <Start
+          images={images}
+          saved={saved}
+          onContinue={enter}
+          onNew={() => {
+            restart();
+            enter();
           }}
         />
-        {s.diary.length > 0 && (
-          <section className="diary">
-            <h3>
-              Pátranie: {s.diary.length} z {CLUES} stôp
-              {contact(s) && <small>{trustText(s)}</small>}
-            </h3>
-            {s.diary
-              .filter((id) => !s.cards.includes(id))
-              .reverse()
-              .map((id) => (
-                <button key={id} type="button" onClick={() => setNote(id)}>
-                  {NOTES[id].title}
-                </button>
-              ))}
-          </section>
-        )}
-      </aside>
-
-      {message && (
-        <p className="message" role="alert">
-          {message}
-        </p>
-      )}
-
-      <footer>
-        {building && !active ? (
-          <Detail
-            s={s}
-            building={building}
-            onRepair={() => fix(building.id)}
-            onToggle={() => {
-              toggle(s, building.id);
-              refresh();
-            }}
-            onRemove={() => {
-              remove(s, building.id);
-              setSelected(null);
-            }}
-            onDrilling={(mode) => {
-              s.drilling = mode;
-              refresh();
-            }}
-            onRestart={restart}
-            onClose={() => setSelected(null)}
-          />
-        ) : (
-          <div className="build" role="group" aria-label="Stavanie">
-            {BUILDABLE.map((type) => {
-              const { cost, staff, power: watts } = SPECS[type];
-              const locked = !unlocked(s, type);
+      ) : (
+        <>
+          {s.buildings
+            .filter((b) => b.wear >= WORN)
+            .map((b) => {
+              const { w, d } = SPECS[b.type];
               return (
                 <button
-                  key={type}
+                  key={b.id}
                   type="button"
-                  title={BUILDINGS[type].text}
-                  aria-pressed={active === type}
-                  disabled={
-                    locked || (active !== type && (s.material < cost || people.free < staff))
-                  }
-                  onClick={() => choose(active === type ? null : type)}
+                  className={b.wear >= 1 ? 'marker repair broken' : 'marker repair'}
+                  ref={marker(`repair-${b.id}`, b.x + w / 2, b.z + d / 2, 3, false)}
+                  onClick={() => fix(b.id)}
+                  aria-label={`Opraviť: ${BUILDINGS[b.type].name}, ${repairCost(b)} materiálu`}
                 >
-                  {images[type] ? <img src={images[type]} alt="" /> : <span className="blank" />}
-                  <b>{BUILDINGS[type].name}</b>
-                  <small>
-                    {locked ? (
-                      'zatiaľ netreba'
-                    ) : (
-                      <>
-                        <i className={s.material < cost ? 'lack' : ''}>{cost} mat.</i>{' '}
-                        <i>
-                          {watts > 0 ? '+' : '−'}
-                          {Math.abs(watts)} en.
-                        </i>{' '}
-                        {staff > 0 && (
-                          <i className={people.free < staff ? 'lack' : ''}>{staff} ľud.</i>
-                        )}
-                      </>
-                    )}
-                  </small>
+                  {b.wear >= 1 ? 'Pokazené' : 'Opraviť'}
+                  <small>{repairCost(b)} mat.</small>
                 </button>
               );
             })}
-          </div>
-        )}
-        {active && <p className="hint">{BUILDINGS[active].text} Klikni na mapu, kam má prísť.</p>}
-      </footer>
+          {(Object.keys(PLACES) as SiteId[])
+            .filter(
+              (id) =>
+                s.sites[id] === 'found' &&
+                !(id === 'anomaly' && s.buildings.some((b) => b.type === 'drill')),
+            )
+            .map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={isDrop(id) ? 'marker drop' : `marker ${id}`}
+                ref={marker(id, PLACES[id].x, PLACES[id].z)}
+                onClick={() => visit(id)}
+              >
+                {MARKERS[id]}
+                <small>
+                  {id === 'anomaly'
+                    ? 'čo o nej vieme'
+                    : isDrop(id)
+                      ? `+${PLACES[id].material + PLACES[id].fuel}, poslať vozidlo`
+                      : 'poslať vozidlo'}
+                </small>
+              </button>
+            ))}
 
-      {card && !note && (!finale || revealed) && (
-        <CardDialog
-          key={`${card}-${s.cards.length}`}
-          s={s}
-          id={card}
-          onChoose={(index) => {
-            decide(s, index);
-            if (card === 'anomaly' || card === 'plan')
-              world.current?.focus(PLACES.anomaly.x, PLACES.anomaly.z);
-            refresh();
-          }}
-        />
+          <header>
+            <Stats s={s} />
+            <div className="time">
+              <Forecast s={s} />
+              <div className="speed" role="group" aria-label="Rýchlosť hry">
+                {SPEEDS.map(({ value, label, icon }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-label={label}
+                    title={label}
+                    aria-pressed={pace === value}
+                    onClick={() => {
+                      speed.current = value;
+                      refresh();
+                    }}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={icon} fill="currentColor" />
+                    </svg>
+                  </button>
+                ))}
+                <button type="button" aria-label="Úvod a pomoc" title="Úvod a pomoc" onClick={menu}>
+                  <b aria-hidden="true">?</b>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <aside>
+            {danger && (
+              <section className="task urgent" role="status">
+                <h2>{danger.title}</h2>
+                <p>{danger.text}</p>
+              </section>
+            )}
+            <section className={danger ? 'task second' : 'task'}>
+              {now.step && <small>{now.step}</small>}
+              <h2>{now.title}</h2>
+              <p>{now.text}</p>
+              {now.progress !== undefined && (
+                <progress value={now.progress} aria-label={now.title} />
+              )}
+            </section>
+            <Flight
+              s={s}
+              onChange={(cargo) => {
+                s.cargo = cargo;
+                refresh();
+              }}
+            />
+            {s.diary.length > 0 && (
+              <button
+                type="button"
+                className="diary"
+                onClick={() => setNote(pages.at(-1) ?? null)}
+                disabled={pages.length === 0}
+              >
+                {pages.length > 0 && <img src={picture(s, pages.at(-1)!)} alt="" />}
+                <b>Denník</b>
+                <span>
+                  {pages.length} z {NOTES_TOTAL} zápisov
+                </span>
+                {contact(s) && <small>{trustText(s)}</small>}
+              </button>
+            )}
+          </aside>
+
+          {message && (
+            <p className="message" role="alert">
+              {message}
+            </p>
+          )}
+
+          <footer>
+            {building && !active ? (
+              <Detail
+                s={s}
+                building={building}
+                onRepair={() => fix(building.id)}
+                onToggle={() => {
+                  toggle(s, building.id);
+                  refresh();
+                }}
+                onRemove={() => {
+                  remove(s, building.id);
+                  setSelected(null);
+                }}
+                onDrilling={(mode) => {
+                  s.drilling = mode;
+                  refresh();
+                }}
+                onRestart={restart}
+                onClose={() => setSelected(null)}
+              />
+            ) : (
+              <div className="build" role="group" aria-label="Stavanie">
+                {BUILDABLE.map((type) => {
+                  const { cost, staff, power: watts } = SPECS[type];
+                  const locked = !unlocked(s, type);
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      title={BUILDINGS[type].text}
+                      aria-pressed={active === type}
+                      disabled={
+                        locked || (active !== type && (s.material < cost || people.free < staff))
+                      }
+                      onClick={() => choose(active === type ? null : type)}
+                    >
+                      {images[type] ? (
+                        <img src={images[type]} alt="" />
+                      ) : (
+                        <span className="blank" />
+                      )}
+                      <b>{BUILDINGS[type].name}</b>
+                      <small>
+                        {locked ? (
+                          'zatiaľ netreba'
+                        ) : (
+                          <>
+                            <i className={s.material < cost ? 'lack' : ''}>{cost} mat.</i>{' '}
+                            <i>
+                              {watts > 0 ? '+' : '−'}
+                              {Math.abs(watts)} en.
+                            </i>{' '}
+                            {staff > 0 && (
+                              <i className={people.free < staff ? 'lack' : ''}>{staff} ľud.</i>
+                            )}
+                          </>
+                        )}
+                      </small>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {active && (
+              <p className="hint">{BUILDINGS[active].text} Klikni na mapu, kam má prísť.</p>
+            )}
+          </footer>
+
+          {card && !note && (!finale || revealed) && (
+            <CardDialog
+              key={`${card}-${s.cards.length}`}
+              s={s}
+              id={card}
+              onChoose={(index) => {
+                decide(s, index);
+                if (card === 'anomaly' || card === 'plan')
+                  world.current?.focus(PLACES.anomaly.x, PLACES.anomaly.z);
+                refresh();
+              }}
+            />
+          )}
+          {note && (
+            <Diary
+              s={s}
+              pages={pages}
+              first={Math.max(0, pages.indexOf(note))}
+              onClose={() => setNote(null)}
+            />
+          )}
+          {s.over && (s.over !== 'home' || ended) && <EndDialog s={s} onRestart={restart} />}
+        </>
       )}
-      {note && (
-        <NoteDialog
-          title={NOTES[note].title}
-          text={NOTES[note].text}
-          onClose={() => setNote(null)}
-        />
-      )}
-      {s.over && (s.over !== 'home' || ended) && <EndDialog s={s} onRestart={restart} />}
     </div>
   );
 }
