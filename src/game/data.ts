@@ -16,7 +16,7 @@ export const RULES = {
   collect: 8,
   analyse: 24,
   /** Všetky tri vrstvy spolu. */
-  drill: 1250,
+  drill: 1275,
   speed: 2,
   /** Spotreba paliva jedného naplno vyťaženého generátora za sekundu. */
   burn: 0.18,
@@ -83,12 +83,12 @@ export const SPECS: Record<BuildingType, Spec> = {
   generator: { w: 2, d: 2, cost: 15, staff: 1, power: 6, build: 6 },
   turbine: { w: 2, d: 2, cost: 30, staff: 0, power: 3, build: 8 },
   mast: { w: 2, d: 2, cost: 20, staff: 1, power: -2, build: 8 },
-  lab: { w: 3, d: 3, cost: 30, staff: 2, power: -2, build: 10 },
+  lab: { w: 3, d: 3, cost: 30, staff: 1, power: -2, build: 10 },
   habitat: { w: 3, d: 2, cost: 20, staff: 0, power: -1, build: 8 },
   garage: { w: 3, d: 3, cost: 25, staff: 2, power: -1, build: 8 },
   workshop: { w: 2, d: 2, cost: 25, staff: 1, power: -1, build: 8 },
-  drill: { w: 3, d: 3, cost: 45, staff: 3, power: -4, build: 12 },
-  melter: { w: 2, d: 2, cost: 70, staff: 2, power: -6, build: 16 },
+  drill: { w: 3, d: 3, cost: 45, staff: 2, power: -4, build: 12 },
+  melter: { w: 2, d: 2, cost: 70, staff: 1, power: -5, build: 16 },
 };
 export const HABITAT_CREW = 4;
 export const BUILDABLE = [
@@ -102,6 +102,43 @@ export const BUILDABLE = [
   'drill',
   'melter',
 ] as const;
+/** Každá budova sa dá raz vylepšiť jedným z dvoch spôsobov, natrvalo. */
+export const UPGRADES = {
+  hq: ['command', 'insulated'],
+  pad: ['lights', 'bigger'],
+  generator: ['eco', 'turbo'],
+  turbine: ['stormproof', 'blades'],
+  mast: ['auto', 'reach'],
+  lab: ['auto', 'optics'],
+  habitat: ['floor', 'warm'],
+  garage: ['auto', 'engine'],
+  workshop: ['auto', 'spares'],
+  drill: ['auto', 'damper'],
+  melter: ['auto', 'saver'],
+} as const satisfies Record<BuildingType, readonly [string, string]>;
+export type UpgradeId = (typeof UPGRADES)[BuildingType][number];
+export const UPGRADE_COST: Record<UpgradeId, number> = {
+  command: 35,
+  insulated: 30,
+  lights: 35,
+  bigger: 30,
+  eco: 20,
+  turbo: 25,
+  stormproof: 15,
+  blades: 20,
+  auto: 25,
+  reach: 15,
+  optics: 15,
+  floor: 20,
+  warm: 20,
+  engine: 15,
+  spares: 20,
+  damper: 25,
+  saver: 25,
+};
+/** Koľko ľudí pridá poschodie ubytovne alebo rozšírené veliteľstvo. */
+export const EXTRA_CREW = 2;
+
 /** Oprava heliportu a veliteľstva sa počíta z tejto ceny, stavať sa nedajú. */
 export const REPAIR_BASE = 20;
 

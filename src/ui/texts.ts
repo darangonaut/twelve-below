@@ -11,6 +11,7 @@ import {
   type Suspect,
   type Trait,
   TRAITS,
+  type UpgradeId,
   SUSPECTS,
   DEPTH,
   EXPEDITION,
@@ -29,6 +30,7 @@ import {
   searching,
   storm,
   winterExtra,
+  upgraded,
   type PlaceProblem,
   type Station,
 } from '@/game/station';
@@ -68,6 +70,26 @@ export const PLACE_PROBLEMS: Record<PlaceProblem, string> = {
   taken: 'Toto miesto musí ostať voľné.',
   terrain: 'Tu je svah, stavať sa dá len na rovine.',
   anomaly: 'Toto patrí hneď vedľa anomálie.',
+};
+
+export const UPGRADES: Record<UpgradeId, { name: string; effect: string }> = {
+  command: { name: 'Lôžka navyše', effect: 'posádka má o 2 ľudí viac' },
+  insulated: { name: 'Hrubšie steny', effect: 'bez energie stanica chladne o polovicu pomalšie' },
+  lights: { name: 'Svetlá na pristátie', effect: 'vrtuľník lieta aj v zime, s polovicou nákladu' },
+  bigger: { name: 'Väčší sklad', effect: 'každý let privezie o 40 % viac' },
+  eco: { name: 'Úsporný motor', effect: 'spáli o polovicu menej paliva' },
+  turbo: { name: 'Silnejší motor', effect: '+3 energie, ale vie spáliť viac paliva' },
+  stormproof: { name: 'Odolné lopatky', effect: 'točí sa aj v búrke' },
+  blades: { name: 'Dlhšie lopatky', effect: '+2 energie' },
+  auto: { name: 'Automatika', effect: 'nepotrebuje žiadnych ľudí' },
+  reach: { name: 'Silnejší prijímač', effect: 'hľadá o 60 % rýchlejšie' },
+  optics: { name: 'Lepší mikroskop', effect: 'skúma o 60 % rýchlejšie' },
+  floor: { name: 'Ďalšie poschodie', effect: 'miesto pre 2 ľudí navyše' },
+  warm: { name: 'Tepelná izolácia', effect: 'v zime nepotrebuje viac energie' },
+  engine: { name: 'Rýchlejšie motory', effect: 'vozidlá jazdia o 60 % rýchlejšie' },
+  spares: { name: 'Sklad dielov', effect: 'všetky opravy stoja polovicu' },
+  damper: { name: 'Tlmiče', effect: 'otrasy sú o 40 % slabšie' },
+  saver: { name: 'Rekuperácia tepla', effect: 'potrebuje o 3 energie menej' },
 };
 
 export const MARKERS: Record<SiteId, string> = {
@@ -736,7 +758,7 @@ export function threat(s: Station): Task | null {
     return {
       title: 'Došlo palivo',
       text: winter
-        ? 'Generátory stoja a vrtuľník v zime nelieta. Vypni, čo netreba, a drž sa turbín.'
+        ? 'Generátory stoja. Vypni, čo netreba, a drž sa turbín.'
         : 'Generátory stoja. Vypni, čo netreba, a objednaj palivo.',
       urgent,
     };
@@ -748,33 +770,33 @@ export function threat(s: Station): Task | null {
         s.sites.dropEast === 'found'
           ? 'Pošli vozidlo po zhodené palivo, na mape má zelenú značku.'
           : winter
-            ? 'Vypni, čo netreba, alebo postav turbínu. Vysielač hľadá zhodené palivo v okolí.'
+            ? 'Vypni, čo netreba, postav turbínu alebo vylepši generátor. Vysielač hľadá zhodené palivo v okolí.'
             : 'Objednaj ho vrtuľníkom. Každá turbína navyše palivo šetrí.',
       urgent,
     };
   if (used > made && s.warmth < 90)
     return {
       title: 'Stanica chladne',
-      text: 'Chýba energia. Vypni niektorú budovu alebo pridaj zdroj.',
+      text: 'Chýba energia. Pridaj zdroj, vylepši ten, čo máš, alebo niečo vypni.',
       urgent,
     };
   if (crew(s).free < 0)
     return {
       title: 'Chýbajú ľudia',
-      text: 'Všetko ide pomalšie. Vypni niektorú budovu, uvoľníš tým posádku.',
+      text: 'Všetko ide pomalšie. Zautomatizuj niektorú budovu, vypni ju alebo pridaj postele.',
       urgent,
     };
   if (!winter && left < 120) {
     const missing = Math.ceil(used + winterExtra(s) - made);
     const fuel = Math.ceil(fuelUse(s) * left + fuelUse(s, winterExtra(s)) * RULES.winter - s.fuel);
     const needs = [
-      missing > 0 && `energia +${missing} (turbína, generátor alebo niečo vypni)`,
+      missing > 0 && `energia +${missing} (nový zdroj, vylepšenie alebo niečo vypni)`,
       fuel > 0 && `palivo +${fuel}`,
     ].filter(Boolean);
     if (needs.length > 0)
       return {
         title: 'Blíži sa zima',
-        text: `Vrtuľník v zime nelieta. Ešte treba: ${needs.join(', ')}.`,
+        text: `${upgraded(s, 'pad', 'lights') ? 'V zime príde len polovica nákladu.' : 'Vrtuľník v zime nelieta.'} Ešte treba: ${needs.join(', ')}.`,
         urgent,
       };
   }
@@ -831,7 +853,7 @@ function current(s: Station): Task {
         title: 'Treba viac ľudí',
         text: habitat
           ? 'Ubytovňa sa už stavia.'
-          : `${BUILDINGS[type].name} potrebuje ľudí: ${staff}. Postav ubytovňu alebo niečo vypni.`,
+          : `${BUILDINGS[type].name} potrebuje ľudí: ${staff}. Klikni na budovu a zautomatizuj ju, postav ubytovňu alebo niečo vypni.`,
         progress: habitat?.built,
       };
     }

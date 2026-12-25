@@ -456,6 +456,17 @@ export function helicopter(): THREE.Group {
   return k.done(rotor);
 }
 
+/** Žltá zástavka pri rohu vylepšenej budovy. */
+export function pennant(type: BuildingType): THREE.Group {
+  const k = new Kit();
+  const [x, z] = [(SPECS[type].w * TILE) / 2 + 0.1, (SPECS[type].d * TILE) / 2 + 0.1];
+  k.beam(M.grey, 0.05, [x, 0, z], [x, 2.3, z]);
+  k.box(M.yellow, 0.75, 0.45, 0.06, x - 0.4, 1.8, z);
+  const mark = k.done();
+  mark.name = 'pennant';
+  return mark;
+}
+
 export function person(): THREE.Group {
   const k = new Kit();
   k.box(M.dark, 0.13, 0.26, 0.15, 0, 0, 0.09);

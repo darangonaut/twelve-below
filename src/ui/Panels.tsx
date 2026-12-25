@@ -1,3 +1,6 @@
+import { UPGRADES as CHOICES, UPGRADE_COST, type UpgradeId } from '@/game/data';
+import { canUpgrade } from '@/game/station';
+import { UPGRADES } from './texts';
 import type { ReactNode } from 'react';
 import type { NoteId } from '@/game/data';
 import { picture } from '@/world/pictures';
@@ -139,6 +142,7 @@ interface DetailProps {
   s: Station;
   building: Building;
   onRepair: () => void;
+  onUpgrade: (upgrade: UpgradeId) => void;
   onToggle: () => void;
   onRemove: () => void;
   onDrilling: (mode: Station['drilling']) => void;
@@ -157,10 +161,35 @@ export function Detail({ s, building: b, ...on }: DetailProps) {
           {b.wear >= 1 ? (
             <b className="lack">Je pokazená.</b>
           ) : (
-            wear > 0 && `Opotrebenie ${wear} %.`
+            wear > 0 && `Opotrebenie ${wear} %. `
+          )}
+          {b.upgrade ? (
+            <b className="price">
+              {UPGRADES[b.upgrade].name}: {UPGRADES[b.upgrade].effect}.
+            </b>
+          ) : (
+            b.built >= 1 && 'Vylepšiť sa dá raz, vyber si jedno z dvoch.'
           )}
         </p>
       </div>
+      {b.built >= 1 && !b.upgrade && (
+        <div className="upgrades" role="group" aria-label="Vylepšenie, vyber jedno">
+          {CHOICES[b.type].map((id) => (
+            <button
+              key={id}
+              type="button"
+              disabled={!canUpgrade(s, b, id)}
+              onClick={() => on.onUpgrade(id)}
+            >
+              {UPGRADES[id].name}
+              <small>{UPGRADES[id].effect}</small>
+              <small className={s.material < UPGRADE_COST[id] ? 'lack' : 'price'}>
+                {UPGRADE_COST[id]} materiálu
+              </small>
+            </button>
+          ))}
+        </div>
+      )}
       {b.type === 'drill' && b.built >= 1 && (
         <div className="modes" role="group" aria-label="Rýchlosť vŕtania">
           <button
@@ -185,11 +214,11 @@ export function Detail({ s, building: b, ...on }: DetailProps) {
         <button
           type="button"
           className="main"
-          disabled={s.material < repairCost(b)}
+          disabled={s.material < repairCost(s, b)}
           onClick={on.onRepair}
         >
           Opraviť
-          <small>{repairCost(b)} materiálu</small>
+          <small>{repairCost(s, b)} materiálu</small>
         </button>
       )}
       {!fixed && b.type !== 'habitat' && b.built >= 1 && (

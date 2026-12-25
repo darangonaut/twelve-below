@@ -1,10 +1,11 @@
-import { DROPS, SIGNALS, type BuildingType } from '@/game/data';
+import { DROPS, SIGNALS, SPECS, UPGRADES, type BuildingType } from '@/game/data';
 import { CARDS, affordable, decide } from '@/game/cards';
 import { STEP } from '@/game/data';
 import {
   canSwitch,
   crew,
   drillStop,
+  improve,
   newStation,
   place,
   placeProblem,
@@ -30,7 +31,7 @@ export function build(s: Station, type: BuildingType): boolean {
   return false;
 }
 
-export type Style = 'careful' | 'average' | 'greedy' | 'full';
+export type Style = 'careful' | 'average' | 'greedy' | 'full' | 'lean';
 /** `careful` sa stará o stanicu, `greedy` len stavia a vŕta, `full` je `careful` s vrtom naplno,
  * `average` si problém všimne až po chvíli a nepotrebné budovy nevypína. */
 export function play(seed: number, style: Style, limit = 4000): Station {
@@ -53,6 +54,8 @@ export function play(seed: number, style: Style, limit = 4000): Station {
           'melter',
           'turbine',
         ];
+  // `lean` má jedinú ubytovňu a namiesto ďalších ľudí stavia automatiku.
+  if (style === 'lean') plan.splice(6, 1);
   if (style === 'full' || style === 'greedy') s.drilling = 'full';
   while (!s.over && s.time < limit) {
     while (s.cards.length > 0)
@@ -75,6 +78,15 @@ export function play(seed: number, style: Style, limit = 4000): Station {
         const short = power(s).efficiency < 1 && b.type === 'drill' && s.warmth < 50;
         if (b.on === (idle(b.type) || short) && canSwitch(s, b)) toggle(s, b.id);
       }
+    }
+    if (style === 'lean') {
+      const target = s.buildings.find((b) => b.built >= 1 && !b.upgrade && SPECS[b.type].staff > 0);
+      const [first, second] = target ? UPGRADES[target.type] : [];
+      if (target && s.material > 45) improve(s, target.id, first === 'auto' ? first : second!);
+    } else if (style === 'careful' || style === 'full') {
+      // Vylepšuje, čo príde, striedavo jedným aj druhým spôsobom.
+      const b = s.buildings.find((one) => one.built >= 1 && !one.upgrade);
+      if (b && s.material > 100) improve(s, b.id, UPGRADES[b.type][(seed + b.id) % 2]!);
     }
     if (plan[0] && build(s, plan[0])) plan.shift();
     // Prebytok ide do energie na ďalšiu zimu; `average` naň myslí, až keď má plný sklad.

@@ -13,6 +13,9 @@ import {
   SITES,
   SPECS,
   STEP,
+  UPGRADE_COST,
+  type BuildingType,
+  type UpgradeId,
 } from '@/game/data';
 import { buildable, driveable, height } from '@/game/ground';
 import {
@@ -21,6 +24,8 @@ import {
   crew,
   drillStop,
   fuelUse,
+  improve,
+  winterExtra,
   flight,
   newStation,
   nextFind,
@@ -75,6 +80,7 @@ describe('stavanie', () => {
     expect(build(s, 'lab')).toBe(false);
     s.material = 500;
     build(s, 'lab');
+    build(s, 'mast');
     expect(placeProblem(s, 'generator', 15, 15)).toBe('crew');
     expect(place(s, 'hq', 14, 24)).toBe(false);
   });
@@ -85,7 +91,7 @@ describe('stavanie', () => {
     run(s, SPECS.habitat.build + 1);
     const id = s.buildings.at(-1)!.id;
     expect(crew(s).total).toBe(8);
-    for (const type of ['lab', 'mast', 'mast'] as const) build(s, type);
+    for (const type of ['lab', 'mast', 'mast', 'mast'] as const) build(s, type);
     expect(canRemove(s, id)).toBe(false);
     run(s, SPECS.mast.build + 3);
     const before = s.material;
@@ -101,9 +107,8 @@ describe('stavanie', () => {
     const lab = s.buildings.at(-1)!;
     const before = [crew(s).free, power(s).used];
     expect(toggle(s, lab.id)).toBe(true);
-    expect([crew(s).free, power(s).used]).toEqual([before[0]! + 2, before[1]! - 2]);
-    build(s, 'mast');
-    build(s, 'mast');
+    expect([crew(s).free, power(s).used]).toEqual([before[0]! + SPECS.lab.staff, before[1]! - 2]);
+    for (let i = 0; i < 3; i++) build(s, 'mast');
     expect(toggle(s, lab.id)).toBe(false);
     expect(toggle(s, 1)).toBe(false);
   });
@@ -204,7 +209,7 @@ describe('opotrebenie', () => {
     expect(output(s, 'turbine')).toBe(0);
     const b = s.buildings.at(-1)!;
     expect(b.wear).toBeGreaterThan(0.1);
-    const [cost, before] = [repairCost(b), s.material];
+    const [cost, before] = [repairCost(s, b), s.material];
     expect(repair(s, b.id)).toBe(true);
     expect([b.wear, s.material]).toEqual([0, before - cost]);
     run(s, RULES.stormLength);
@@ -317,6 +322,55 @@ describe('upozornenie na zimu', () => {
         on: true,
       });
     expect(threat(s)).toBeNull();
+  });
+});
+
+describe('vylepšenia', () => {
+  const upgradedStation = (type: BuildingType, upgrade: UpgradeId) => {
+    const s = calm((x) => {
+      if (!x.buildings.some((b) => b.type === type))
+        x.buildings.push({ id: 50, type, x: 0, z: 0, built: 1, wear: 0, on: true });
+    });
+    const b = s.buildings.find((one) => one.type === type)!;
+    const before = { crew: crew(s), power: power(s), fuel: fuelUse(s), material: s.material };
+    expect(improve(s, b.id, upgrade)).toBe(true);
+    expect(s.material).toBe(before.material - UPGRADE_COST[upgrade]);
+    return { s, b, before };
+  };
+
+  it('budova sa dá vylepšiť raz a len svojím vylepšením', () => {
+    const { s, b } = upgradedStation('generator', 'eco');
+    expect(improve(s, b.id, 'turbo')).toBe(false);
+    expect(improve(s, 1, 'eco')).toBe(false);
+    s.material = 5;
+    expect(improve(s, 1, 'command')).toBe(false);
+  });
+
+  it('menia ľudí, energiu aj palivo tak, ako sľubujú', () => {
+    const auto = upgradedStation('lab', 'auto');
+    expect(crew(auto.s).free).toBe(auto.before.crew.free + SPECS.lab.staff);
+    const floor = upgradedStation('habitat', 'floor');
+    expect(crew(floor.s).total).toBe(floor.before.crew.total + 2);
+    const eco = upgradedStation('generator', 'eco');
+    expect(fuelUse(eco.s)).toBeCloseTo(eco.before.fuel / 2);
+    const turbo = upgradedStation('generator', 'turbo');
+    expect(power(turbo.s).made).toBe(turbo.before.power.made + 3);
+    expect(fuelUse(turbo.s)).toBeCloseTo(turbo.before.fuel);
+    const wind = upgradedStation('turbine', 'stormproof');
+    wind.s.stormAt = 0;
+    expect(output(wind.s, 'turbine', wind.b.upgrade)).toBeGreaterThan(0);
+    const warm = upgradedStation('habitat', 'warm');
+    expect(winterExtra(warm.s)).toBe(RULES.winterHeat);
+  });
+
+  it('osvetlený heliport prijme v zime polovicu nákladu', () => {
+    const { s } = upgradedStation('pad', 'lights');
+    s.shift = RULES.summer;
+    s.time = RULES.supplyEvery - 0.5;
+    const before = s.material;
+    expect(flight(s)).not.toBeNull();
+    run(s, 1);
+    expect(s.material).toBe(before + CARGO.material.material / 2);
   });
 });
 

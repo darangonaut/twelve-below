@@ -13,6 +13,7 @@ import {
 import {
   buildingAt,
   crew,
+  improve,
   newStation,
   place,
   placeProblem,
@@ -163,6 +164,13 @@ export function App() {
   const danger = threat(s);
   const now = task(s);
   const building = s.buildings.find((b) => b.id === selected);
+  /** Kým hráč nič nevylepšil, treba mu povedať, že sa to dá. */
+  const tip =
+    !building &&
+    !active &&
+    s.material >= 25 &&
+    s.buildings.length > 5 &&
+    s.buildings.every((b) => !b.upgrade);
   const card = s.cards[0];
   const pages = s.diary.filter((id) => !s.cards.includes(id));
   const finale = card === 'final';
@@ -246,10 +254,10 @@ export function App() {
                   className={b.wear >= 1 ? 'marker repair broken' : 'marker repair'}
                   ref={marker(`repair-${b.id}`, b.x + w / 2, b.z + d / 2, 3, false)}
                   onClick={() => fix(b.id)}
-                  aria-label={`Opraviť: ${BUILDINGS[b.type].name}, ${repairCost(b)} materiálu`}
+                  aria-label={`Opraviť: ${BUILDINGS[b.type].name}, ${repairCost(s, b)} materiálu`}
                 >
                   {b.wear >= 1 ? 'Pokazené' : 'Opraviť'}
-                  <small>{repairCost(b)} mat.</small>
+                  <small>{repairCost(s, b)} mat.</small>
                 </button>
               );
             })}
@@ -358,6 +366,10 @@ export function App() {
                 s={s}
                 building={building}
                 onRepair={() => fix(building.id)}
+                onUpgrade={(upgrade) => {
+                  improve(s, building.id, upgrade);
+                  refresh();
+                }}
                 onToggle={() => {
                   toggle(s, building.id);
                   refresh();
@@ -415,6 +427,11 @@ export function App() {
                   );
                 })}
               </div>
+            )}
+            {tip && (
+              <p className="hint">
+                Klikni na hotovú budovu a vylepši ju. Vždy si vyberieš jedno z dvoch.
+              </p>
             )}
             {active && (
               <p className="hint">{BUILDINGS[active].text} Klikni na mapu, kam má prísť.</p>

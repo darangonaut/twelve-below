@@ -356,6 +356,7 @@ export function tremor(s: Station) {
     s,
     RULES.tremorWear[s.drilling] *
       (s.perks.shard ? 1.5 : 1) *
+      (s.buildings.some((b) => b.upgrade === 'damper') ? 0.6 : 1) *
       (s.layer === 2 && !s.perks.propped ? 1.4 : 1),
   );
 }

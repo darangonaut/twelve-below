@@ -11,6 +11,8 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
   nováčik (`novice`, hrá ako človek pri prvej hre) majú vyhrať takmer vždy, bot, ktorý len vŕta, nikdy.
   Boti sú šikovnejší než ľudia: keď autor povie, že je hra ťažká, uber. Hra sa nesmie zaseknúť bez výhry aj prehry.
   Každá vyhratá hra má mať aspoň 20 minút herného času (želanie autora, stráži to test).
+- Každý nedostatok (ľudia, energia, palivo) musí mať viac riešení, nie len ubytovňu a generátor.
+  Slúžia na to vylepšenia `UPGRADES`: každá budova raz, jedno z dvoch. Test `lean` stráži, že stačí jedna ubytovňa.
 - Príbeh má päť častí: 3 signály → vrt po kov → ďalšie 3 signály → tavič → dutina a koniec. Vrstvu drží `layer`.
 - Cieľ hry: nájsť výpravu z roku 1958 a priviesť domov všetkých jedenásť. Dole ide čas asi 12 000× pomalšie,
   pre nich prešli dva dni a hučanie je ich spomalený hlas. Nové texty s tým musia sedieť.

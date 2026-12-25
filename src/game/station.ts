@@ -7,6 +7,10 @@ import {
   type Suspect,
   STORY,
   HABITAT_CREW,
+  EXTRA_CREW,
+  UPGRADES,
+  UPGRADE_COST,
+  type UpgradeId,
   LAYERS,
   MAP,
   PARKING,
@@ -39,6 +43,7 @@ export interface Building {
   /** Opotrebenie 0–1, pri 1 je budova pokazená. */
   wear: number;
   on: boolean;
+  upgrade?: UpgradeId;
 }
 
 export interface Vehicle {
@@ -219,6 +224,11 @@ export const working = (b: Building) => b.built >= 1 && b.on && b.wear < 1;
 export const ready = (s: Station, type: BuildingType) =>
   s.buildings.filter((b) => b.type === type && working(b)).length;
 
+/** Aspoň jedna pracujúca budova má toto vylepšenie. */
+export const upgraded = (s: Station, type: BuildingType, upgrade: UpgradeId) =>
+  s.buildings.some((b) => b.type === type && b.upgrade === upgrade && working(b));
+export const staffOf = (b: Building) => (b.upgrade === 'auto' ? 0 : SPECS[b.type].staff);
+
 export const storm = (s: Station) => s.time >= s.stormAt;
 
 /** Ročné obdobie a koľko sekúnd do jeho konca. */
@@ -232,33 +242,33 @@ export function season(s: Station): { winter: boolean; left: number; year: numbe
 }
 
 /** Kladné = vyrába, záporné = spotrebuje, podľa počasia a paliva. */
-export function output(s: Station, type: BuildingType): number {
+export function output(s: Station, type: BuildingType, upgrade?: UpgradeId): number {
   const base = SPECS[type].power;
-  if (type === 'generator') return s.fuel > 0 ? base : 0;
-  // Turbínu treba v búrke zastaviť, inak by sa rozletela.
-  if (type === 'turbine') return storm(s) ? 0 : base;
-  if (type === 'hq' || type === 'habitat') {
-    // Každá ďalšia zima je tuhšia, preto sa vŕtanie nedá odkladať donekonečna.
-    const { winter, year } = season(s);
-    return (
-      base - (winter ? RULES.winterHeat + year - (s.perks.stoves ? 1 : 0) : 0) - (storm(s) ? 1 : 0)
-    );
-  }
-  return base;
+  if (type === 'generator') return s.fuel > 0 ? base + (upgrade === 'turbo' ? 3 : 0) : 0;
+  // Bežnú turbínu treba v búrke zastaviť, inak by sa rozletela.
+  if (type === 'turbine')
+    return storm(s) && upgrade !== 'stormproof' ? 0 : base + (upgrade === 'blades' ? 2 : 0);
+  if (type === 'hq' || type === 'habitat')
+    return base - (season(s).winter ? heating(s, upgrade) : 0) - (storm(s) ? 1 : 0);
+  return base + (upgrade === 'saver' ? 3 : 0);
 }
+
+/** Zimné kúrenie jednej budovy. Každá ďalšia zima je tuhšia, vŕtanie sa nedá odkladať donekonečna. */
+const heating = (s: Station, upgrade?: UpgradeId) =>
+  upgrade === 'warm' ? 0 : RULES.winterHeat + season(s).year - (s.perks.stoves ? 1 : 0);
 
 /** O koľko energie viac si kúrenie vypýta v najbližšej zime. */
 export const winterExtra = (s: Station) =>
-  (RULES.winterHeat + season(s).year - (s.perks.stoves ? 1 : 0)) *
-  s.buildings.filter((b) => b.on && b.built >= 1 && (b.type === 'hq' || b.type === 'habitat'))
-    .length;
+  s.buildings
+    .filter((b) => b.on && b.built >= 1 && (b.type === 'hq' || b.type === 'habitat'))
+    .reduce((sum, b) => sum + heating(s, b.upgrade), 0);
 
 export function power(s: Station) {
   let made = s.perks.shard ? 4 : 0;
   let used = 0;
   for (const b of s.buildings) {
     if (!working(b)) continue;
-    const p = output(s, b.type);
+    const p = output(s, b.type, b.upgrade);
     if (p > 0) made += p;
     else used -= p;
   }
@@ -269,20 +279,27 @@ export function power(s: Station) {
 /** Palivo za sekundu. Generátory pália len toľko, koľko nepokryjú turbíny. */
 export function fuelUse(s: Station, extra = 0): number {
   const { made, used } = power(s);
-  const running = ready(s, 'generator');
-  const full = running * SPECS.generator.power;
-  const others = made - running * output(s, 'generator');
-  const load = Math.min(full, Math.max(0, used + extra - others));
-  return (load / SPECS.generator.power) * RULES.burn;
+  const running = s.buildings.filter((b) => b.type === 'generator' && working(b));
+  const full = running.reduce((sum, b) => sum + output(s, b.type, b.upgrade), 0);
+  if (full === 0) return 0;
+  const load = Math.min(full, Math.max(0, used + extra - (made - full))) / full;
+  return running.reduce((sum, b) => {
+    const share = output(s, b.type, b.upgrade) / SPECS.generator.power;
+    return sum + load * share * RULES.burn * (b.upgrade === 'eco' ? 0.5 : 1);
+  }, 0);
 }
+
+/** Koľko ľudí v budove býva navyše. */
+const beds = (b: Building) =>
+  (b.type === 'habitat' ? HABITAT_CREW : 0) +
+  (b.upgrade === 'floor' || b.upgrade === 'command' ? EXTRA_CREW : 0);
 
 export function crew(s: Station) {
   const total =
-    RULES.crew +
-    ready(s, 'habitat') * HABITAT_CREW -
+    s.buildings.reduce<number>((sum, b) => sum + (working(b) ? beds(b) : 0), RULES.crew) -
     s.gone -
     (s.time < s.sick.until ? s.sick.people : 0);
-  const busy = s.buildings.reduce((sum, b) => sum + (b.on ? SPECS[b.type].staff : 0), 0);
+  const busy = s.buildings.reduce((sum, b) => sum + (b.on ? staffOf(b) : 0), 0);
   return { total, free: total - busy };
 }
 
@@ -295,13 +312,28 @@ export function pace(s: Station): number {
 
 export const solved = (s: Station) => s.drilled >= 1;
 
-export const repairCost = (b: Building) =>
-  Math.ceil((SPECS[b.type].cost || REPAIR_BASE) * b.wear * 0.4);
+export const repairCost = (s: Station, b: Building) =>
+  Math.ceil(
+    (SPECS[b.type].cost || REPAIR_BASE) * b.wear * (upgraded(s, 'workshop', 'spares') ? 0.2 : 0.4),
+  );
 export function repair(s: Station, id: number): boolean {
   const b = s.buildings.find((one) => one.id === id);
-  if (!b || b.wear === 0 || s.material < repairCost(b)) return false;
-  s.material -= repairCost(b);
+  if (!b || b.wear === 0 || s.material < repairCost(s, b)) return false;
+  s.material -= repairCost(s, b);
   b.wear = 0;
+  return true;
+}
+
+export const canUpgrade = (s: Station, b: Building, upgrade: UpgradeId) =>
+  b.built >= 1 &&
+  !b.upgrade &&
+  UPGRADES[b.type].some((one) => one === upgrade) &&
+  s.material >= UPGRADE_COST[upgrade];
+export function improve(s: Station, id: number, upgrade: UpgradeId): boolean {
+  const b = s.buildings.find((one) => one.id === id);
+  if (!b || !canUpgrade(s, b, upgrade)) return false;
+  s.material -= UPGRADE_COST[upgrade];
+  b.upgrade = upgrade;
   return true;
 }
 
@@ -309,7 +341,7 @@ export function repair(s: Station, id: number): boolean {
 export const canSwitch = (s: Station, b: Building) =>
   b.built >= 1 &&
   !['hq', 'pad', 'habitat'].includes(b.type) &&
-  (b.on || crew(s).free >= SPECS[b.type].staff);
+  (b.on || crew(s).free >= staffOf(b));
 export function toggle(s: Station, id: number): boolean {
   const b = s.buildings.find((one) => one.id === id);
   if (!b || !canSwitch(s, b)) return false;
@@ -365,7 +397,7 @@ export function canRemove(s: Station, id: number): boolean {
   const b = s.buildings.find((one) => one.id === id);
   if (!b || b.type === 'hq' || b.type === 'pad') return false;
   if (b.built < 1) return true;
-  if (b.type === 'habitat') return !working(b) || crew(s).free >= HABITAT_CREW;
+  if (b.type === 'habitat') return !working(b) || crew(s).free >= beds(b);
   return b.type !== 'garage' || s.vehicles.at(-1)!.mode === 'idle';
 }
 
@@ -479,7 +511,8 @@ function drive(s: Station, v: Vehicle) {
   const target = v.path[0];
   if (target) {
     const left = distance(v.x, v.z, ...target);
-    const move = RULES.speed * (storm(s) ? 0.5 : 1) * STEP;
+    const move =
+      RULES.speed * (upgraded(s, 'garage', 'engine') ? 1.6 : 1) * (storm(s) ? 0.5 : 1) * STEP;
     if (left <= move) {
       [v.x, v.z] = target;
       v.path.shift();
@@ -506,6 +539,7 @@ function drive(s: Station, v: Vehicle) {
 /** Najbližší prílet, alebo null, keď vrtuľník nelieta. */
 export function flight(s: Station): number | null {
   const left = RULES.supplyEvery - (s.time % RULES.supplyEvery);
+  if (upgraded(s, 'pad', 'lights')) return left;
   const { winter, left: days } = season(s);
   return winter || left >= days ? null : left;
 }
@@ -525,12 +559,19 @@ function weather(s: Station) {
   s.stormAt = s.time + between(s, season(s).winter ? RULES.calmWinter : RULES.calmSummer);
 }
 
+/** V zime pristane vrtuľník len na osvetlenom heliporte. */
+export const flies = (s: Station) => !season(s).winter || upgraded(s, 'pad', 'lights');
+
 function supplies(s: Station, before: number) {
   const landed = Math.floor(s.time / RULES.supplyEvery) > Math.floor(before / RULES.supplyEvery);
-  if (landed && !season(s).winter) {
+  if (landed && flies(s)) {
     // Na pokazený heliport sa dá vyložiť len polovica; nulou by sa hra mohla zaseknúť.
     const cut = s.order !== null && s.order !== 'pretend';
-    const share = (ready(s, 'pad') ? 1 : 0.5) * (cut ? 0.5 : 1);
+    const share =
+      (ready(s, 'pad') ? 1 : 0.5) *
+      (cut ? 0.5 : 1) *
+      (season(s).winter ? 0.5 : 1) *
+      (upgraded(s, 'pad', 'bigger') ? 1.4 : 1);
     s.material += CARGO[s.cargo].material * share;
     s.fuel += CARGO[s.cargo].fuel * share;
   }
@@ -564,7 +605,13 @@ function research(s: Station, speed: number) {
   const target = searching(s);
   if (target && !storm(s)) {
     const length = isDrop(target) ? RULES.scanSalvage : RULES.scan;
-    s.scan += (Math.min(1, ready(s, 'mast')) * speed * (s.perks.maps ? 1.6 : 1) * STEP) / length;
+    s.scan +=
+      (Math.min(1, ready(s, 'mast')) *
+        speed *
+        (s.perks.maps ? 1.6 : 1) *
+        (upgraded(s, 'mast', 'reach') ? 1.6 : 1) *
+        STEP) /
+      length;
     if (s.scan >= 1) {
       s.scan = 0;
       s.sites[target] = 'found';
@@ -573,7 +620,12 @@ function research(s: Station, speed: number) {
   const sample = s.samples[0];
   if (!sample) return;
   s.analysis +=
-    (Math.min(1, ready(s, 'lab')) * speed * (s.perks.sample ? 1.4 : 1) * STEP) / RULES.analyse;
+    (Math.min(1, ready(s, 'lab')) *
+      speed *
+      (s.perks.sample ? 1.4 : 1) *
+      (upgraded(s, 'lab', 'optics') ? 1.6 : 1) *
+      STEP) /
+    RULES.analyse;
   if (s.analysis < 1) return;
   s.analysis = 0;
   s.samples.shift();
@@ -650,7 +702,11 @@ export function tick(s: Station) {
   s.fuel = Math.max(0, s.fuel - fuelUse(s) * STEP);
   s.warmth = Math.min(
     100,
-    s.warmth + (efficiency < 1 ? -(1 - efficiency) * RULES.cooling : RULES.warming) * STEP,
+    s.warmth +
+      (efficiency < 1
+        ? -(1 - efficiency) * RULES.cooling * (upgraded(s, 'hq', 'insulated') ? 0.5 : 1)
+        : RULES.warming) *
+        STEP,
   );
   if (s.warmth <= 0) {
     s.warmth = 0;

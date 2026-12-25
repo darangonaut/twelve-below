@@ -274,6 +274,21 @@ test('oprava, objednávka paliva a vypnutie budovy', async ({ page }) => {
   await expect(button(page, /Vypnúť/)).toHaveCount(0);
 });
 
+test('budova sa vylepší jedným z dvoch spôsobov', async ({ page }) => {
+  await resume(page, grown);
+  await expect(page.getByText(/Vždy si vyberieš jedno z dvoch/)).toBeVisible();
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.click(width / 2, height / 2 - 60);
+  await expect(page.getByRole('group', { name: /Vylepšenie/ }).getByRole('button')).toHaveCount(2);
+  await page.screenshot({ path: 'test-results/vylepsenie.png' });
+  await button(page, /Lôžka navyše/).click();
+  await expect(page.getByRole('group', { name: /Vylepšenie/ })).toHaveCount(0);
+  await expect(page.locator('.stat').nth(3)).toContainText('/14');
+  await button(page, /Zavrieť/).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/vylepsene.png' });
+});
+
 test('zima a chladnúca stanica', async ({ page }) => {
   await resume(page, (s) => {
     grown(s);

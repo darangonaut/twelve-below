@@ -20,6 +20,7 @@ import {
   storm,
   working,
   type Station,
+  upgraded,
 } from '@/game/station';
 import {
   MATERIALS,
@@ -30,6 +31,7 @@ import {
   footprint,
   helicopter,
   person,
+  pennant,
   snowcat,
 } from './models';
 
@@ -417,8 +419,10 @@ export class World {
       if (b.built < 1) continue;
       const active = working(b);
       this.lights(model, active);
+      if (b.upgrade && !model.getObjectByName('pennant')) model.add(pennant(b.type));
       const blades = model.getObjectByName('blades');
-      if (blades && active && !storm(s)) blades.rotation.z -= seconds * 2.6;
+      if (blades && active && (!storm(s) || b.upgrade === 'stormproof'))
+        blades.rotation.z -= seconds * 2.6;
       const bit = model.getObjectByName('bit');
       if (bit && active && !solved(s) && !drillStop(s)) {
         bit.rotation.y += seconds * (s.drilling === 'full' ? 9 : 5);
@@ -532,7 +536,11 @@ export class World {
     const t = s.time % RULES.supplyEvery;
     // V zime stojí zaparkovaný za obzorom, posledný let ešte stihne odletieť.
     const { winter, left: rest } = season(s);
-    const grounded = winter ? RULES.winter - rest > 25 : rest < 10 && t > 30;
+    const grounded = upgraded(s, 'pad', 'lights')
+      ? false
+      : winter
+        ? RULES.winter - rest > 25
+        : rest < 10 && t > 30;
     const flight = 7;
     // 0 = na zemi, 1 = za obzorom.
     const out =

@@ -9,7 +9,7 @@ const STEPS: { image: BuildingType; title: string; text: string }[] = [
   {
     image: 'habitat',
     title: 'Stavaj',
-    text: 'Klikni dole na budovu a potom na mapu. Každá niečo stojí: materiál, energiu alebo ľudí.',
+    text: 'Klikni dole na budovu a potom na mapu. Hotovú budovu vylepšíš jedným z dvoch spôsobov, vyber ten, čo sa ti hodí.',
   },
   {
     image: 'generator',
