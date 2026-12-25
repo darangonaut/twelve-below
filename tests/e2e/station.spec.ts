@@ -237,8 +237,8 @@ test('druhá vlna: tábor, tavič a zhodené zásoby', async ({ page }) => {
     );
   });
   await expect(page.getByText('Je tam niekto?')).toBeVisible();
-  await expect(page.getByText(/Tavíme, nález/)).toBeVisible();
-  await expect(page.getByText(/Ďalší nález o/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tavíme, chýbajú postele: 2' })).toBeVisible();
+  await expect(page.getByText(/ďalší nález o/)).toBeVisible();
   await expect(page.getByText(/Teraz zachránime/)).toBeVisible();
   // Oddialenie, aby bolo vidno celé okolie.
   await page.mouse.move(640, 350);
