@@ -1,5 +1,11 @@
 # Novinky
 
+## 25. december 2026: Po prvom hraní
+
+- Na telefóne sa zostup už nezasekne: každá miestnosť, kam sa dá ísť, je vždy na obrazovke.
+- Zo zostupu sa dá vrátiť k výťahu jedným ťuknutím.
+- Panely na telefóne zaberú menej miesta a pri vrtuľníku vidno, koľko čoho privezie.
+
 ## 25. december 2026: Pod ľadom
 
 - Vrtom sa dá zostúpiť do chodieb pod ľadom. Vyberieš dvojicu a cieľ, každý krok stojí teplo a treba sa stihnúť vrátiť.

@@ -78,7 +78,7 @@ export const BUILDINGS: Record<BuildingType, { name: string; text: string }> = {
 export const PLACE_PROBLEMS: Record<PlaceProblem, string> = {
   material: 'Chýba materiál. Ďalší privezie vrtuľník.',
   crew: 'Nemá tu kto pracovať. Postav ubytovňu.',
-  taken: 'Toto miesto musí ostať voľné.',
+  taken: 'Tu už niečo stojí, alebo tu ide chodník k heliportu či nález.',
   terrain: 'Tu je svah, stavať sa dá len na rovine.',
   anomaly: 'Toto patrí hneď vedľa anomálie.',
 };

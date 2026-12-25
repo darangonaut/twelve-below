@@ -35,7 +35,7 @@ import { CardDialog, Detail, EndDialog, Flight, Forecast, Stats } from './Panels
 import { load, save } from './save';
 import { Start } from './Start';
 import { TrekSetup, TrekView } from './Trek';
-import { TREK, closeTrek, startTrek, step, trekProblem } from '@/game/trek';
+import { TREK, closeTrek, startTrek, step, trekProblem, walkHome } from '@/game/trek';
 import {
   BUILDINGS,
   MARKERS,
@@ -251,6 +251,11 @@ export function App() {
           world={world.current}
           onStep={(id) => {
             step(s, id);
+            save(s);
+            refresh();
+          }}
+          onHome={() => {
+            walkHome(s);
             save(s);
             refresh();
           }}

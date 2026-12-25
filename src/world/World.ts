@@ -335,8 +335,9 @@ export class World {
     Object.assign(this.camera, {
       left: (-half * w) / h,
       right: (half * w) / h,
-      top: half,
-      bottom: -half,
+      // Na telefóne je hore viac panelov než dole, stred mapy preto patrí nižšie.
+      top: w > 760 ? half : half * 1.25,
+      bottom: w > 760 ? -half : -half * 0.75,
     });
     this.camera.updateProjectionMatrix();
     this.cave.resize(w, h);
@@ -655,19 +656,22 @@ export class World {
     const { clientWidth: w, clientHeight: h } = this.renderer.domElement;
     const point = new THREE.Vector3();
     // Okraje, ktoré zakrývajú panely; na úzkej obrazovke je úloha hore, nie vľavo.
-    const [side, above] = w > 760 ? [370, 140] : [80, 330];
+    const wide = w > 760;
+    const panel = this.renderer.domElement.parentElement?.querySelector('aside');
+    const side = wide ? 370 : 80;
+    const above = wide ? 140 : (panel?.getBoundingClientRect().bottom ?? 270) + 60;
     for (const { element, x, y, z, pinned, cave } of this.markers.values()) {
       if (cave) point.set(x, y, z).project(this.cave.camera);
       else point.set(world(x), y, world(z)).project(this.camera);
       const outside = Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
-      element.style.visibility = outside && !pinned ? 'hidden' : '';
+      element.style.visibility = outside && !pinned && !cave ? 'hidden' : '';
       // Značka mimo obrazu ostane pri okraji a ukazuje smer.
-      if (!pinned) {
+      if (!pinned && !cave) {
         element.style.transform = `translate(${((point.x + 1) / 2) * w}px, ${((1 - point.y) / 2) * h}px) translate(-50%, -100%)`;
         continue;
       }
       const left = Math.min(w - 84, Math.max(side, ((point.x + 1) / 2) * w));
-      const top = Math.min(h - 170, Math.max(above, ((1 - point.y) / 2) * h));
+      const top = Math.min(h - (cave ? 20 : 170), Math.max(above, ((1 - point.y) / 2) * h));
       element.style.transform = `translate(${left}px, ${top}px) translate(-50%, -100%)`;
     }
   }

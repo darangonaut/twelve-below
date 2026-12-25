@@ -77,7 +77,7 @@ export function Stats({ s }: { s: Station }) {
         <path d="M4 5h16v16H4z" fill="#48b3c4" />
         <path d="M7 2h7v3H7zM4 10h16M4 16h16" stroke="#17606e" strokeWidth="1.6" fill="#48b3c4" />
       </Stat>
-      <Stat label="Energia" value={`${used}/${made}`} bad={used > made}>
+      <Stat label="Energia" value={`${used}/${Math.floor(made)}`} bad={used > made}>
         <path d="M14 1L4 14h6l-1 9L20 9h-7z" fill="#ffd84a" />
       </Stat>
       <Stat label="Ľudia" value={`${free}/${total}`} bad={free < 0}>
@@ -127,10 +127,12 @@ export function Flight({ s, onChange }: { s: Station; onChange: (cargo: Cargo) =
             key={cargo}
             type="button"
             aria-pressed={s.cargo === cargo}
-            title={cargoText(cargo)}
             onClick={() => onChange(cargo)}
           >
             {CARGO_NAMES[cargo]}
+            <small aria-label={cargoText(cargo)}>
+              {[CARGO[cargo].material, CARGO[cargo].fuel].filter(Boolean).join(' + ')}
+            </small>
           </button>
         ))}
       </div>

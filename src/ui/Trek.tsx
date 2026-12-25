@@ -104,11 +104,12 @@ interface ViewProps {
   s: Station;
   world: World | null;
   onStep: (id: number) => void;
+  onHome: () => void;
   onClose: () => void;
 }
 
 /** Ovládanie počas zostupu: teplo, náklad a miestnosti, kam sa dá ísť. */
-export function TrekView({ s, world, onStep, onClose }: ViewProps) {
+export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
   const t = s.trek!;
   const back = wayBack(t);
   const marker = (id: number) => (element: HTMLElement | null) => {
@@ -162,8 +163,16 @@ export function TrekView({ s, world, onStep, onClose }: ViewProps) {
               ? 'Každý krok stojí teplo. Vráť sa k výťahu skôr, než dôjde.'
               : t.heat > back
                 ? `Cesta späť stojí ${back}.`
-                : `Cesta späť stojí ${back}. Toľko tepla už nemáte!`}
+                : t.heat === back
+                  ? `Cesta späť stojí ${back}. Presne toľko tepla máte!`
+                  : `Cesta späť stojí ${back}. Toľko tepla už nemáte!`}
           </p>
+          {back > 0 && !t.done && (
+            <button type="button" onClick={onHome}>
+              Vrátiť sa k výťahu
+              <small>−{back} teplo</small>
+            </button>
+          )}
         </section>
         <section className="task" aria-live="polite">
           {t.news.map((one) => (

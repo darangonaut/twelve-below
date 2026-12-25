@@ -921,3 +921,66 @@ dialog.news {
 .news li + li {
   margin-top: 0.3rem;
 }
+
+.flight button small {
+  display: block;
+  font-size: 0.8rem;
+}
+.trek .task button {
+  width: 100%;
+  margin-top: 0.6rem;
+}
+.trek .task button small {
+  display: block;
+}
+@media (max-width: 760px) {
+  aside:not(.trek) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  aside > section {
+    grid-column: 1 / -1;
+  }
+  aside > button.descend,
+  aside > button.diary {
+    order: 1;
+    display: block;
+    padding: 0.4rem 0.7rem;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-align: left;
+  }
+  aside > button.diary small {
+    display: none;
+  }
+  aside > button.diary span {
+    display: block;
+    font-size: 0.8rem;
+  }
+  aside > button:only-of-type {
+    grid-column: 1 / -1;
+  }
+  aside.trek {
+    max-height: none;
+    gap: 5px;
+  }
+  .detail button {
+    padding: 0.4rem 0.7rem;
+  }
+  .detail p {
+    margin: 0.2rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+}
+
+@media (max-width: 760px) {
+  .marker.room {
+    width: max-content;
+    max-width: 128px;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.95rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+}

@@ -304,11 +304,17 @@ test('zostup pod ľad od výberu dvojice po návrat', async ({ page }) => {
   await expect(button(page, /Výťah hore/)).toBeVisible();
   await page.waitForTimeout(900);
   await page.screenshot({ path: 'test-results/zostup2.png' });
+  // Na telefóne musí byť vidno každú miestnosť, kam sa dá ísť, inak sa hra zasekne.
   await page.setViewportSize({ width: 375, height: 720 });
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: 'test-results/zostup-mobil.png' });
+  for (let i = 0; i < 3; i++) {
+    await page.waitForTimeout(1100);
+    await page.screenshot({ path: 'test-results/zostup-mobil.png' });
+    const rooms = page.locator('.marker.room');
+    for (const room of await rooms.all()) await room.click({ trial: true });
+    if (i < 2) await page.locator('.marker.room:not(.known)').first().click();
+  }
   await page.setViewportSize({ width: 1280, height: 720 });
-  await button(page, /Výťah hore/).click();
+  await button(page, /Vrátiť sa k výťahu/).click();
   await expect(page.getByRole('heading', { name: 'Sú späť' })).toBeVisible();
   await button(page, /Späť na stanicu/).click();
   await expect(button(page, /oddychuje/)).toBeDisabled();

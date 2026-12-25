@@ -178,7 +178,7 @@ export class Cave {
 
   resize(w: number, h: number) {
     this.narrow = w < 760;
-    const half = this.narrow ? 15 : Math.max(13, (23 * h) / w);
+    const half = this.narrow ? 18.5 : Math.max(13, (23 * h) / w);
     Object.assign(this.camera, {
       left: (-half * w) / h,
       right: (half * w) / h,

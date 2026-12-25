@@ -191,19 +191,24 @@ export const stepCost = (t: Trek, id: number) => {
 };
 
 /** Najkratšia známa cesta späť k výťahu, len cez miestnosti, kde už boli. */
-export function wayBack(t: Trek): number {
-  const far = new Map([[t.at, 0]]);
-  const queue = [t.at];
-  while (queue.length > 0) {
-    const id = queue.shift()!;
-    if (id === 0) return far.get(0)!;
+export function pathHome(t: Trek): number[] {
+  const came = new Map<number, number>([[0, 0]]);
+  const queue = [0];
+  for (let id = queue.shift(); id !== undefined && id !== t.at; id = queue.shift())
     for (const next of t.rooms[id]!.links)
-      if (t.rooms[next]!.visited && !far.has(next)) {
-        far.set(next, far.get(id)! + 1);
+      if (t.rooms[next]!.visited && !came.has(next)) {
+        came.set(next, id);
         queue.push(next);
       }
-  }
-  return Infinity;
+  const path: number[] = [];
+  for (let id = t.at; id !== 0;) path.push((id = came.get(id)!));
+  return path;
+}
+export const wayBack = (t: Trek) => pathHome(t).length;
+
+/** Celý návrat naraz; cestou sa už nič nové nestane. */
+export function walkHome(s: Station) {
+  for (const id of s.trek ? pathHome(s.trek) : []) step(s, id);
 }
 
 export function step(s: Station, id: number): boolean {
