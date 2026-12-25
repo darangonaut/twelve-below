@@ -36,7 +36,7 @@ export default tseslint.config(
               message: 'Engine nesmie importovať React.',
             },
             {
-              group: ['@/art/*', '@/ui/*'],
+              group: ['@/world/*', '@/ui/*', 'three'],
               message: 'Engine nesmie závisieť od vyšších vrstiev.',
             },
           ],

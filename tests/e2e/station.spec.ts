@@ -1,0 +1,135 @@
+import { expect, test, type Page } from '@playwright/test';
+import { SITES } from '../../src/game/data';
+import { newStation, type Station } from '../../src/game/station';
+
+const errors: string[] = [];
+test.beforeEach(({ page }) => {
+  errors.length = 0;
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+});
+test.afterEach(() => expect(errors).toEqual([]));
+
+const button = (page: Page, name: RegExp) => page.getByRole('button', { name });
+
+async function resume(page: Page, change: (s: Station) => void) {
+  const s = newStation();
+  change(s);
+  await page.addInitScript((data) => {
+    if (!localStorage.getItem('90-south.stanica')) localStorage.setItem('90-south.stanica', data);
+  }, JSON.stringify(s));
+  await page.goto('/');
+  await expect(page.locator('.build img')).toHaveCount(6);
+}
+
+/** Rozrastená stanica na posúdenie vzhľadu. */
+const grown = (s: Station) => {
+  s.material = 120;
+  s.time = 5;
+  s.sites = { cache: 'done', wreck: 'done', shard: 'done', anomaly: 'found' };
+  s.diary = ['cache', 'wreck', 'shard', 'anomaly'];
+  const add = (type: Station['buildings'][number]['type'], x: number, z: number) =>
+    s.buildings.push({ id: s.nextId++, type, x, z, built: 1 });
+  add('mast', 16, 26);
+  add('lab', 20, 15);
+  add('habitat', 21, 28);
+  add('habitat', 25, 28);
+  add('garage', 27, 25);
+  add('generator', 24, 16);
+};
+
+test('postaví vysielač a pošle vozidlo za signálom', async ({ page }) => {
+  await resume(page, (s) => (s.scan = 0.97));
+  await page.screenshot({ path: 'test-results/start.png' });
+  await button(page, /Vysielač/).click();
+  const { width, height } = page.viewportSize()!;
+  // Najprv na veliteľstvo, to sa nesmie dať.
+  await page.mouse.click(width / 2 - 20, height / 2 - 60);
+  await expect(page.getByRole('alert')).toContainText('voľné');
+  await page.mouse.move(width / 2 + 60, height / 2 + 130, { steps: 3 });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/ghost.png' });
+  await page.mouse.click(width / 2 + 60, height / 2 + 130);
+  await expect(page.getByText('Stavia sa vysielač')).toBeVisible();
+  await button(page, /Štvornásobná/).click();
+  await button(page, /Slabý signál/).click({ timeout: 20_000 });
+  await expect(page.getByText('Vozidlo je na ceste')).toBeVisible();
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'test-results/drive.png' });
+});
+
+test('nález končí rozborom a pauza zastaví čas', async ({ page }) => {
+  await resume(page, (s) => {
+    grown(s);
+    s.sites.anomaly = 'hidden';
+    s.sites.shard = 'busy';
+    s.diary = ['cache', 'wreck'];
+    s.samples = ['shard'];
+    s.analysis = 0.6;
+  });
+  await button(page, /Pauza/).click();
+  const bar = page.locator('progress');
+  const value = await bar.getAttribute('value');
+  await page.waitForTimeout(700);
+  expect(await bar.getAttribute('value')).toBe(value);
+  await button(page, /Štvornásobná/).click();
+  await expect(page.getByRole('heading', { name: 'Kus kovu' })).toBeVisible({ timeout: 20_000 });
+  await page.screenshot({ path: 'test-results/story.png' });
+  await button(page, /Zapísať/).click();
+  await expect(page.getByRole('heading', { name: 'Všetko ukazuje na jedno miesto' })).toBeVisible();
+  await button(page, /Zapísať/).click();
+  await expect(button(page, /Anomália/)).toBeVisible();
+});
+
+test('vrt odhalí, čo leží pod ľadom', async ({ page }) => {
+  await resume(page, (s) => {
+    grown(s);
+    s.buildings.push({
+      id: 99,
+      type: 'drill',
+      x: SITES.anomaly.x - 6,
+      z: SITES.anomaly.z - 1,
+      built: 1,
+    });
+    s.drilled = 0.97;
+  });
+  await expect(page.getByRole('heading', { name: 'Toto nepostavili ľudia' })).toBeVisible({
+    timeout: 20_000,
+  });
+  await button(page, /Pozrieť sa zblízka/).click();
+  await expect(page.getByText('Koniec ukážky')).toBeVisible();
+  await page.waitForTimeout(6000);
+  await page.screenshot({ path: 'test-results/disc.png' });
+});
+
+test('hra prežije obnovenie stránky', async ({ page }) => {
+  await resume(page, (s) => (s.material = 777));
+  await page.reload();
+  await expect(page.locator('.stat').first()).toContainText('777');
+});
+
+for (const [name, width, height] of [
+  ['mobil', 375, 720],
+  ['tablet', 820, 1100],
+  ['monitor', 1680, 1000],
+] as const) {
+  test(`rozloženie: ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await resume(page, grown);
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `test-results/${name}.png` });
+    await expect(button(page, /Vysielač/)).toBeInViewport();
+    await expect(button(page, /Pauza/)).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test('búrka', async ({ page }) => {
+  await resume(page, (s) => {
+    grown(s);
+    s.time = 100;
+  });
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: 'test-results/storm.png' });
+});

@@ -1,138 +1,133 @@
-import type { MoveProblem } from '@/game/game';
-import type { EventId, FindId, HeroId, Kind, OptionId, State, Weather } from '@/game/rules';
+import { RULES, SPECS, type BuildingType, type SiteId } from '@/game/data';
+import {
+  crew,
+  idleVehicle,
+  power,
+  ready,
+  solved,
+  storm,
+  type PlaceProblem,
+  type Station,
+} from '@/game/station';
 
-export const daysText = (n: number) => `${n} ${n === 1 ? 'deň' : n < 5 && n > 0 ? 'dni' : 'dní'}`;
-
-export const HEROES: Record<HeroId, { name: string; job: string; perk: string }> = {
-  olav: { name: 'Olav', job: 'prieskumník', perk: 'Vidí o políčko ďalej ako ostatní.' },
-  runa: { name: 'Runa', job: 'psovodka', perk: 'Jej psy vládzu o 2 ťahy viac.' },
-  emil: { name: 'Emil', job: 'kuchár', perk: 'Na sane zmestí o 3 jedlá viac.' },
-  tonka: { name: 'Tonka', job: 'horolezkyňa', perk: 'Trhliny a ľadovce ju nespomalia.' },
+export const BUILDINGS: Record<BuildingType, { name: string; text: string }> = {
+  hq: { name: 'Veliteľstvo', text: 'Srdce stanice. Bývajú tu prví štyria ľudia.' },
+  pad: {
+    name: 'Heliport',
+    text: `Vrtuľník sem každých ${RULES.supplyEvery} sekúnd privezie ${RULES.supply} materiálu.`,
+  },
+  generator: { name: 'Generátor', text: 'Vyrába energiu pre celú stanicu.' },
+  mast: { name: 'Vysielač', text: 'Počúva okolie a hľadá signály. Počas búrky nepočuje nič.' },
+  lab: { name: 'Laboratórium', text: 'Skúma všetko, čo vozidlá privezú.' },
+  habitat: { name: 'Ubytovňa', text: 'Miesto pre štyroch ďalších ľudí.' },
+  garage: { name: 'Garáž', text: 'Pridá ďalšie pásové vozidlo.' },
+  drill: { name: 'Vrtná veža', text: 'Prevŕta sa ľadom. Musí stáť hneď vedľa anomálie.' },
 };
 
-export const WEATHER: Record<Weather, { name: string; effect: string }> = {
-  sun: { name: 'Slnečno', effect: 'ideálne na cestu' },
-  wind: { name: 'Vietor', effect: 'na ceste −1 teplo' },
-  blizzard: { name: 'Vánica', effect: 'na ceste −3 teplo' },
+export const PLACE_PROBLEMS: Record<PlaceProblem, string> = {
+  material: 'Chýba materiál. Ďalší privezie vrtuľník.',
+  crew: 'Nemá tu kto pracovať. Postav ubytovňu.',
+  taken: 'Toto miesto musí ostať voľné.',
+  terrain: 'Tu je svah, stavať sa dá len na rovine.',
+  anomaly: 'Vrtná veža patrí hneď vedľa anomálie.',
 };
 
-export const KINDS: Record<Kind, string> = {
-  snow: 'sneh',
-  glacier: 'strmý ľadovec, stojí 2 sily psov',
-  crevasse: 'trhliny',
-  mountain: 'hory, tadiaľ sa nedá',
-  sea: 'more',
+export const SITES: Record<SiteId, { signal: string; title: string; text: string }> = {
+  cache: {
+    signal: 'Slabý signál',
+    title: 'Debny z roku 1958',
+    text: 'V snehu ležali zásoby výpravy, o ktorej nie je zmienka v žiadnom archíve. V denníku je posledná veta: „Ľad pod táborom v noci hučí.“',
+  },
+  wreck: {
+    signal: 'Kovový odraz',
+    title: 'Opustené vozidlo',
+    text: 'Motor je v poriadku a kľúč ostal v zapaľovaní. Posádka jednoducho vystúpila a odišla pešo. V kabíne je mapa s krížikom juhovýchodne od nás.',
+  },
+  shard: {
+    signal: 'Teplé miesto',
+    title: 'Kus kovu',
+    text: 'Nemá zvary ani stopy po nástrojoch. A je o jedenásť stupňov teplejší než ľad, v ktorom ležal.',
+  },
+  anomaly: {
+    signal: 'Anomália',
+    title: 'Všetko ukazuje na jedno miesto',
+    text: 'Mapa, hučanie aj teplo smerujú do tej istej doliny na juhovýchode. Pod ľadom je niečo okrúhle a veľké ako celá naša základňa.',
+  },
 };
 
-export const PROBLEMS: Record<MoveProblem, string> = {
-  far: 'Tam je to priďaleko. Ísť sa dá len na susedné políčko.',
-  blocked: 'Tadiaľ sa prejsť nedá, treba to obísť.',
-  tired: 'Psy už nevládzu. Utáborme sa.',
-  cold: 'Dnes by sme tam zamrzli. Radšej sa utáborme.',
+export const ENDING = {
+  title: 'Toto nepostavili ľudia',
+  text: 'Vrták sa zastavil v štyridsiatich metroch. Ľad okolo sa začal topiť sám a z hĺbky sa vynoril trup bez jediného zvaru. V oknách sa po našom príchode rozsvietilo svetlo.',
 };
 
-export const FINDS: Record<FindId, { title: string; text: string; fact: string; reward: string }> =
-  {
-    fishing: {
-      title: 'Diera v ľade',
-      text: 'Spustili sme udice a ryby berú jedna radosť.',
-      fact: 'Niektoré antarktické ryby majú v krvi látku, ktorá im nedovolí zamrznúť.',
-      reward: '+5 jedla',
-    },
-    crate: {
-      title: 'Zabudnutá debna',
-      text: 'Niekto tu bol pred nami! V debne sú sušienky, čokoláda a čaj.',
-      fact: 'V chatách starých polárnikov sa našlo jedlo, ktoré v mraze vydržalo sto rokov.',
-      reward: '+5 jedla',
-    },
-    penguins: {
-      title: 'Tučniaky cisárske',
-      text: 'Celá kolónia sa prišla pozrieť, čo sme zač. Psy od radosti zabudli na únavu.',
-      fact: 'Vajce si tučniaky cisárske držia na nohách, aby nezamrzlo. Stará sa oň otec.',
-      reward: 'psy sú oddýchnuté',
-    },
-    cave: {
-      title: 'Ľadová jaskyňa',
-      text: 'Vnútri nefúka a steny svietia namodro. Konečne sme sa poriadne zohriali.',
-      fact: 'Ľad vyzerá modrý, lebo červenú časť svetla pohltí a modrú prepustí.',
-      reward: 'teplo je na maxime',
-    },
-    meteorite: {
-      title: 'Kameň z vesmíru',
-      text: 'Čierny kameň uprostred bielej pláne. Spadol z oblohy!',
-      fact: 'Najviac meteoritov na svete sa našlo práve v Antarktíde, na snehu ich dobre vidno.',
-      reward: 'nový objav',
-    },
-    fossil: {
-      title: 'Skamenený list',
-      text: 'V skale je odtlačok listu. Tu, kde dnes nerastie ani jeden strom.',
-      fact: 'Antarktída bola kedysi teplá a rástli v nej lesy.',
-      reward: 'nový objav',
-    },
-    aurora: {
-      title: 'Polárna žiara',
-      text: 'Obloha sa rozsvietila nazeleno. Nikto z nás nepovedal ani slovo.',
-      fact: 'Polárna žiara vzniká, keď častice zo Slnka narazia do vzduchu vysoko nad nami.',
-      reward: 'nový objav',
-    },
-    whale: {
-      title: 'Veľryba pod ľadom',
-      text: 'V prasklinke sa vynorila veľryba, vyfúkla vodu a zase zmizla.',
-      fact: 'Vráskavec obrovský je najväčšie zviera, aké kedy žilo. V lete sa chodí kŕmiť práve sem.',
-      reward: 'nový objav',
-    },
+export interface Task {
+  title: string;
+  text: string;
+  /** 0–1, ak sa na niečo čaká. */
+  progress?: number;
+}
+
+/** Čo má hráč práve robiť. Odvodené zo stavu, nič sa neukladá. */
+export function task(s: Station): Task {
+  const has = (type: BuildingType) => s.buildings.some((b) => b.type === type);
+  const building = (type: BuildingType): Task => ({
+    title: `Stavia sa ${BUILDINGS[type].name.toLowerCase()}`,
+    text: 'O chvíľu to bude hotové.',
+    progress: s.buildings.find((b) => b.type === type)!.built,
+  });
+  if (solved(s)) return { title: 'Koniec ukážky', text: 'Stanicu môžeš ďalej rozširovať.' };
+  if (!has('mast'))
+    return {
+      title: 'Počúvaj okolie',
+      text: 'V okolí sa ozýva niečo, čo tu nemá byť. Postav vysielač.',
+    };
+  if (!ready(s, 'mast')) return building('mast');
+  if (s.sites.anomaly === 'hidden') {
+    if (Object.values(s.sites).includes('found'))
+      return idleVehicle(s)
+        ? { title: 'Máme signál', text: 'Klikni na značku na mape a pošli tam vozidlo.' }
+        : { title: 'Vozidlo je na ceste', text: 'Ďalší signál počká, kým sa vráti.' };
+    if (s.samples.length > 0) {
+      if (!has('lab'))
+        return { title: 'Vzorky čakajú', text: 'Postav laboratórium, aby ich mal kto preskúmať.' };
+      if (!ready(s, 'lab')) return building('lab');
+      return {
+        title: 'Laboratórium pracuje',
+        text: 'Skúma, čo vozidlo priviezlo.',
+        progress: s.analysis,
+      };
+    }
+    if (Object.values(s.sites).includes('busy'))
+      return { title: 'Vozidlo je na ceste', text: 'Naloží nález a privezie ho na stanicu.' };
+    return storm(s)
+      ? {
+          title: 'Búrka ruší príjem',
+          text: 'Vysielač bude hľadať ďalej, keď prejde.',
+          progress: s.scan,
+        }
+      : { title: 'Vysielač hľadá', text: 'Zatiaľ môžeš stavať.', progress: s.scan };
+  }
+  if (!has('drill')) {
+    if (crew(s).free < SPECS.drill.staff)
+      return has('habitat') && !ready(s, 'habitat')
+        ? building('habitat')
+        : {
+            title: 'Treba viac ľudí',
+            text: `Vrtnú vežu obsluhujú ${SPECS.drill.staff} ľudia. Postav ubytovňu.`,
+          };
+    return {
+      title: 'Prevŕtaj sa dole',
+      text: 'Postav vrtnú vežu vedľa tmavého kruhu na juhovýchode.',
+    };
+  }
+  if (!ready(s, 'drill')) return building('drill');
+  const { made, used } = power(s);
+  return {
+    title: 'Vŕtame',
+    text:
+      used > made
+        ? 'Ide to pomaly, stanici chýba energia. Pomohol by generátor.'
+        : 'Ľad pod nami hučí čoraz hlasnejšie.',
+    progress: s.drilled,
   };
-
-export const EVENTS: Record<EventId, { title: string; text: string }> = {
-  crevasse: {
-    title: 'Pozor, trhlina!',
-    text: 'Pred saňami sa otvorila hlboká puklina. Ako cez ňu?',
-  },
-  lostDog: {
-    title: 'Kde je Bruno?',
-    text: 'Jeden zo psov sa odviazal a zmizol za kopcom. Počuť ho štekať.',
-  },
-  sled: {
-    title: 'Praskla sanica',
-    text: 'Sane sa nakláňajú na jednu stranu. Treba s tým niečo urobiť.',
-  },
-  fog: { title: 'Biela tma', text: 'Hmla je taká hustá, že nevidno ani predného psa.' },
-};
-
-const OPTION_TEXT: Record<OptionId, string> = {
-  careful: 'Postaviť snehový most',
-  jump: 'Preskočiť to!',
-  wait: 'Počkať',
-  hurry: 'Ísť hneď ďalej',
-};
-const SPECIAL: Partial<Record<`${EventId}:${OptionId}`, string>> = {
-  'lostDog:wait': 'Ísť ho hľadať',
-  'lostDog:hurry': 'Pískať a ísť, dobehne nás',
-  'sled:wait': 'Opraviť sane',
-  'sled:hurry': 'Ťahať ich takto',
-  'fog:wait': 'Počkať, kým sa zdvihne',
-  'fog:hurry': 'Ísť pomaly podľa kompasu',
-};
-export const optionText = (event: EventId, option: OptionId) =>
-  SPECIAL[`${event}:${option}`] ?? OPTION_TEXT[option];
-export const OPTION_COST: Record<OptionId, string> = {
-  careful: 'stojí to 1 deň',
-  jump: 'buď sa podarí, alebo stratíte 3 jedlá',
-  wait: 'stojí to 1 deň',
-  hurry: 'psy stratia 2 sily',
-};
-
-export const RESULTS: Record<NonNullable<State['result']>, { title: string; text: string }> = {
-  home: {
-    title: 'Sme doma!',
-    text: 'Pól je zdolaný a celá výprava sa vrátila. Loď už húka na privítanie.',
-  },
-  cold: {
-    title: 'Záchrana dorazila',
-    text: 'Boli sme premrznutí na kosť, ale priatelia z lode nás našli. Všetci aj psy sú v poriadku.',
-  },
-  night: {
-    title: 'Slnko zapadlo',
-    text: 'Začala sa polárna noc a loď po nás poslala záchranné sane. Všetci aj psy sú v poriadku.',
-  },
-};
+}

@@ -20,5 +20,5 @@
     "noImplicitOverride": true,
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "tests/unit", "tests/bot.ts"]
+  "include": ["src", "tests/unit"]
 }

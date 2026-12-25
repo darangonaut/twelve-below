@@ -1,21 +1,20 @@
-import type { State } from '@/game/rules';
+import type { Station } from '@/game/station';
 
-const KEY = '90-south.hra';
+const KEY = '90-south.stanica';
 
-/** Hra je malá, stačí localStorage. Iná verzia alebo poškodené dáta sa zahodia. */
-export function load(): State | null {
+/** Iná verzia alebo poškodené dáta sa zahodia. */
+export function load(): Station | null {
   try {
-    const state = JSON.parse(localStorage.getItem(KEY) ?? 'null') as State | null;
-    return state?.version === 1 && Array.isArray(state.tiles) && !state.result ? state : null;
+    const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Station | null;
+    return s?.version === 3 && Array.isArray(s.buildings) ? s : null;
   } catch {
     return null;
   }
 }
 
-export function save(state: State | null): void {
+export function save(s: Station): void {
   try {
-    if (state && !state.result) localStorage.setItem(KEY, JSON.stringify(state));
-    else localStorage.removeItem(KEY);
+    localStorage.setItem(KEY, JSON.stringify(s));
   } catch {
     // Zakázané úložisko: hra funguje ďalej, len sa neuloží.
   }
