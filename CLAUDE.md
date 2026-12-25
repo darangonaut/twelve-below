@@ -37,6 +37,7 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
 - Ladenie: hru treba zahrať ako človek cez obrazovku, nielen botmi. Potom postrehy, úprava a znova.
 - `tests/unit/variety.test.ts` stráži, že vyhrá aj hráč s náhodným vkusom a že sa dá dôjsť k rôznym koncom.
   Zmeny čísel porovnávaj s `REPORT=1` (120 hráčov). Na 40 hráčoch je rozdiel troch výhier náhoda a už raz zmiatol.
+- Žiadny opakovateľný zdroj zásob bez klesajúceho výnosu: zabudnutý sklad zaplnil hráčom sklad od 2. kapitoly.
 - Okien má byť málo: drobné ponuky (`OFFERS`) čas nezastavia a samy zmiznú. Hráčom vadilo 55 okien za hru.
 - Tvrdá voľba (`harden`) niečo stojí aj pri nulovej dôvere a záver (`ending`) hovorí len to, čo sa naozaj stalo.
 - Rozhodnutia sú v `src/game/cards.ts`, ich texty v `src/ui/texts.ts`. Každá karta musí mať voľbu zadarmo

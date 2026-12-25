@@ -65,6 +65,8 @@ export const RULES = {
   strayPair: 2,
   /** Koľko sekúnd sa dajú dvere na konci ešte udržať, kým sa pripravia postele. */
   doorWait: 90,
+  /** Koľko materiálu stojí zakliniť dvere; má to byť obeta, na ktorú sa šetrí. */
+  wedge: 90,
   strayTime: 120,
   /** Vrták musí stáť blízko anomálie, ale nie na nej. */
   drillMin: 3.4,

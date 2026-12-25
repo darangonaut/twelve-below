@@ -517,6 +517,10 @@ describe('príbeh', () => {
     decide(s, 0);
     expect(s.cards).toEqual(['hold']);
     expect(decide(s, 2)).toBe(false);
+    // Klin je drahý, bez úspor sa zakliniť nedá.
+    s.material = RULES.wedge - 1;
+    expect(decide(s, 0)).toBe(false);
+    s.material = RULES.wedge;
     expect(decide(s, 0)).toBe(true);
     expect([s.over, s.saved, ending(s).title]).toEqual(['home', 10, 'Jeden ostal vo dverách']);
   });

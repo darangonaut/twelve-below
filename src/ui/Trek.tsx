@@ -17,7 +17,7 @@ import type { Station } from '@/game/station';
 import { Cave } from '@/world/Cave';
 import type { World } from '@/world/World';
 import { Dialog } from './Dialog';
-import { EXPLORER, NEWS, RELICS, ROOMS, clock, evidenceText } from './texts';
+import { EXPLORER, NEWS, RELICS, ROOMS, relicText, clock, evidenceText } from './texts';
 
 interface SetupProps {
   s: Station;
@@ -76,7 +76,7 @@ export function TrekSetup({ s, onStart, onClose }: SetupProps) {
             onClick={() => setTarget(one)}
           >
             {RELICS[one].name}
-            <small>{RELICS[one].effect}</small>
+            <small>{relicText(s, one)}</small>
           </button>
         ))}
       </div>
@@ -208,7 +208,7 @@ export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
           <p>
             {t.done === 'home'
               ? loot.length > 0
-                ? `Na stanicu priniesli: ${loot.join(', ')}.${t.hasRelic ? ` ${RELICS[t.target].name}: ${RELICS[t.target].effect}.` : ''}`
+                ? `Na stanicu priniesli: ${loot.join(', ')}.${t.hasRelic ? ` ${RELICS[t.target].name}: ${relicText(s, t.target, true)}.` : ''}`
                 : 'Vrátili sa s prázdnymi rukami, ale celí.'
               : `Došlo im teplo a náklad ostal dole. Budú v poriadku, no na ${TREK.lost.seconds} sekúnd bude chýbať posádka dvoch ľudí.`}
             {t.trust > 0 &&

@@ -3,6 +3,7 @@ import { places } from '@/game/cards';
 import {
   TREK,
   type Explorer,
+  stockLeft,
   type Target,
   type RoomKind,
   type Trek,
@@ -162,10 +163,10 @@ export const RELICS: Record<Target, { name: string; effect: string }> = {
   braces: { name: 'Oceľové výstuhy', effect: 'otrasy sú o polovicu slabšie' },
   tape: { name: 'Nahrávka z tábora', effect: 'z výpravy nám uveria ďalší dvaja' },
   people: { name: 'Spiaca dvojica', effect: 'dvaja z výpravy budú v bezpečí na stanici' },
-  stock: { name: 'Zabudnutý sklad', effect: '+50 materiálu a +20 paliva' },
+  stock: { name: 'Zabudnutý sklad', effect: 'zásoby, zakaždým polovica predošlých' },
 };
 export const ROOMS: Record<RoomKind, { name: string; hint: string }> = {
-  entrance: { name: 'Výťah hore', hint: '' },
+  entrance: { name: 'Výťah hore', hint: 'koniec zostupu' },
   hall: { name: 'Prázdna sieň', hint: '' },
   crates: { name: 'Debny', hint: `+${TREK.crates} materiálu` },
   barrels: { name: 'Sudy', hint: `+${TREK.barrels} paliva` },
@@ -320,7 +321,7 @@ export const NOTES: Record<NoteId, { title: string; text: Text }> = {
   },
   cable: {
     title: 'Prvá veta',
-    text: 'Spustili sme dole mikrofón a dva dni skladali jednu vetu. Je od Antona, Evinho deda. „Kto ste? Včera tu ešte nikto nebol.“',
+    text: 'Spustili sme dole mikrofón a dva dni skladali jednu vetu. Je od Antona, Evinho deda. „Ako dlho sme preč? Včera tu hore ešte nikto nebol.“',
   },
   door: {
     title: 'Dvere sa zatvárajú',
@@ -659,7 +660,7 @@ export const CARDS: Record<CardId, CardText> = {
         effect: (s) =>
           s.perks.shard
             ? 'ten kus je však zapojený v našej sieti'
-            : 'ten kus máme v olovenej skrini, zakliniť ním dvere bude stáť 40 materiálu',
+            : `ten kus máme v olovenej skrini, zakliniť ním dvere bude stáť ${RULES.wedge} materiálu`,
       },
     ],
   },
@@ -672,7 +673,7 @@ export const CARDS: Record<CardId, CardText> = {
         effect: (s) =>
           s.perks.shard
             ? 'nedá sa, kus kovu je zapojený v sieti'
-            : '−40 materiálu, vyjde každý, kto nám verí a máme preň miesto, aj Adam',
+            : `−${RULES.wedge} materiálu, vyjde každý, kto nám verí a máme preň miesto, aj Adam`,
       },
       {
         label: (s) => (s.perks.ally ? `Dvere podrží ${traitor(s)}` : 'Dvere podrží niekto z nás'),
@@ -987,9 +988,16 @@ const short = (s: Station) => Math.max(0, s.trust - places(s));
 export const trustShort = (s: Station) =>
   `Teraz zachránime ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, chýbajú postele: ${short(s)}` : rescued(s) < EXPEDITION ? ', ostatní nám neveria' : ''}`;
 export const trustText = (s: Station) =>
-  `${s.asleep > 0 ? `Hore ${s.asleep === 2 ? 'spia dvaja' : s.asleep === 4 ? 'spia štyria' : `spí ${s.asleep} ľudí`}, zvyšných je ${EXPEDITION - s.asleep}. ` : ''}${believe(s.trust)} nám ${s.trust} z ${EXPEDITION - s.asleep}, postele máme pre ${places(s)}`;
+  `${s.asleep > 0 ? `Hore ${s.asleep === 2 ? 'spia dvaja' : s.asleep === 4 ? 'spia štyria' : `spí ${s.asleep} ľudí`}, zvyšných je ${EXPEDITION - s.asleep}. ` : ''}${believe(s.trust)} nám ${s.trust} z ${EXPEDITION - s.asleep}, ${places(s) >= EXPEDITION - s.asleep ? 'posteľ máme pre každého' : `postele máme pre ${places(s)}`}`;
 /** Dvaja až štyria „veria“, ostatné počty „verí“. */
 const believe = (n: number) => (n > 1 && n < 5 ? 'Veria' : 'Verí');
+
+/** Čo cieľ zostupu prinesie; `taken` = už ho majú, sklad je teda o jednu návštevu chudobnejší. */
+export const relicText = (s: Station, one: Target, taken = false) => {
+  if (one !== 'stock') return RELICS[one].effect;
+  const { material, fuel } = stockLeft(taken ? { ...s, stocks: s.stocks - 1 } : s);
+  return `+${material} materiálu a +${fuel} paliva${taken ? '' : ', nabudúce polovica'}`;
+};
 
 export const clock = (seconds: number) => {
   const whole = Math.ceil(seconds);
@@ -1103,7 +1111,7 @@ export function task(s: Station): Task {
   if (s.doorUntil !== null)
     return {
       title: `Dvere sa zavrú o ${clock(s.doorUntil - s.time)}`,
-      text: `Teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}. ${short(s) > 0 ? `Ešte ${short(s)} nemajú posteľ, pomôže ubytovňa alebo automatizácia.` : 'Posteľ má každý, kto nám verí.'} Na zaklinenie dverí treba 40 materiálu.`,
+      text: `Teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}. ${short(s) > 0 ? `Ešte ${short(s)} nemajú posteľ, pomôže ubytovňa alebo automatizácia.` : 'Posteľ má každý, kto nám verí.'} ${s.perks.shard ? '' : `Na zaklinenie dverí treba ${RULES.wedge} materiálu.`}`,
       progress: 1 - (s.doorUntil - s.time) / RULES.doorWait,
     };
   const step =

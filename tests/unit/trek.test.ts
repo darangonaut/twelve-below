@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   TREK,
+  stockLeft,
   available,
   pathHome,
   closeTrek,
@@ -159,4 +160,10 @@ describe('zostup', () => {
     step(s, 1);
     expect(s.trek!.trust).toBe(before + 1);
   });
+});
+
+it('zabudnutý sklad sa každou návštevou míňa', () => {
+  const s = newStation(5);
+  const yields = [0, 1, 2].map((stocks) => stockLeft({ ...s, stocks }).material);
+  expect(yields).toEqual([TREK.stock.material, 25, 13]);
 });

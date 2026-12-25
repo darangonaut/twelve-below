@@ -125,6 +125,8 @@ export interface Station {
   strain: number;
   /** Koľko ďalších otrasov nám výprava vopred ohlási; prejaví sa, keď nám už veria všetci. */
   calm: number;
+  /** Koľkokrát sme už brali zo zabudnutého skladu. */
+  stocks: number;
   /** V akom poradí sa nájdu stopy; inak by už prvá prezradila zradcu. */
   swapped: boolean;
   /** Druhú stopu zradca nastražil: ukazuje na vlastnosť, ktorú sám nemá. */
@@ -145,6 +147,8 @@ export interface Station {
   /** Karty čakajúce na rozhodnutie; kým nejaká čaká, čas stojí. */
   cards: CardId[];
   deck: CardId[];
+  /** Balíček príhod sa už raz rozdal. */
+  dealt: boolean;
   eventAt: number;
   /** Odkedy sa smie znova ozvať poplach pri mrznutí. */
   freezeAt: number;
@@ -233,6 +237,7 @@ export function newStation(seed: number): Station {
     doorUntil: null,
     strain: 0,
     calm: 0,
+    stocks: 0,
     swapped: Math.floor(seed / SUSPECTS.length) % 2 === 1,
     planted: Math.floor(seed / 6) % 2 === 1,
     drops: 0,
@@ -246,6 +251,7 @@ export function newStation(seed: number): Station {
     tremors: 0,
     cards: [],
     deck: [],
+    dealt: false,
     eventAt: RULES.firstEvent,
     freezeAt: 0,
     offer: null,
@@ -703,7 +709,9 @@ function events(s: Station) {
   if (s.offer && s.time >= s.offer.until) s.offer = null;
   if (s.time < s.eventAt || solved(s)) return;
   const fits = (id: CardId) => FITS[id as (typeof EVENTS)[number]]?.(s) ?? true;
-  if (!s.deck.some(fits)) s.deck = [...EVENTS];
+  // Čo hru zastaví, príde najviac raz; opakovať sa smú len ponuky pri okraji.
+  if (!s.deck.some(fits)) s.deck = s.dealt ? [...OFFERS] : [...EVENTS];
+  s.dealt = true;
   const fitting = s.deck.filter(fits);
   const card = fitting[Math.floor(random(s) * fitting.length)];
   s.deck = s.deck.filter((id) => id !== card);

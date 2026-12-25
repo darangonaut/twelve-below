@@ -267,7 +267,7 @@ export const CARDS: Record<CardId, Option[]> = {
   ],
   hinge: [{}],
   hold: [
-    { material: 40, need: (s) => !s.perks.shard, apply: rescue((s) => s.trust, 'out') },
+    { material: RULES.wedge, need: (s) => !s.perks.shard, apply: rescue((s) => s.trust, 'out') },
     { need: (s) => s.perks.ally, apply: rescue((s) => s.trust, 'swapped') },
     { need: (s) => s.perks.adam, apply: rescue((s) => s.trust, 'stayed') },
     { apply: rescue((s) => Math.floor(s.trust / 2), 'lost') },

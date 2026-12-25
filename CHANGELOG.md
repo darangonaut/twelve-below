@@ -6,6 +6,9 @@
 - Spiace dvojice sú tri a každá je v inej chodbe. Na zvyšných piatich ľuďoch záleží o to viac.
 - Keď už teplo na návrat nestačí, tlačidlo pod ľadom to povie rovno.
 - Kratšie texty pri voľbách.
+- Zabudnutý sklad pod ľadom sa míňa: každá ďalšia návšteva prinesie polovicu.
+- Zakliniť dvere na konci stojí 90 materiálu, treba si naň našetriť.
+- Chrípka, skrat a iné nepríjemnosti prídu najviac raz za hru.
 - Úvod povie, kto je Eva a kto platí lety. Opravených je niekoľko miest, kde si príbeh protirečil.
 - Kto nechal schránku z ľadu zavretú, dočká sa, keď sa výprava ozve.
 - Keď stanica začne mrznúť, hra sa zastaví, povie, koľko energie chýba, a dá na výber, čo s tým.

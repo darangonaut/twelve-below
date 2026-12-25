@@ -22,15 +22,17 @@ export const TREK = {
   /** Koľko sekúnd po návrate oddychujú tí, čo boli dole. Ostatní môžu ísť hneď. */
   every: 150,
   lost: { people: 2, seconds: 90 },
-  crates: 15,
-  barrels: 15,
-  behindRubble: 20,
-  behindGap: 30,
+  crates: 12,
+  barrels: 12,
+  behindRubble: 16,
+  behindGap: 25,
+  /** Zabudnutý sklad sa pri každej ďalšej návšteve míňa na polovicu. */
+  stock: { material: 50, fuel: 20 },
 } as const;
 
 export type Explorer = 'eva' | Suspect;
 export const EXPLORERS: Explorer[] = ['eva', ...SUSPECTS];
-/** Natrvalo zmenia stanicu, každý sa dá priniesť raz. `stock` je len kopa zásob a nedôjde nikdy. */
+/** Natrvalo zmenia stanicu, každý sa dá priniesť raz. `stock` je len kopa zásob, ktorá sa míňa, ale na výber ostane vždy. */
 export const RELICS = ['reactor', 'spring', 'bunks', 'robot', 'braces', 'tape', 'stock'] as const;
 export type Relic = (typeof RELICS)[number];
 /** Okrem vecí sa dá ísť aj po dvojicu z výpravy, ktorá zaspala v pomalom ľade. */
@@ -327,6 +329,12 @@ function collapse(s: Station, t: Trek) {
   t.news.push('collapse');
 }
 
+/** Čo ešte ostalo v zabudnutom sklade. */
+export const stockLeft = (s: Station) => ({
+  material: Math.round(TREK.stock.material / 2 ** s.stocks),
+  fuel: Math.round(TREK.stock.fuel / 2 ** s.stocks),
+});
+
 function finish(s: Station, t: Trek, how: 'home' | 'cold') {
   t.done = how;
   s.treks++;
@@ -346,8 +354,10 @@ function finish(s: Station, t: Trek, how: 'home' | 'cold') {
     return;
   }
   if (t.target === 'stock') {
-    s.material += 50;
-    s.fuel += 20;
+    const { material, fuel } = stockLeft(s);
+    s.material += material;
+    s.fuel += fuel;
+    s.stocks++;
     return;
   }
   s.relics.push(t.target);
