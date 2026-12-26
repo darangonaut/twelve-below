@@ -35,6 +35,7 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
   lebo hráčom sa v druhej polovici hromadili zásoby a voľby prestali niečo znamenať.
 - Úpravy, ktoré hráč spozná, zapíš do `CHANGELOG.md` (želanie autora). Hra ho ukazuje ako Novinky:
   nadpis `## dátum: názov`, pod ním odrážky v jednom riadku, civilne a z pohľadu hráča.
+  Čo prezrádza dej, začni značkou `(príbeh)`; hra to skryje. Hráčovi už novinky raz pokazili pátranie.
 - Ladenie: hru treba zahrať ako človek cez obrazovku, nielen botmi. Potom postrehy, úprava a znova.
 - `tests/unit/variety.test.ts` stráži, že vyhrá aj hráč s náhodným vkusom a že sa dá dôjsť k rôznym koncom.
   Zmeny čísel porovnávaj s `REPORT=1` (120 hráčov). Na 40 hráčoch je rozdiel troch výhier náhoda a už raz zmiatol.

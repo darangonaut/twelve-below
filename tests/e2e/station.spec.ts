@@ -575,3 +575,13 @@ test('v poslednej kapitole sa dá na vrt poslať druhá zmena', async ({ page })
   }
   await expect(page.locator('.diary small')).toBeVisible();
 });
+
+test('novinky neprezradia príbeh, kým si to hráč nevyžiada', async ({ page }) => {
+  await page.goto('/');
+  await button(page, /Novinky/).click();
+  await expect(page.locator('dialog')).not.toContainText(/zradc|nastraž/i);
+  await expect(page.locator('dialog')).not.toContainText('(príbeh)');
+  await button(page, /prezrádzajú príbeh/).click();
+  await expect(page.locator('dialog')).toContainText(/zradc/i);
+  await expect(page.locator('dialog')).not.toContainText('(príbeh)');
+});

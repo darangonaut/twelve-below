@@ -1,7 +1,10 @@
 import changelog from '../../CHANGELOG.md?raw';
+import { useState } from 'react';
 import { Dialog } from './Dialog';
 
-/** Novinky sa píšu len do CHANGELOG.md: nadpis `## dátum: názov` a pod ním odrážky. */
+/** Novinky sa píšu len do CHANGELOG.md: nadpis `## dátum: názov` a pod ním odrážky.
+ * Odrážka so značkou `(príbeh)` prezrádza dej a ukáže sa až na vyžiadanie. */
+const STORY = '(príbeh) ';
 const RELEASES = changelog
   .split(/^## /m)
   .slice(1)
@@ -14,15 +17,25 @@ const RELEASES = changelog
   });
 
 export function News({ onClose }: { onClose: () => void }) {
+  const [all, setAll] = useState(false);
+  const releases = RELEASES.map(({ title, items }) => ({
+    title,
+    items: items.filter((one) => all || !one.startsWith(STORY)),
+  })).filter(({ items }) => items.length > 0);
   return (
     <Dialog label="Novinky" className="news" onEscape={onClose}>
       <h2>Novinky</h2>
-      {RELEASES.map(({ title, items }) => (
+      {!all && (
+        <button type="button" onClick={() => setAll(true)}>
+          Ukázať aj tie, čo prezrádzajú príbeh
+        </button>
+      )}
+      {releases.map(({ title, items }) => (
         <section key={title}>
           <h3>{title}</h3>
           <ul>
             {items.map((one) => (
-              <li key={one}>{one}</li>
+              <li key={one}>{one.replace(STORY, '')}</li>
             ))}
           </ul>
         </section>

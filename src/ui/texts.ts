@@ -267,7 +267,7 @@ const more =
 const STRAYS = ['Jozef a Ladislav', 'Oľga a Emil'];
 /** Kde ktorá dvojica zaspala; sedí s miestnosťami v `STRAY_KINDS`. */
 const STRAY_PLACES = [
-  'Pri dverách chýbajú ľudia. Sonda našla dvoch v bočnej chodbe, spia opretí o seba. Chceli sa prekopať von sami, cesta k nim je samý zával.',
+  'Nie všetci ostali pokope. Sonda našla dvoch v bočnej chodbe, spia opretí o seba. Chceli sa prekopať von sami, cesta k nim je samý zával.',
   'Títo dvaja ostali kúsok od dverí. Pod chodbou sú trhliny, strop praská a len čo ich zdvihneme, cesta za nami sa zasype.',
 ];
 
@@ -278,7 +278,7 @@ const known = (s: Station) =>
     .join('\n');
 const traits = (s: Station) =>
   s.traces === 0
-    ? 'Zatiaľ nemáme ani jednu stopu.'
+    ? 'Priamu stopu ešte nemáme.'
     : `Stopy: ${clues(s)
         .slice(0, s.traces)
         .map((trait, i) => TRACES[trait][i === 1 && s.planted ? 'doubt' : 'short'])
@@ -315,7 +315,7 @@ export const NOTES: Record<NoteId, { title: string; text: Text }> = {
   },
   antenna: {
     title: 'Hučanie je hlas',
-    text: 'Anténa mieri dole, do ľadu, a na páske sú desiatky rokov hučania. Eva ju pustila dvanásťtisíckrát rýchlejšie a všetci stíchli. Je to muž. Počíta do troch a znova od začiatku.',
+    text: 'Stará anténa mieri dole, do ľadu, a jej záznamník nahráva hučanie už desiatky rokov. Eva ju pustila dvanásťtisíckrát rýchlejšie a všetci stíchli. Je to muž. Počíta do troch a znova od začiatku.',
   },
   pod: {
     title: 'Zavretá schránka',
@@ -615,7 +615,7 @@ export const CARDS: Record<CardId, CardText> = {
   },
   wrong: {
     title: (s) => `${NAMES[s.left.at(-1)!]} za to nemôže`,
-    text: 'Poslali sme preč nevinného človeka. V tú istú noc zmizla z dielne ďalšia sada klieští. Ten, koho hľadáme, sa na nás ďalej usmieva pri raňajkách.',
+    text: 'Poslali sme preč nevinného človeka. V tú istú noc zmizli z dielne kliešte. Ten, koho hľadáme, sa na nás ďalej usmieva pri raňajkách.',
     options: [{ label: 'Pokračovať', effect: 'posádka má natrvalo o človeka menej' }],
   },
   brother: {
@@ -706,7 +706,7 @@ export const CARDS: Record<CardId, CardText> = {
   },
   hold: {
     title: 'Kto podrží dvere?',
-    text: 'Výprava sa rozbehla k svetlu, no krídlo dverí sa hýbe. Niekto alebo niečo ich musí udržať, kým všetci prejdú.',
+    text: 'Výprava sa rozbehla k svetlu, no krídlo dverí sa hýbe. Niekto alebo niečo musí dvere udržať, kým všetci prejdú.',
     options: [
       {
         label: 'Zakliniť ich kusom kovu',
@@ -797,7 +797,7 @@ export const CARDS: Record<CardId, CardText> = {
   cable: {
     ...found('cable'),
     options: [
-      { label: 'Povedať im pravdu', effect: more((gain) => `teraz príde otras, ${gain}`) },
+      { label: 'Povedať im pravdu', effect: more((gain) => `teraz príde otras; ${gain}`) },
       { label: 'Povedať len, že ideme', effect: 'nič sa nezmení' },
     ],
   },
@@ -975,9 +975,12 @@ export function ending(s: Station): { title: string; text: string } {
     };
   const { title, text } = home(s);
   const wedge = s.twelfth === 'out' && 'Kus kovu v závese vydržal presne tak dlho, ako bolo treba.';
+  const innocent = s.left.filter((one) => one !== s.traitor).map((one) => NAMES[one]);
+  const wronged =
+    innocent.length > 0 && `${innocent.join(' a ')} dostane od nás list s ospravedlnením.`;
   return {
     title,
-    text: [text, wedge, abandoned(s), twelfth(s), institute(s)].filter(Boolean).join(' '),
+    text: [text, wedge, abandoned(s), twelfth(s), wronged, institute(s)].filter(Boolean).join(' '),
   };
 }
 
@@ -1036,7 +1039,7 @@ const twelfth = (s: Station) => {
     case 'out':
       return s.exposed
         ? `Adam vyšiel posledný. ${s.perks.ally ? `Má stále dvadsaťpäť rokov, ${traitor(s)} už sivé vlasy.` : 'Prvé, čo chcel vedieť, bolo, kde je jeho rodina. Museli sme mu povedať, koho sme poslali preč.'}`
-        : `Adam vyšiel posledný a v dave hľadal známu tvár. Našiel ju. ${traitor(s)}. Až vtedy sme pochopili, kto strihal káble.`;
+        : `Adam vyšiel posledný a v dave hľadal známu tvár. Našiel ju. ${traitor(s)} je z jeho rodiny. Až vtedy sme pochopili, kto strihal káble a prečo.`;
     case 'swapped':
       return `Na druhej strane dverí ostáva ${traitor(s)}. Adam chodí každé ráno k ľadu a klope.`;
     case 'stayed':
