@@ -29,7 +29,7 @@
 - Zostup na telefóne má menší panel a viac miesta pre mapu.
 - Výťah počas zostupu treba potvrdiť, ak ešte nemáš cieľ a teplo ti ostáva.
 - Záznam o prerezaných lanách je kratší a prehľadnejší.
-- V poslednej kapitole môžeš na vrt za 40 materiálu poslať druhú zmenu. Čakanie na ďalší nález sa skráti.
+- Na vrt môžeš za 40 materiálu poslať druhú zmenu a skrátiť čakanie. Ponúkne sa v poslednej kapitole, alebo skôr, keď máš plný sklad.
 - Dvojica, ktorú necháš v ľade, na konci naozaj chýba. Doteraz sa vedela zarátať medzi zachránených.
 - Predpoveď záchrany ráta aj s tým, či má dvere kto podržať.
 - Pri každom rozhodnutí vidíš, koľko máš materiálu a paliva.

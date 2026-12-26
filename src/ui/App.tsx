@@ -14,7 +14,7 @@ import {
 import {
   buildingAt,
   drillStop,
-  canShift,
+  offerShift,
   startShift,
   openDoor,
   repairAll,
@@ -294,7 +294,7 @@ export function App() {
   const quick =
     !building &&
     !active &&
-    (s.doorUntil !== null || s.offer !== null || repairs.length > 1 || canShift(s));
+    (s.doorUntil !== null || s.offer !== null || repairs.length > 1 || offerShift(s));
   const bill = repairs.reduce((sum, b) => sum + repairCost(s, b), 0);
 
   return (
@@ -591,10 +591,9 @@ export function App() {
                     <small>ísť po nich hneď</small>
                   </button>
                 )}
-                {canShift(s) && !drillStop(s) && (
+                {offerShift(s) && (
                   <button
                     type="button"
-                    disabled={s.material < RULES.shift.material}
                     onClick={() => {
                       startShift(s);
                       refresh();

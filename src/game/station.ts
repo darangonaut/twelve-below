@@ -807,13 +807,16 @@ export function openDoor(s: Station) {
 const drillRate = (s: Station) =>
   (s.drilling === 'full' ? RULES.fullSpeed : 1) * (s.time < s.shiftUntil ? RULES.shift.speed : 1);
 
-/** Druhá zmena má zmysel len v poslednej vrstve a nesmie hru skrátiť pod `least`. */
+/** Druhá zmena skracuje čakanie, no nesmie hru skrátiť pod `least`. */
 export function canShift(s: Station): boolean {
-  if (s.layer < LAYERS - 1 || s.drilled >= 1 || ready(s, 'drill') <= 0 || s.time < s.shiftUntil)
+  if (s.drilled >= 1 || ready(s, 'drill') <= 0 || drillStop(s) || s.time < s.shiftUntil)
     return false;
   const rest = ((1 - s.drilled) * RULES.drill) / (pace(s) * drillRate(s));
   return s.time + rest - RULES.shift.seconds > RULES.shift.least;
 }
+/** Skôr než v poslednej vrstve sa ponúkne len tomu, kto má materiálu nadbytok; inak by si minul na stavanie. */
+export const offerShift = (s: Station) =>
+  canShift(s) && s.material >= (s.layer < LAYERS - 1 ? RULES.shift.rich : RULES.shift.material);
 export function startShift(s: Station): boolean {
   if (!canShift(s) || s.material < RULES.shift.material) return false;
   s.material -= RULES.shift.material;

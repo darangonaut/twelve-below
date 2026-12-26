@@ -43,6 +43,7 @@ import {
   newStation,
   nextFind,
   canShift,
+  offerShift,
   startShift,
   freight,
   output,
@@ -532,7 +533,7 @@ describe('príbeh', () => {
     expect([s.over, s.saved, ending(s).title]).toEqual(['home', 10, 'Jeden ostal vo dverách']);
   });
 
-  it('druhá zmena zdvojnásobí vŕtanie, len v poslednej vrstve a nie v rýchlej hre', () => {
+  it('druhá zmena zdvojnásobí vŕtanie, nie však v rýchlej hre a skôr len pri nadbytku', () => {
     const s = digging(2, 0.71, true);
     s.time = 1300;
     s.material = RULES.shift.material - 1;
@@ -544,7 +545,9 @@ describe('príbeh', () => {
     expect(nextFind(s).left).toBeCloseTo(left / RULES.shift.speed);
     expect(canShift(s)).toBe(false);
     expect(canShift({ ...s, shiftUntil: 0 })).toBe(true);
-    expect(canShift({ ...s, shiftUntil: 0, layer: 1 })).toBe(false);
+    const early = { ...s, shiftUntil: 0, layer: 0, material: RULES.shift.rich };
+    expect(offerShift(early)).toBe(true);
+    expect(offerShift({ ...early, material: RULES.shift.rich - 1 })).toBe(false);
     expect(canShift({ ...s, shiftUntil: 0, time: 700 })).toBe(false);
   });
 
