@@ -1329,7 +1329,8 @@ footer > .quick {
     pointer-events: none;
   }
 }
-dialog .options {
+dialog .options,
+.detail button {
   animation: arm 0.4s;
 }
 @media (max-width: 760px) {

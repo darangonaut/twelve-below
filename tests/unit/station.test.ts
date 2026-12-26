@@ -960,3 +960,13 @@ it('záver povie, kto naozaj prešiel dverami', () => {
   expect(text(2, 2, 1)).toContain('Dverami nevyšiel nikto');
   expect(text(8, 6, 3)).toContain('Anton vyšiel prvý');
 });
+
+it('kto zíde dole, dozvie sa aj o tých hore', () => {
+  const s = newStation(3);
+  Object.assign(s, { over: 'stay', asleep: 4, strays: 2 });
+  expect(ending(s).text).toContain('zobudili bez nás');
+  expect(ending(s).text).not.toContain('nechali v ľade');
+  s.asleep = 0;
+  expect(ending(s).text).not.toContain('zobudili bez nás');
+  expect(ending(s).text).toContain('nechali v ľade');
+});

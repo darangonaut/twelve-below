@@ -584,7 +584,8 @@ export const CARDS: Record<CardId, CardText> = {
   },
   search: {
     title: 'Kto to robí?',
-    text: (s) => `Eva navrhuje prehľadať okolie vysielača skôr, než stopy zafúka.\n${known(s)}`,
+    text: (s) =>
+      `${s.choices.search === undefined ? 'Eva navrhuje prehľadať okolie vysielača skôr, než stopy zafúka.' : 'V noci pri vysielači zasa niekto bol. Sneh okolo je ešte mäkký, dá sa tam niečo nájsť.'}\n${known(s)}`,
     options: [
       { label: 'Hľadať stopy', effect: 'na 40 sekúnd o 2 ľudí menej, nájdeme stopu' },
       { label: 'Nemáme na to ľudí', effect: 'nič sa nezmení' },
@@ -936,7 +937,20 @@ export function ending(s: Station): { title: string; text: string } {
   if (s.over === 'stay')
     return {
       title: 'Zišli sme za nimi',
-      text: 'Irena nám naliala čaj a Anton dlho držal Evu za ruky. Keď sme druhý deň otvorili dvere, stanicu nad nami prikrýval sneh z mnohých zím. Niekto na ne práve klopal.',
+      text: [
+        'Dvere sa za nami zavreli. Irena nám naliala čaj a Anton dlho držal Evu za ruky.',
+        'Adam konečne pustil krídlo a sadol si k ostatným.',
+        s.asleep > 0 &&
+          'Tí, čo spali hore, sa zobudili bez nás a zohriali si raňajky v prázdnej jedálni.',
+        s.perks.ally
+          ? `${traitor(s)} ostáva hore a každé ráno zapíše do denníka, že ešte čaká.`
+          : !s.exposed && 'Kto nám strihal káble, sme sa už nedozvedeli.',
+        s.perks.shard && 'Kus kovu ďalej svieti v sieti prázdnej stanice.',
+        abandoned(s),
+        'Na druhý deň sa spoza dverí ozvalo klopanie. Hore medzitým prešlo tridsať zím.',
+      ]
+        .filter(Boolean)
+        .join(' '),
     };
   if (s.over === 'seal')
     return {
@@ -1021,7 +1035,7 @@ const twelfth = (s: Station) => {
   switch (s.twelfth) {
     case 'out':
       return s.exposed
-        ? `Adam vyšiel posledný. ${s.perks.ally ? `${traitor(s)} má sivé vlasy a on stále dvadsaťpäť rokov.` : 'Prvé, čo chcel vedieť, bolo, kde je jeho rodina. Museli sme mu povedať, koho sme poslali preč.'}`
+        ? `Adam vyšiel posledný. ${s.perks.ally ? `Má stále dvadsaťpäť rokov, ${traitor(s)} už sivé vlasy.` : 'Prvé, čo chcel vedieť, bolo, kde je jeho rodina. Museli sme mu povedať, koho sme poslali preč.'}`
         : `Adam vyšiel posledný a v dave hľadal známu tvár. Našiel ju. ${traitor(s)}. Až vtedy sme pochopili, kto strihal káble.`;
     case 'swapped':
       return `Na druhej strane dverí ostáva ${traitor(s)}. Adam chodí každé ráno k ľadu a klope.`;
