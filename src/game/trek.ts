@@ -108,7 +108,7 @@ const KINDS: RoomKind[] = [
 
 /** Každá zatúlaná dvojica zaspala inde: závaly, potom trhliny a padajúci strop. */
 const STRAY_KINDS: RoomKind[][] = [
-  ['rubble', 'rubble', 'rubble', 'rubble', 'rubble', 'warm', 'warm', 'hall', 'voice'],
+  ['rubble', 'rubble', 'rubble', 'rubble', 'rubble', 'rubble', 'warm', 'hall', 'voice'],
   ['gap', 'gap', 'gap', 'gap', 'warm', 'warm', 'warm', 'hall', 'voice'],
 ];
 
@@ -138,7 +138,7 @@ const LATE_KINDS: Record<Passage, RoomKind[]> = {
 export type Passage = 'calm' | 'rubble' | 'gaps';
 /** Aké chodby čakajú pri najbližšom zostupe po vec. */
 export const passage = (s: Station): Passage =>
-  s.treks < 3 ? 'calm' : (['rubble', 'gaps', 'calm'] as const)[s.treks % 3]!;
+  s.treks < 3 || s.treks === 5 ? 'calm' : s.treks % 2 ? 'rubble' : 'gaps';
 
 /** Koľko krokov je k cieľu. Každý ďalší zostup ide o kus ďalej, ľudia sú bližšie. */
 export const depth = (s: Station, target: Target) =>

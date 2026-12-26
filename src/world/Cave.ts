@@ -302,7 +302,9 @@ export class Cave {
     const look = this.narrow
       ? new THREE.Vector3(this.eye, 0, this.place.z - 5)
       : new THREE.Vector3((last / 2 - 2.5) * GAP.x - 5.7 / zoom, 0, -0.5);
-    this.camera.position.set(9, 38, 30).add(look);
+    // Na telefóne pohľad skoro zhora: riadky sú ďalej od seba a štítky nezakryjú miestnosti.
+    if (this.narrow) this.camera.position.set(4, 46, 14).add(look);
+    else this.camera.position.set(9, 38, 30).add(look);
     this.camera.lookAt(look);
     // Dlhšia mapa sa oddiali, aby výťah neostal pod panelom a cieľ za okrajom.
     this.camera.zoom = zoom;

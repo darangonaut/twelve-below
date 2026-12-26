@@ -240,7 +240,7 @@ export function Detail({ s, building: b, ...on }: DetailProps) {
               : b.upgrades.length < CHOICES[b.type].length &&
                 (slots(s) > 1
                   ? 'Druhé vylepšenie stojí dvojnásobok.'
-                  : 'Druhé pôjde pridať, po prvom náleze vo vrte.'))}
+                  : 'Druhé pôjde pridať po prvom náleze vo vrte.'))}
         </p>
       </div>
       {b.built >= 1 && b.upgrades.length < slots(s) && (

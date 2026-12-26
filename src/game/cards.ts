@@ -433,6 +433,7 @@ export const CARDS: Record<CardId, Option[]> = {
   ],
   tanker: [
     {
+      need: (s) => crew(s).free >= 2,
       apply: (s) => {
         s.fuel += 40;
         rest(2, 45)(s);
@@ -460,7 +461,11 @@ export const CARDS: Record<CardId, Option[]> = {
     {},
   ],
   volunteers: [{ material: 60, apply: (s) => void (s.gone -= 2) }, {}],
-  choir: [{ apply: (s) => (rest(3, 40)(s), gainTrust(s, 1)) }, { apply: gain(30, 0) }, {}],
+  choir: [
+    { need: (s) => crew(s).free >= 3, apply: (s) => (rest(3, 40)(s), gainTrust(s, 1)) },
+    { apply: gain(30, 0) },
+    {},
+  ],
   silent: [{ fuel: 30 }, { apply: harden }],
   leak: [{ material: 35 }, { apply: (s) => void (s.fuel *= 0.6) }],
   final: [

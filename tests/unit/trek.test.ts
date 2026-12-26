@@ -132,7 +132,7 @@ describe('zostup', () => {
       return { list, fell: s.trek!.news.includes('collapse') };
     });
     expect(kinds.map(({ fell }) => fell)).toEqual([false, true]);
-    expect(kinds[0]!.list.filter((kind) => kind === 'rubble')).toHaveLength(5);
+    expect(kinds[0]!.list.filter((kind) => kind === 'rubble')).toHaveLength(6);
     expect(kinds[1]!.list.filter((kind) => kind === 'gap')).toHaveLength(4);
   });
 

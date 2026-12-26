@@ -8,6 +8,9 @@
 - Každý ďalší teplý vývar počas jedného zostupu zohreje o niečo menej.
 - (príbeh) Kto nesie človeka, neberie zásoby, a hra to už hovorí správne.
 - (príbeh) Kov zapojený v sieti môžeš odpojiť, keď zistíš, na čo je. Stojí to 4 energie.
+- Mapa chodieb je na telefóne prehľadnejšia, štítky menej zakrývajú miestnosti.
+- Neskoré zostupy sú ťažšie, pokojné chodby sa po šiestom už neobjavia.
+- Pomoc, na ktorú nemáš voľných ľudí, sa už nedá prisľúbiť.
 - Novinky, ktoré prezrádzajú príbeh, sú skryté, kým si ich nevyžiadaš.
 - Pred zostupom vidíš, koľko tepla najmenej stojí cesta k cieľu a späť.
 - Panel budovy už neprekrýva denník.
