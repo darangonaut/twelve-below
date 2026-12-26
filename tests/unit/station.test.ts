@@ -995,3 +995,17 @@ it('pred obvinením príde každý z podozrivých raz a o rodine mlčí len zrad
   s.choices.accuse = 3;
   expect(talks(s)).toEqual([]);
 });
+
+it('vystrašená výprava a nedôvera sa hráčovi vysvetlia', () => {
+  const s = newStation(3);
+  s.perks.warned = true;
+  Object.assign(s, { trust: 3, strain: 1 });
+  tremor(s);
+  expect(s.scared).toBe(true);
+  expect(s.trust).toBe(2);
+  tremor(s);
+  expect(s.scared).toBe(false);
+  Object.assign(s, { over: 'home', twelfth: 'out', trust: 3, saved: 3, order: 'pretend' });
+  expect(ending(s).text).toContain('Ôsmi nám neverili');
+  expect(ending(s).text).toContain('ústavu sľúbili');
+});

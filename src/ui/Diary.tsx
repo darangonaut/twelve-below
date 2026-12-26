@@ -59,7 +59,7 @@ export function Diary({ s, pages, first, onClose }: DiaryProps) {
           Predošlá
         </button>
         <span aria-live="polite">
-          {page + 1} / {last + 1}
+          {page < pages.length ? `${page + 1} / ${pages.length}` : 'Čo ešte chýba'}
         </span>
         <button type="button" disabled={page === last} onClick={() => setPage(page + 1)}>
           Ďalšia

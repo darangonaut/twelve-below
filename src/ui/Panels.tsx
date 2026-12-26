@@ -325,7 +325,12 @@ export function CardDialog({
       {isNote(id) && <img className="find" src={picture(s, id)} alt="" />}
       <h2>{title}</h2>
       <p>{text}</p>
-      {contact(s) && isStory(id) && <p className="trust">{trustText(s)}</p>}
+      {contact(s) && isStory(id) && (
+        <p className="trust">
+          {s.scared && 'Otras pri vŕtaní naplno ich vystrašil, jeden nám prestal veriť. '}
+          {trustText(s)}
+        </p>
+      )}
       {options.length > 1 && (
         <p className="stock">
           Máme {Math.floor(s.material)} z {RULES.store} materiálu a {Math.ceil(s.fuel)} z{' '}

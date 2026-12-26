@@ -13,6 +13,9 @@
 - Koľko tepla stojí zostup, vidno na telefóne stále, aj keď sa výber nezmestí na obrazovku.
 - (príbeh) Druhá spiaca dvojica je za trhlinami, kde sa už nedá toľkokrát zohriať.
 - Pri schránke vidíš, koľko sa z nej ešte zmestí do skladu.
+- (príbeh) Pribudli listy rodín, ktoré sa dajú prečítať výprave. Hodia sa na ne voľní ľudia.
+- (príbeh) Keď otras vystraší výpravu, hra to povie. Záver vysvetlí, prečo nám niektorí neverili.
+- Ministerstvo už nepýta to isté lietadlo druhýkrát.
 - Mapa chodieb je na telefóne prehľadnejšia, štítky menej zakrývajú miestnosti.
 - Neskoré zostupy sú ťažšie, pokojné chodby sa po šiestom už neobjavia.
 - Keď mrzneme, úloha povie, kde sa budova vypína a vylepšuje.

@@ -21,6 +21,7 @@ export const EVENTS = [
   'penguin',
   'volunteers',
   'choir',
+  'letters',
   'silent',
   'leak',
 ] as const;
@@ -37,6 +38,7 @@ export const OFFERS: readonly CardId[] = [
   'penguin',
   'volunteers',
   'choir',
+  'letters',
 ];
 /** Každý podozrivý príde raz sám za veliteľom; hráč ich má poznať skôr, než niekoho obviní. */
 export const TALKS = { karol: 'talkKarol', nina: 'talkNina', oskar: 'talkOskar' } as const;
@@ -70,7 +72,10 @@ export const FITS: Partial<Record<(typeof EVENTS)[number], (s: Station) => boole
   penguin: (s) =>
     s.buildings.some((b) => b.type === 'garage' && b.built >= 1) &&
     s.buildings.some((b) => b.wear > 0.3),
-  ministry: (s) => !season(s).winter && season(s).left > 60 && s.material < 110,
+  letters: (s) =>
+    s.choices.letters !== 0 && s.diary.includes('slow') && s.trust < below(s) && crew(s).free >= 4,
+  ministry: (s) =>
+    s.choices.ministry !== 0 && !season(s).winter && season(s).left > 60 && s.material < 110,
   short: (s) => s.buildings.some((b) => b.type === 'generator' && b.built >= 1),
 };
 export type CardId =
@@ -487,6 +492,10 @@ export const CARDS: Record<CardId, Option[]> = {
     { apply: gain(30, 0) },
     {},
   ],
+  letters: [
+    { need: (s) => crew(s).free >= 4, apply: (s) => (rest(4, 60)(s), gainTrust(s, 1)) },
+    {},
+  ],
   silent: [{ fuel: 30 }, { apply: harden }],
   leak: [{ material: 35 }, { apply: (s) => void (s.fuel *= 0.6) }],
   final: [
@@ -524,7 +533,8 @@ export function decide(s: Station, index: number): boolean {
 export function tremor(s: Station) {
   s.tremors++;
   // Výprava poprosila, aby sme nevŕtali naplno.
-  if (s.perks.warned && s.strain > 0.5) trust(-1)(s);
+  s.scared = s.perks.warned && s.strain > 0.5 && s.trust > 0;
+  if (s.scared) trust(-1)(s);
   damage(
     s,
     (RULES.tremorWear.careful +

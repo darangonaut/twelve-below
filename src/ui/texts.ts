@@ -592,6 +592,17 @@ export const CARDS: Record<CardId, CardText> = {
       { label: 'Len počúvať', effect: 'nič sa nezmení' },
     ],
   },
+  letters: {
+    title: 'Listy do prázdna',
+    text: 'Rodiny písali výprave ešte roky po tom, čo zmizla. Eva má tie listy v krabici a chce ich prečítať do ľadu. Treba ich nahrať a spomaliť, je to práca na celú zmenu.',
+    options: [
+      {
+        label: 'Prečítať ich',
+        effect: (s) => more((gain) => `na 60 sekúnd o 4 ľudí menej, ${gain}${idle(s, 4)}`)(s),
+      },
+      { label: 'Teraz nie', effect: 'nič sa nezmení' },
+    ],
+  },
   silent: {
     title: 'Dole prestali počítať',
     text: 'Hučanie stíchlo, prvý raz, odkedy sme tu. Možno im je zima, možno si myslia, že sme odišli.',
@@ -1038,6 +1049,31 @@ const abandoned = (s: Station) => {
   return `${left === 2 ? 'Dvoch' : ['', '', '', '', 'Štyroch', '', 'Šiestich', '', 'Ôsmich'][left]}, čo zaspali v bočných chodbách, sme nechali v ľade.`;
 };
 
+const COUNT = [
+  '',
+  'Jeden',
+  'Dvaja',
+  'Traja',
+  'Štyria',
+  'Piati',
+  'Šiesti',
+  'Siedmi',
+  'Ôsmi',
+  'Deviati',
+  'Desiati',
+  'Všetci',
+];
+/** Prečo ich vyšlo tak málo: koľkí ostali pre nedôveru a čím sme si ju pokazili. */
+const doubters = (s: Station) => {
+  const many = below(s) - s.trust;
+  if (many <= 0 || s.twelfth === 'lost') return '';
+  const why = [
+    s.perks.grudge && 'že sme im otvorili schránku',
+    s.order === 'pretend' && 'že sme ústavu sľúbili dieru zasypať',
+  ].filter(Boolean);
+  return ` ${COUNT[many]} nám ${many === 1 ? 'neveril' : 'neverili'} a ${many === 1 ? 'ostal' : 'ostali'} dole.${why.length > 0 ? ` Nezabudli, ${why.join(' a ')}.` : ''}`;
+};
+
 function home(s: Station) {
   const { saved } = s;
   // Koľkí prešli dverami; zvyšok zachránených spal už hore.
@@ -1071,7 +1107,7 @@ function home(s: Station) {
           : door === 1
             ? 'Dverami stihol prejsť len Anton. Evu si pomýlil s jej babkou a potom sa dlho díval späť, či nejde ešte niekto.'
             : 'Anton prebehol dverami medzi poslednými. Evu si pomýlil s jej babkou a potom sa obzeral za tými, čo ostali.'
-      }${crew}`,
+      }${doubters(s)}${crew}`,
     };
   return {
     title: 'Z výpravy nevyšiel nikto',

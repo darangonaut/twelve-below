@@ -156,6 +156,8 @@ export interface Station {
   freezeAt: number;
   /** Drobná ponuka, ktorá čaká na hráča. */
   offer: { id: CardId; until: number } | null;
+  /** Posledný otras výpravu vystrašil a jeden človek nám prestal veriť. */
+  scared: boolean;
   sick: { people: number; until: number };
   parcels: { at: number; material: number; fuel: number }[];
   perks: Record<Perk, boolean>;
@@ -258,6 +260,7 @@ export function newStation(seed: number): Station {
     eventAt: RULES.firstEvent,
     freezeAt: 0,
     offer: null,
+    scared: false,
     sick: { people: 0, until: 0 },
     parcels: [],
     perks: {
