@@ -1,4 +1,4 @@
-import { CARGO, EXPEDITION, PLOT, RULES, SUSPECTS, type NoteId } from './data';
+import { CARGO, EXPEDITION, PLOT, RULES, SUSPECTS, type NoteId, type Suspect } from './data';
 import { random } from './random';
 import { nextPair } from './trek';
 import { crew, fill, saveEnergy, season, type Station } from './station';
@@ -38,6 +38,15 @@ export const OFFERS: readonly CardId[] = [
   'volunteers',
   'choir',
 ];
+/** Každý podozrivý príde raz sám za veliteľom; hráč ich má poznať skôr, než niekoho obviní. */
+export const TALKS = { karol: 'talkKarol', nina: 'talkNina', oskar: 'talkOskar' } as const;
+/** Kto by mohol prísť práve teraz. */
+export const talks = (s: Station) =>
+  !s.diary.includes('crew') || s.choices.accuse !== undefined
+    ? []
+    : SUSPECTS.map((one) => TALKS[one]).filter(
+        (id) => s.choices[id] === undefined && (id !== 'talkOskar' || s.stormAt > s.time),
+      );
 /** Hráč si ponuku otvoril, odteraz je to bežná karta. */
 export function openOffer(s: Station) {
   if (!s.offer) return;
@@ -69,6 +78,7 @@ export type CardId =
   | (typeof EVENTS)[number]
   /** Predely príbehu: prvá vrstva, plán tavenia, dutina a koniec. */
   | (typeof PLOT)[keyof typeof PLOT]
+  | (typeof TALKS)[Suspect]
   | 'wrong'
   /** Dvojica z výpravy zaspala v pomalom ľade; `late` = nestihli sme to. */
   | 'stray'
@@ -200,6 +210,17 @@ export const CARDS: Record<CardId, Option[]> = {
     {},
   ],
   crew: [{}],
+  talkKarol: [
+    {
+      material: 15,
+      apply: (s) => {
+        for (const b of s.buildings) b.wear = Math.max(0, b.wear - 0.25);
+      },
+    },
+    {},
+  ],
+  talkNina: [{ apply: gain(25, 0) }, { apply: gain(0, 20) }],
+  talkOskar: [{ apply: (s) => (rest(1, 40)(s), void (s.stormAt += 60)) }, {}],
   trace1: [{}],
   trace2: [{}],
   cut: [

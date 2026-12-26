@@ -8,6 +8,11 @@
 - Každý ďalší teplý vývar počas jedného zostupu zohreje o niečo menej.
 - (príbeh) Kto nesie človeka, neberie zásoby, a hra to už hovorí správne.
 - (príbeh) Kov zapojený v sieti môžeš odpojiť, keď zistíš, na čo je. Stojí to 4 energie.
+- (príbeh) Karol, Nina aj Oskar za tebou počas vŕtania raz prídu. Oplatí sa ich počúvať skôr, než niekoho obviníš.
+- Náhodných nepríjemností je menej, najviac tri za hru.
+- Koľko tepla stojí zostup, vidno na telefóne stále, aj keď sa výber nezmestí na obrazovku.
+- (príbeh) Druhá spiaca dvojica je za trhlinami, kde sa už nedá toľkokrát zohriať.
+- Pri schránke vidíš, koľko sa z nej ešte zmestí do skladu.
 - Mapa chodieb je na telefóne prehľadnejšia, štítky menej zakrývajú miestnosti.
 - Neskoré zostupy sú ťažšie, pokojné chodby sa po šiestom už neobjavia.
 - Keď mrzneme, úloha povie, kde sa budova vypína a vylepšuje.
@@ -27,7 +32,6 @@
 - Pokazená vrtná veža svieti načerveno a dá sa hneď opraviť.
 - (príbeh) Nastražená stopa je zrozumiteľnejšia a po omyle sa dozvieš, koho si poslal preč.
 - (príbeh) Aj tvrdá cesta má vlastný záver: dozvieš sa, kto prešiel dverami a ako dopadla posádka.
-- Menej okien: z deviatich nepríjemných príhod príde v jednej hre najviac päť, zakaždým iné.
 - (príbeh) Na záchranu spiacej dvojice máš vždy dosť času, aj keď ľudia práve oddychujú.
 - Okno, ktoré vyskočí pod kurzorom, chvíľu neberie kliky, aby si nevybral niečo omylom.
 - (príbeh) Záver spomenie aj tých, čo spali hore, a kus kovu v dverách.

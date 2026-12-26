@@ -29,7 +29,7 @@ import {
   type NoteId,
   type SiteId,
 } from './data';
-import { EVENTS, FITS, OFFERS, tremor, type CardId } from './cards';
+import { EVENTS, FITS, talks, OFFERS, tremor, type CardId } from './cards';
 import { buildable, distance, driveable } from './ground';
 import type { Evidence, Explorer, Relic, Trek } from './trek';
 import { between, random } from './random';
@@ -726,6 +726,12 @@ function firstDeck(s: Station): CardId[] {
 function events(s: Station) {
   if (s.offer && s.time >= s.offer.until) s.offer = null;
   if (s.time < s.eventAt || solved(s)) return;
+  const guests = talks(s);
+  if (guests.length > 0) {
+    s.cards.push(guests[Math.floor(random(s) * guests.length)]!);
+    s.eventAt = s.time + between(s, RULES.eventGap);
+    return;
+  }
   const fits = (id: CardId) => FITS[id as (typeof EVENTS)[number]]?.(s) ?? true;
   // Čo hru zastaví, príde najviac raz; opakovať sa smú len ponuky pri okraji.
   if (!s.deck.some(fits)) s.deck = s.dealt ? [...OFFERS] : firstDeck(s);

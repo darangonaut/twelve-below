@@ -375,6 +375,13 @@ export const cargoText = (s: Station, cargo: Cargo) => {
     .join(' a ');
 };
 
+/** Prečo sa voľba, ktorá chce ľudí, nedá vybrať. */
+const idle = (s: Station, people: number) =>
+  crew(s).free < people ? ' (nemáme voľných ľudí)' : '';
+/** Zradca o svojom bratovi nehovorí. Je to jemná nápoveda, keď je druhá stopa nastražená. */
+const photo = (s: Station, one: Suspect, open: string, shut: string) =>
+  s.traitor === one ? shut : open;
+
 interface CardText {
   title: Text;
   text: Text;
@@ -394,7 +401,7 @@ export const CARDS: Record<CardId, CardText> = {
   wreck: {
     ...found('wreck'),
     options: [
-      { label: 'Opraviť vozidlo', effect: '−20 materiálu, budete mať o vozidlo viac' },
+      { label: 'Opraviť vozidlo', effect: '−20 materiálu, budeme mať o vozidlo viac' },
       { label: 'Odčerpať nádrž', effect: '+30 paliva' },
     ],
   },
@@ -437,7 +444,8 @@ export const CARDS: Record<CardId, CardText> = {
     options: [
       {
         label: 'Otvoriť schránku',
-        effect: '+70 materiálu, ale príde silný otras a niekto si to zapamätá',
+        effect: (s) =>
+          `+70 materiálu${s.material + 70 > RULES.store ? ` (do skladu sa zmestí len ${Math.floor(RULES.store - s.material)})` : ''}, ale príde silný otras a niekto si to zapamätá`,
       },
       { label: 'Nechať ju zavretú', effect: 'nič sa nezmení' },
     ],
@@ -500,7 +508,10 @@ export const CARDS: Record<CardId, CardText> = {
     title: 'Uviaznutá cisterna',
     text: 'Pár kilometrov od nás zapadla cisterna. Keď ju vytiahneme, vodič sa s nami podelí.',
     options: [
-      { label: 'Poslať ľudí', effect: '+40 paliva, na 45 sekúnd o 2 ľudí menej' },
+      {
+        label: 'Poslať ľudí',
+        effect: (s) => `+40 paliva, na 45 sekúnd o 2 ľudí menej${idle(s, 2)}`,
+      },
       { label: 'Nemáme koho', effect: 'nič sa nezmení' },
     ],
   },
@@ -510,6 +521,36 @@ export const CARDS: Record<CardId, CardText> = {
     options: [
       { label: 'Odpovedať', effect: 'príde 45 materiálu, alebo búrka' },
       { label: 'Mlčať', effect: 'nič sa nezmení' },
+    ],
+  },
+  talkKarol: {
+    title: 'Karol a starý motor',
+    text: (s) =>
+      `Karol v noci rozobral motor z pásového vozidla, lebo vraj zle dýchal. Nad ponkom má pripnutú rodinnú fotku. ${photo(s, 'karol', 'Pýtaš sa na ňu a Karol vymenuje všetkých aj s prezývkami.', 'Pýtaš sa na ňu a Karol ju otočí k stene.')} „Dajte mi súčiastky a prejdem celú stanicu.“`,
+    options: [
+      { label: 'Dať mu ich', effect: '−15 materiálu, opraví štvrtinu opotrebenia všade' },
+      { label: 'Poslať ho spať', effect: 'nič sa nezmení' },
+    ],
+  },
+  talkNina: {
+    title: 'Nina má čaj',
+    text: (s) =>
+      `Nina nosí po večeri čaj každému, kto má službu. Dnes si k tebe prisadla. ${photo(s, 'nina', 'Rozpráva o bratoch, ktorí jej do batoha tajne pribalili dvoje teplých ponožiek.', 'Keď sa spýtaš na rodinu, dlho mieša čaj, hoci si doň cukor nedala.')} Susedom vraj môže požičať lieky a oni nám niečo dajú.`,
+    options: [
+      { label: 'Vypýtať materiál', effect: '+25 materiálu' },
+      { label: 'Vypýtať palivo', effect: '+20 paliva' },
+    ],
+  },
+  talkOskar: {
+    title: 'Oskar nespí',
+    text: (s) =>
+      `Oskar sedí pri vysielačke so slúchadlami na jednom uchu. ${photo(s, 'oskar', 'Práve dovolal domov a celá rodina mu naraz kričala do telefónu.', 'Domov nevolá. Vraj tam už nemá kto zdvihnúť, a hneď zmení tému.')} „Keď ma tu necháte, vyčítam z praskania, kedy príde búrka, a stihneme sa pripraviť.“`,
+    options: [
+      {
+        label: 'Nechať ho počúvať',
+        effect: 'búrka udrie o minútu neskôr, na 40 sekúnd o človeka menej',
+      },
+      { label: 'Poslať ho spať', effect: 'nič sa nezmení' },
     ],
   },
   tired: {
@@ -543,7 +584,10 @@ export const CARDS: Record<CardId, CardText> = {
     title: 'Dole spievajú',
     text: 'Hučanie má dnes melódiu. Eva ju spoznala, stará mama jej ju spievala pred spaním.',
     options: [
-      { label: 'Spievať s nimi', effect: more((gain) => `na 40 sekúnd o 3 ľudí menej, ${gain}`) },
+      {
+        label: 'Spievať s nimi',
+        effect: (s) => more((gain) => `na 40 sekúnd o 3 ľudí menej, ${gain}${idle(s, 3)}`)(s),
+      },
       { label: 'Nahrať to a predať rádiu', effect: '+30 materiálu' },
       { label: 'Len počúvať', effect: 'nič sa nezmení' },
     ],
@@ -689,7 +733,7 @@ export const CARDS: Record<CardId, CardText> = {
   },
   hinge: {
     title: 'Dvere niekto drží',
-    text: 'Teraz je to jasné. Dvere sa od roku 1958 kúsok po kúsku zatvárajú. Dvanásty muž sa do nich oprel ramenom a drží ich. Keď pustí, zavrú sa. V závese chýba kus kovu, asi taký veľký ako ten, čo sme našli na začiatku.',
+    text: 'Teraz je to jasné. Dvere sa od roku 1958 kúsok po kúsku zatvárajú. Keď dole zišiel dvanásty muž, oprel sa do nich ramenom a odvtedy ich drží. Keď pustí, zavrú sa. V závese chýba kus kovu, asi taký veľký ako ten, čo sme našli na začiatku.',
     options: [
       {
         label: (s) => (s.perks.shard ? 'Nechať ho v sieti' : 'Rozumieme'),
@@ -816,9 +860,10 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Zostúpiť po nich',
         effect: (s) =>
-          less((loss) => `máme ${clock(strayTime(s))}; ak to nestihneme, ostanú v ľade a ${loss}`)(
-            s,
-          ),
+          less(
+            (loss) =>
+              `vyraziť treba do ${clock(strayTime(s))}; ak to nestihneme, ostanú v ľade a ${loss}`,
+          )(s),
       },
       { label: 'Prevŕtať sa k nim', effect: '−60 materiálu, −40 paliva, obaja budú hneď hore' },
       { label: 'Nechať ich tam', effect: less((loss) => `týchto dvoch už nezachránime, ${loss}`) },
@@ -909,7 +954,7 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Priviesť ich domov',
         effect: (s) =>
-          `${doorless(s) ? 'dvere nemá kto podržať, musia utekať' : 'treba podržať dvere'}${!s.perks.shard && s.material < RULES.wedge ? `, na klin chýba ${Math.ceil(RULES.wedge - s.material)} materiálu` : ''}; teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, pre ${short(s)} nemáme posteľ` : ''}`,
+          `${doorless(s) ? 'dvere nemá kto podržať, musia utekať' : 'treba podržať dvere'}${!s.perks.shard && s.material < RULES.wedge ? `, na klin treba ešte ${Math.ceil(RULES.wedge - s.material)} materiálu` : ''}; teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, pre ${short(s)} nemáme posteľ` : ''}`,
       },
       { label: 'Zísť za nimi', effect: 'dvere sa zavrú a my ostaneme s nimi' },
       {

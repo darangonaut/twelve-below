@@ -528,6 +528,7 @@ test('kým sa vyberá dvojica na zostup, čas stojí', async ({ page }) => {
   await page.waitForTimeout(2500);
   expect(await clock.textContent()).toBe(before);
   await expect(button(page, /^Zostúpiť/).last()).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.setup .way')).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: 'test-results/vyber-mobil.png' });
 });
 

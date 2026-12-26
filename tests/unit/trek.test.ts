@@ -133,7 +133,7 @@ describe('zostup', () => {
     });
     expect(kinds.map(({ fell }) => fell)).toEqual([false, true]);
     expect(kinds[0]!.list.filter((kind) => kind === 'rubble')).toHaveLength(6);
-    expect(kinds[1]!.list.filter((kind) => kind === 'gap')).toHaveLength(4);
+    expect(kinds[1]!.list.filter((kind) => kind === 'gap')).toHaveLength(6);
   });
 
   it('zradca prereže lano, nevinná dvojica sa vráti celá', () => {

@@ -1367,7 +1367,8 @@ dialog .options,
 }
 
 .setup .way {
-  margin: 0.8rem 0 0;
+  flex: 1 0 100%;
+  margin: 0;
 }
 /* Panel budovy nesmie prekryť ľavý stĺpec s úlohou a denníkom. */
 @media (min-width: 1000px) {

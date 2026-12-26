@@ -1,4 +1,4 @@
-import { ending, threat, trustShort } from '@/ui/texts';
+import { CARDS as CARD_TEXTS, ending, say, threat, trustShort } from '@/ui/texts';
 import { describe, expect, it } from 'vitest';
 import {
   CARDS,
@@ -9,6 +9,8 @@ import {
   below,
   decide,
   OFFERS,
+  TALKS,
+  talks,
   openOffer,
   tremor,
   type CardId,
@@ -28,6 +30,7 @@ import {
   STEP,
   UPGRADE_COST,
   type BuildingType,
+  type Suspect,
   type UpgradeId,
 } from '@/game/data';
 import { buildable, driveable, height } from '@/game/ground';
@@ -972,4 +975,23 @@ it('kto zíde dole, dozvie sa aj o tých hore', () => {
   s.asleep = 0;
   expect(ending(s).text).not.toContain('zobudili bez nás');
   expect(ending(s).text).toContain('nechali v ľade');
+});
+
+it('pred obvinením príde každý z podozrivých raz a o rodine mlčí len zradca', () => {
+  const s = newStation(7);
+  expect(talks(s)).toEqual([]);
+  s.diary.push('crew');
+  s.stormAt = s.time + 100;
+  expect(talks(s)).toHaveLength(3);
+  const said = (id: 'talkKarol' | 'talkNina' | 'talkOskar') => say(s, CARD_TEXTS[id].text);
+  for (const [one, id] of Object.entries(TALKS)) {
+    s.traitor = one as Suspect;
+    const shut = said(id);
+    s.traitor = one === 'nina' ? 'karol' : 'nina';
+    expect(said(id)).not.toBe(shut);
+  }
+  s.choices.talkNina = 0;
+  expect(talks(s)).not.toContain('talkNina');
+  s.choices.accuse = 3;
+  expect(talks(s)).toEqual([]);
 });

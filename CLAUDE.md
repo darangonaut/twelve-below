@@ -41,6 +41,8 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
   Zmeny čísel porovnávaj s `REPORT=1` (120 hráčov). Na 40 hráčoch je rozdiel troch výhier náhoda a už raz zmiatol.
 - Žiadny opakovateľný zdroj zásob bez klesajúceho výnosu: zabudnutý sklad zaplnil hráčom sklad od 2. kapitoly.
 - Okien má byť málo: drobné ponuky (`OFFERS`) čas nezastavia a samy zmiznú. Hráčom vadilo 55 okien za hru.
+- Karol, Nina a Oskar prídu raz sami (`TALKS`), medzi prestrihnutými káblami a obvinením, namiesto náhodných príhod.
+  Zradca pri tom nechce hovoriť o rodine; je to jemná nápoveda, ostatní hovoria otvorene.
 - Tvrdá voľba (`harden`) niečo stojí aj pri nulovej dôvere a záver (`ending`) hovorí len to, čo sa naozaj stalo.
 - Rozhodnutia sú v `src/game/cards.ts`, ich texty v `src/ui/texts.ts`. Každá karta musí mať voľbu zadarmo
   a text musí presne sedieť s následkom.
