@@ -11,6 +11,7 @@ import {
   canRemove,
   canSwitch,
   crew,
+  freight,
   flight,
   fuelUse,
   power,
@@ -158,9 +159,11 @@ export function Flight({ s, open, onOpen, onChange }: FlightProps) {
             onClick={() => onChange(cargo)}
           >
             {CARGO_NAMES[cargo]}
-            <small aria-label={cargoText(cargo)}>
-              {CARGO[cargo].material > 0 && <span>{CARGO[cargo].material} mat.</span>}
-              {CARGO[cargo].fuel > 0 && <span>{CARGO[cargo].fuel} pal.</span>}
+            <small aria-label={cargoText(s, cargo)}>
+              {CARGO[cargo].material > 0 && (
+                <span>{Math.round(freight(s, cargo).material)} mat.</span>
+              )}
+              {CARGO[cargo].fuel > 0 && <span>{Math.round(freight(s, cargo).fuel)} pal.</span>}
             </small>
           </button>
         ))}
@@ -321,7 +324,7 @@ export function CardDialog({
       {options.length > 1 && (
         <p className="stock">
           Máme {Math.floor(s.material)} z {RULES.store} materiálu a {Math.floor(s.fuel)} z{' '}
-          {RULES.store} paliva.
+          {RULES.store} paliva. Voľní ľudia: {Math.max(0, crew(s).free)}.
         </p>
       )}
       <div className="options">

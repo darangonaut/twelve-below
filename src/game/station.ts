@@ -692,15 +692,21 @@ function weather(s: Station) {
 /** V zime pristane vrtuľník len na osvetlenom heliporte. */
 export const flies = (s: Station) => !season(s).winter || upgraded(s, 'pad', 'lights');
 
+/** Čo vrtuľník naozaj privezie: záleží na stave heliportu a na tom, či nás ústav trestá. */
+export function freight(s: Station, cargo: Cargo) {
+  // Na pokazený heliport sa dá vyložiť len polovica; nulou by sa hra mohla zaseknúť.
+  const cut = s.order !== null && s.order !== 'pretend';
+  const share =
+    (ready(s, 'pad') ? 1 : 0.5) * (cut ? 0.5 : 1) * (upgraded(s, 'pad', 'bigger') ? 1.4 : 1);
+  return { material: CARGO[cargo].material * share, fuel: CARGO[cargo].fuel * share };
+}
+
 function supplies(s: Station, before: number) {
   const landed = Math.floor(s.time / RULES.supplyEvery) > Math.floor(before / RULES.supplyEvery);
   if (landed && flies(s)) {
-    // Na pokazený heliport sa dá vyložiť len polovica; nulou by sa hra mohla zaseknúť.
-    const cut = s.order !== null && s.order !== 'pretend';
-    const share =
-      (ready(s, 'pad') ? 1 : 0.5) * (cut ? 0.5 : 1) * (upgraded(s, 'pad', 'bigger') ? 1.4 : 1);
-    s.material += CARGO[s.cargo].material * share;
-    s.fuel += CARGO[s.cargo].fuel * share;
+    const { material, fuel } = freight(s, s.cargo);
+    s.material += material;
+    s.fuel += fuel;
   }
   for (const p of s.parcels) {
     if (s.time < p.at) continue;

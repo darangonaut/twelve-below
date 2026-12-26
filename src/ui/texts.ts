@@ -1,4 +1,4 @@
-import { clues } from '@/game/station';
+import { freight, clues } from '@/game/station';
 import { below, doorless, frozen, knockTrust, places } from '@/game/cards';
 import {
   TREK,
@@ -15,7 +15,6 @@ import {
 } from '@/game/trek';
 import type { CardId } from '@/game/cards';
 import {
-  CARGO,
   RULES,
   SPECS,
   type BuildingType,
@@ -369,9 +368,9 @@ export const CARGO_NAMES: Record<Cargo, string> = {
   fuel: 'Palivo',
   both: 'Oboje',
 };
-export const cargoText = (cargo: Cargo) => {
-  const { material, fuel } = CARGO[cargo];
-  return [material && `${material} materiálu`, fuel && `${fuel} paliva`]
+export const cargoText = (s: Station, cargo: Cargo) => {
+  const { material, fuel } = freight(s, cargo);
+  return [material && `${Math.round(material)} materiálu`, fuel && `${Math.round(fuel)} paliva`]
     .filter(Boolean)
     .join(' a ');
 };
@@ -906,7 +905,7 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Priviesť ich domov',
         effect: (s) =>
-          `${doorless(s) ? 'dvere nemá kto podržať, musia utekať' : 'treba podržať dvere'}; teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, pre ${short(s)} nemáme posteľ` : ''}`,
+          `${doorless(s) ? 'dvere nemá kto podržať, musia utekať' : 'treba podržať dvere'}${!s.perks.shard && s.material < RULES.wedge ? `, na klin chýba ${Math.ceil(RULES.wedge - s.material)} materiálu` : ''}; teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, pre ${short(s)} nemáme posteľ` : ''}`,
       },
       { label: 'Zísť za nimi', effect: 'dvere sa zavrú a my ostaneme s nimi' },
       {
@@ -1132,7 +1131,7 @@ export function threat(s: Station): Task | null {
     if (needs.length > 0)
       return {
         title: s.time > RULES.summer + RULES.winter ? 'Blíži sa krutejšia zima' : 'Blíži sa zima',
-        text: `${upgraded(s, 'pad', 'lights') ? 'Vrtuľník bude lietať aj v zime.' : 'Vrtuľník v zime nelieta.'} Ešte treba: ${needs.join(', ')}.`,
+        text: `${upgraded(s, 'pad', 'lights') ? 'Vrtuľník bude lietať aj v zime.' : 'Vrtuľník v zime nelieta.'} Ešte treba: ${needs.join(', ')}.${missing > 0 && storm(s) && s.buildings.some((b) => b.type === 'turbine') ? ' Búrka teraz brzdí turbíny.' : ''}`,
         urgent,
       };
   }

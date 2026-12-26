@@ -8,6 +8,8 @@
 - Každý ďalší teplý vývar počas jedného zostupu zohreje o niečo menej.
 - Kto nesie človeka, neberie zásoby, a hra to už hovorí správne.
 - Kov zapojený v sieti môžeš odpojiť, keď zistíš, na čo je. Stojí to 4 energie.
+- Vrtuľník ukazuje, koľko naozaj privezie, aj keď je heliport pokazený alebo nás ústav trestá.
+- Pred otvorením dverí vidíš, koľko materiálu chýba na klin.
 - Zostup na telefóne má menší panel a viac miesta pre mapu.
 - Výťah počas zostupu treba potvrdiť, ak ešte nemáš cieľ a teplo ti ostáva.
 - Záznam o prerezaných lanách je kratší a prehľadnejší.

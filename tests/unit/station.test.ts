@@ -43,6 +43,7 @@ import {
   nextFind,
   canShift,
   startShift,
+  freight,
   output,
   pace,
   place,
@@ -915,4 +916,13 @@ it('dvojica ponechaná v ľade sa už nedá zarátať medzi zachránených', () 
   s.strayUntil = null;
   decide(s, 0);
   expect([below(s), s.trust]).toEqual([7, 7]);
+});
+
+it('vrtuľník ukazuje náklad, ktorý naozaj privezie', () => {
+  const s = newStation(3);
+  expect(freight(s, 'fuel')).toEqual(CARGO.fuel);
+  s.order = 'refuse';
+  expect(freight(s, 'fuel').fuel).toBe(CARGO.fuel.fuel / 2);
+  s.buildings.find((b) => b.type === 'pad')!.wear = 1;
+  expect(freight(s, 'fuel').fuel).toBe(CARGO.fuel.fuel / 4);
 });
