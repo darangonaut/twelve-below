@@ -63,11 +63,11 @@ export const FITS: Partial<Record<(typeof EVENTS)[number], (s: Station) => boole
   birthday: (s) => s.warmth < 75,
   volunteers: (s) => s.layer > 0 && s.choices.volunteers !== 0,
   guest: (s) => s.layer < 2 && s.material < 110 && !season(s).winter,
-  voice: (s) => s.material < 110,
+  voice: (s) => s.layer < 2 && s.choices.voice === undefined && s.material < 110,
   tanker: (s) => s.fuel < 110,
   pilot: (s) => s.material < 110 || s.fuel < 110,
   choir: (s) => s.choices.choir === undefined && s.diary.includes('knock') && s.trust < below(s),
-  silent: (s) => s.diary.includes('knock') && s.trust > 0,
+  silent: (s) => s.layer < 2 && s.diary.includes('knock') && s.trust > 0,
   leak: (s) => s.fuel > 80,
   penguin: (s) =>
     s.buildings.some((b) => b.type === 'garage' && b.built >= 1) &&
@@ -98,6 +98,8 @@ export type CardId =
   | 'metal'
   | 'plan'
   | 'hollow'
+  /** Dole mrznú: hriať ich, alebo nie. */
+  | 'cold'
   | 'final';
 
 interface Option {
@@ -379,6 +381,7 @@ export const CARDS: Record<CardId, Option[]> = {
   metal: [{ apply: (s) => void (s.perks.sample = true) }, { apply: gain(40, 0) }],
   plan: [{}],
   hollow: [{ material: 40, apply: (s) => void (s.perks.propped = true) }, {}],
+  cold: [{ apply: (s) => void (s.airing = true) }, {}],
   stray: [
     // Čas beží, až keď má kto ísť; inak by sa záchrana ponúkala, hoci sa nedá stihnúť.
     { apply: (s) => void (s.strayUntil = s.time + strayTime(s)) },
@@ -549,6 +552,9 @@ export function tremor(s: Station) {
       (s.calm > 0 ? 0.4 : 1) *
       (s.layer === 2 && !s.perks.propped ? 1.4 : 1),
   );
+  // V poslednej vrstve výprave mrzne trpezlivosť, kým im nejde dole teplo.
+  s.chilled = s.choices.cold !== undefined && !s.airing && s.trust > 0;
+  if (s.chilled) trust(-1)(s);
   s.strain = 0;
   s.calm = Math.max(0, s.calm - 1);
 }

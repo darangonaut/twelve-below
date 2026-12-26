@@ -73,6 +73,8 @@ export const RULES = {
   shift: { material: 40, rich: 85, seconds: 40, speed: 2, least: 1260 },
   /** V poslednej vrstve môžu na vrt namiesto materiálu ísť voľní ľudia; `free` = koľko ich musí byť, aby stanica neostala prázdna. */
   hands: { people: 6, free: 8, seconds: 80 },
+  /** Koľko energie berie hriatie dutiny v poslednej vrstve. Má dať dôvod stavať zdroje aj na konci. */
+  airing: 8,
   /** Koľko materiálu stojí zakliniť dvere; má to byť obeta, na ktorú sa šetrí. */
   wedge: 70,
   strayTime: 120,

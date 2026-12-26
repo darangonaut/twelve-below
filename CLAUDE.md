@@ -31,7 +31,7 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
 - Od 58 % vrtu sa ozývajú zatúlané dvojice (karta `stray`, `RULES.strays`). Zachránení (`asleep`) spia do konca, takže
   nič neprezradia; zaberajú posteľ a rátajú sa medzi zachránených aj bez dôvery. Dajú stanici prácu v druhej polovici.
 - Dvojica ponechaná v ľade (`frozen`) sa už zachrániť nedá; pri dverách je `below(s)` ľudí a dôvera viac mať nesmie.
-- Na konci vyjde `asleep + min(trust, places)`: dôvera nestačí, treba aj voľných ľudí posádky (lôžka). Karta `final` preto povie čísla a dá raz počkať (`doorUntil`). Sklad má strop `RULES.store`,
+- Na konci vyjde `asleep + min(trust, places)`: dôvera nestačí, treba aj voľných ľudí posádky, ktorí sa o nich postarajú (hráčom to tak treba aj hovoriť, „chýba posteľ“ mätlo). Karta `final` preto povie čísla a dá raz počkať (`doorUntil`). Sklad má strop `RULES.store`,
   lebo hráčom sa v druhej polovici hromadili zásoby a voľby prestali niečo znamenať.
 - Úpravy, ktoré hráč spozná, zapíš do `CHANGELOG.md` (želanie autora). Hra ho ukazuje ako Novinky:
   nadpis `## dátum: názov`, pod ním odrážky v jednom riadku, civilne a z pohľadu hráča.
@@ -43,6 +43,8 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
 - Okien má byť málo: drobné ponuky (`OFFERS`) čas nezastavia a samy zmiznú. Hráčom vadilo 55 okien za hru.
 - Karol, Nina a Oskar prídu raz sami (`TALKS`), medzi prestrihnutými káblami a obvinením, namiesto náhodných príhod.
   Zradca pri tom nechce hovoriť o rodine; je to jemná nápoveda, ostatní hovoria otvorene.
+- V poslednej vrstve sa hreje dutina (`airing`, karta `cold`): berie energiu, bez nej klesá dôvera pri každom náleze.
+  Dôvod je hrateľnosť: hráči po taviči už nemali prečo stavať a zásoby im ležali.
 - Tvrdá voľba (`harden`) niečo stojí aj pri nulovej dôvere a záver (`ending`) hovorí len to, čo sa naozaj stalo.
 - Rozhodnutia sú v `src/game/cards.ts`, ich texty v `src/ui/texts.ts`. Každá karta musí mať voľbu zadarmo
   a text musí presne sedieť s následkom.

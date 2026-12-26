@@ -158,6 +158,10 @@ export interface Station {
   offer: { id: CardId; until: number } | null;
   /** Posledný otras výpravu vystrašil a jeden človek nám prestal veriť. */
   scared: boolean;
+  /** Hrejeme dutinu pod vrtom. */
+  airing: boolean;
+  /** Od posledného nálezu im bola dole zima a jeden človek nám prestal veriť. */
+  chilled: boolean;
   sick: { people: number; until: number };
   parcels: { at: number; material: number; fuel: number }[];
   perks: Record<Perk, boolean>;
@@ -261,6 +265,8 @@ export function newStation(seed: number): Station {
     freezeAt: 0,
     offer: null,
     scared: false,
+    airing: false,
+    chilled: false,
     sick: { people: 0, until: 0 },
     parcels: [],
     perks: {
@@ -351,7 +357,7 @@ export const winterExtra = (s: Station) =>
 
 export function power(s: Station) {
   let made = (s.perks.shard ? 4 : 0) + (s.relics.includes('reactor') ? 4 : 0);
-  let used = 0;
+  let used = s.airing && s.drilled < 1 ? RULES.airing : 0;
   for (const b of s.buildings) {
     if (!working(b)) continue;
     const p = output(s, b.type, b.upgrades);
@@ -883,6 +889,7 @@ function drill(s: Station, speed: number) {
   }
   if (s.drilled >= end) {
     s.cards.push((['metal', 'hollow', 'final'] as const)[s.layer]!);
+    if (s.layer === 1) s.cards.push('cold');
     if (s.layer < LAYERS - 1) s.layer++;
     return;
   }

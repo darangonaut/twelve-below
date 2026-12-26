@@ -328,6 +328,7 @@ export function CardDialog({
       {contact(s) && isStory(id) && (
         <p className="trust">
           {s.scared && 'Otras pri vŕtaní naplno ich vystrašil, jeden nám prestal veriť. '}
+          {s.chilled && 'Dole im je zima, jeden nám prestal veriť. '}
           {trustText(s)}
         </p>
       )}

@@ -472,6 +472,20 @@ export const CARDS: Record<CardId, CardText> = {
       { label: 'Vŕtať hneď ďalej', effect: 'otrasy v poslednej vrstve budú o 40 % silnejšie' },
     ],
   },
+  cold: {
+    title: 'Dole mrznú',
+    text: 'Vrt pustil do dutiny náš vzduch a svetlá sa zhlukli k sebe. Hadicou by sa im dalo hnať dole teplo, ale zožerie toľko energie čo celá budova. Kým im bude zima, budú nám veriť čoraz menej.',
+    options: [
+      {
+        label: 'Hriať ich',
+        effect: `−${RULES.airing} energie až do konca vŕtania, dá sa kedykoľvek vypnúť`,
+      },
+      {
+        label: 'Zatiaľ nie',
+        effect: 'pri každom ďalšom náleze nám jeden človek prestane veriť, zapnúť sa to dá neskôr',
+      },
+    ],
+  },
   birthday: {
     title: 'Kuchár má narodeniny',
     text: 'Navrhuje rozkúriť v jedálni a na jeden večer zabudnúť, kde sme.',
@@ -866,7 +880,7 @@ export const CARDS: Record<CardId, CardText> = {
   stray: {
     title: (s) => `Zaspali v ľade: ${STRAYS[s.strays - 1]}`,
     text: (s) =>
-      `${frozen(s) > 0 ? 'Eva sa s nikým nerozpráva, odkedy sme tých predošlých nechali v ľade. ' : ''}${STRAY_PLACES[s.strays - 1]} Chodba zamŕza. Hore budú spať až do konca a potrebujú posteľ.`,
+      `${frozen(s) > 0 ? 'Eva sa s nikým nerozpráva, odkedy sme tých predošlých nechali v ľade. ' : ''}${STRAY_PLACES[s.strays - 1]} Chodba zamŕza. Hore budú spať až do konca a niekto sa o nich musí starať, na každého jeden voľný človek.`,
     options: [
       {
         label: 'Zostúpiť po nich',
@@ -906,7 +920,7 @@ export const CARDS: Record<CardId, CardText> = {
       `Dvaja ľudia majú horúčku. ${s.left.includes('nina') ? 'Mali by ostať v posteli' : 'Nina ich chce nechať v posteli'}, ale práce je veľa.`,
     options: [
       { label: 'Nechať ich vyležať', effect: 'na 45 sekúnd o 2 ľudí menej' },
-      { label: 'Pracovať ďalej', effect: 'nemá kto kúriť, −30 % tepla' },
+      { label: 'Pracovať ďalej', effect: 'v kotolni to nestíhajú, −30 % tepla' },
     ],
   },
   neighbour: {
@@ -965,7 +979,7 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Priviesť ich domov',
         effect: (s) =>
-          `${doorless(s) ? 'dvere nemá kto podržať, musia utekať' : 'treba podržať dvere'}${!s.perks.shard && s.material < RULES.wedge ? `, na klin treba ešte ${Math.ceil(RULES.wedge - s.material)} materiálu` : ''}; teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, pre ${short(s)} nemáme posteľ` : ''}`,
+          `${doorless(s) ? 'dvere nemá kto podržať, musia utekať' : 'treba podržať dvere'}${!s.perks.shard && s.material < RULES.wedge ? `, na klin treba ešte ${Math.ceil(RULES.wedge - s.material)} materiálu` : ''}; teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, voľných ľudí chýba ${short(s)}` : ''}`,
       },
       { label: 'Zísť za nimi', effect: 'dvere sa zavrú a my ostaneme s nimi' },
       {
@@ -977,7 +991,7 @@ export const CARDS: Record<CardId, CardText> = {
         label: 'Ešte sa pripraviť',
         effect: (s) =>
           s.choices.final === undefined
-            ? `dvere vydržia otvorené ${clock(RULES.doorWait)}, stihneme postaviť postele alebo zbúrať, čo už netreba, a získať materiál`
+            ? `dvere vydržia otvorené ${clock(RULES.doorWait)}, stihneme uvoľniť ľudí alebo zbúrať, čo už netreba, a získať materiál`
             : 'nedá sa, dvere sa už zatvárajú',
       },
     ],
@@ -1088,7 +1102,7 @@ function home(s: Station) {
   if (saved === EXPEDITION - 1)
     return {
       title: 'Jeden ostal vo dverách',
-      text: `Vyšli desiati. Anton si Evu pomýlil s jej babkou. Irena pustila všetkých pred seba a na prahu sa zastavila. ${s.asleep + s.trust > saved ? 'Videla, že máme o posteľ menej, než treba.' : 'Pokrútila hlavou. Neverila nám.'}`,
+      text: `Vyšli desiati. Anton si Evu pomýlil s jej babkou. Irena pustila všetkých pred seba a na prahu sa zastavila. ${s.asleep + s.trust > saved ? 'Videla, že o jedného by sa už nemal kto postarať.' : 'Pokrútila hlavou. Neverila nám.'}`,
     };
   if (saved >= 6)
     return {
@@ -1096,7 +1110,7 @@ function home(s: Station) {
       text:
         door === 0
           ? `Dverami nevyšiel nikto. Tí, čo spali hore, sa zobudili a Eva im musela povedať, že Anton ostal dole.${crew}`
-          : `Anton vyšiel prvý a Evu si pomýlil s jej babkou. ${s.twelfth === 'lost' ? 'Ostatní bežali za ním, ale dvere už nikto nedržal.' : saved === s.asleep + below(s) ? 'Za ním prišli všetci, čo sa k dverám dostali.' : `Ostatní sa vo dverách zastavili. ${s.asleep + s.trust > saved ? 'Videli, že pre všetkých nemáme kde ustlať, a pustili pred seba tých, čo mali silu.' : 'Neverili nám dosť, aby urobili posledný krok.'}`}`,
+          : `Anton vyšiel prvý a Evu si pomýlil s jej babkou. ${s.twelfth === 'lost' ? 'Ostatní bežali za ním, ale dvere už nikto nedržal.' : saved === s.asleep + below(s) ? 'Za ním prišli všetci, čo sa k dverám dostali.' : `Ostatní sa vo dverách zastavili. ${s.asleep + s.trust > saved ? 'Videli, že pre všetkých nemáme dosť rúk, a pustili pred seba tých, čo mali silu.' : 'Neverili nám dosť, aby urobili posledný krok.'}`}`,
     };
   if (saved > 0)
     return {
@@ -1140,15 +1154,17 @@ const institute = (s: Station) => {
 /** Kým sa dole nikto neozval, hra neprezradí, že je komu veriť. */
 export const contact = (s: Station) => s.diary.includes('knock');
 /** Krátko pod denník. */
-/** Koľkých by sme zachránili, keby sa dvere otvorili teraz, a koľkým chýba posteľ. */
+/** Koľkých by sme zachránili, keby sa dvere otvorili teraz, a o koľkých by sa nemal kto postarať. */
 const rescued = (s: Station) =>
   s.asleep + Math.min(doorless(s) ? Math.floor(s.trust / 2) : s.trust, places(s));
 const short = (s: Station) => Math.max(0, s.trust - places(s));
 export const trustShort = (s: Station) =>
-  `Teraz zachránime ${rescued(s)} z ${EXPEDITION}${doorless(s) ? ', dvere nemá kto podržať' : short(s) > 0 ? `, chýbajú postele: ${short(s)}` : s.trust < below(s) ? ', ostatní nám neveria' : frozen(s) > 0 ? ', ostatní ostali v ľade' : ''}`;
+  `Teraz zachránime ${rescued(s)} z ${EXPEDITION}${doorless(s) ? ', dvere nemá kto podržať' : short(s) > 0 ? `, chýbajú voľní ľudia: ${short(s)}` : s.trust < below(s) ? ', ostatní nám neveria' : frozen(s) > 0 ? ', ostatní ostali v ľade' : ''}`;
 export const trustText = (s: Station) => {
   const beds =
-    places(s) >= below(s) ? 'posteľ máme pre každého' : `postele máme ešte pre ${places(s)}`;
+    places(s) >= below(s)
+      ? 'postarať sa vieme o každého'
+      : `voľných ľudí máme len pre ${places(s)}`;
   if (s.asleep === 0) return `${believe(s.trust)} nám ${s.trust} z ${below(s)}, ${beds}`;
   // Dve čísla s rôznym základom mýlili, preto najprv súčet a potom z čoho je.
   return `Teraz zachránime ${rescued(s)} z ${EXPEDITION}: ${s.asleep} už spia hore, dole nám ${believe(s.trust).toLowerCase()} ${s.trust} z ${below(s)}; ${beds}`;
@@ -1238,7 +1254,7 @@ export function threat(s: Station): Task | null {
   if (crew(s).free < 0)
     return {
       title: 'Chýbajú ľudia',
-      text: 'Všetko ide pomalšie. Zautomatizuj niektorú budovu, vypni ju alebo pridaj postele.',
+      text: 'Všetko ide pomalšie. Zautomatizuj niektorú budovu, vypni ju alebo postav ubytovňu.',
       urgent,
     };
   if (s.layer > 0 && !drillStop(s) && ready(s, 'drill') > 0 && s.material < 1)
@@ -1287,7 +1303,7 @@ export function task(s: Station): Task {
   if (s.doorUntil !== null)
     return {
       title: `Dvere sa zavrú o ${clock(s.doorUntil - s.time)}`,
-      text: `Teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}. ${short(s) > 0 ? `Ešte ${short(s)} nemajú posteľ, pomôže ubytovňa alebo automatizácia.` : 'Posteľ má každý, kto nám verí.'} ${s.perks.shard ? '' : `Na zaklinenie dverí treba ${RULES.wedge} materiálu.`}`,
+      text: `Teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}. ${short(s) > 0 ? `Chýbajú voľní ľudia: ${short(s)}. Pomôže ubytovňa, automatizácia alebo vypnutá budova.` : 'Postarať sa vieme o každého, kto nám verí.'} ${s.perks.shard ? '' : `Na zaklinenie dverí treba ${RULES.wedge} materiálu.`}`,
       progress: 1 - (s.doorUntil - s.time) / RULES.doorWait,
     };
   const step =
@@ -1394,11 +1410,11 @@ function current(s: Station): Task {
   }
   const { progress, left } = nextFind(s);
   return {
-    title: `${s.layer === 1 ? 'Tavíme' : 'Vŕtame'}, ${contact(s) && short(s) > 0 ? `chýbajú postele: ${short(s)}` : `nález o ${clock(left)}`}${s.time < s.shiftUntil ? ', dve zmeny' : ''}`,
+    title: `${s.layer === 1 ? 'Tavíme' : 'Vŕtame'}, ${contact(s) && short(s) > 0 ? `chýba ľudí: ${short(s)}` : `nález o ${clock(left)}`}${s.time < s.shiftUntil ? ', dve zmeny' : ''}`,
     text:
       contact(s) && s.trust > places(s)
-        ? `Sme v hĺbke ${Math.floor(s.drilled * DEPTH)} m, ďalší nález o ${clock(left)}. Verí nám viac ľudí, než máme postelí. Pomôže ubytovňa alebo automatizácia.`
-        : `Sme v hĺbke ${Math.floor(s.drilled * DEPTH)} m.${['', ' Vrtáky sa o kov lámu a tavič páli naftu.', ' Vrtáky sa lámu, berú materiál.'][s.layer]}`,
+        ? `Ďalší nález o ${clock(left)}. Každý zachránený potrebuje jedného voľného človeka. Pomôže ubytovňa.`
+        : `Sme v hĺbke ${Math.floor(s.drilled * DEPTH)} m.${['', ' Vrtáky sa o kov lámu a tavič páli naftu.', ' Vrtáky sa lámu, berú materiál.'][s.layer]}${s.choices.hinge !== undefined && !s.perks.shard ? ` Na klin do dverí treba ${RULES.wedge} materiálu, máme ${Math.floor(s.material)}.` : ''}`,
     progress,
   };
 }

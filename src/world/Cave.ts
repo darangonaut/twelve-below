@@ -275,9 +275,13 @@ export class Cave {
       const taken = room.visited && ['crates', 'barrels', 'relic', 'rubble'].includes(room.kind);
       prop.visible = room.seen && !taken;
     });
-    // Zasypaná chodba spadne do tmy.
+    // Zasypaná chodba sa prepadne a zmizne; pri pohľade zhora by inak ostala visieť vedľa mapy.
     for (const { a, b, mesh } of this.bridges)
-      if (!t.rooms[a]!.links.includes(b)) mesh.position.y -= seconds * 9;
+      if (!t.rooms[a]!.links.includes(b)) {
+        mesh.position.y -= seconds * 3;
+        mesh.scale.multiplyScalar(Math.max(0, 1 - seconds * 5));
+        mesh.visible = mesh.scale.x > 0.05;
+      }
     const [x, z] = Cave.spot(t.rooms[t.at]!);
     const goal = new THREE.Vector3(x, 0, z);
     const way = goal.clone().sub(this.place);

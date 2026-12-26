@@ -293,6 +293,7 @@ export function App() {
       </button>
     );
   const repairs = worn(s);
+  const canAir = !!s && s.choices.cold !== undefined && s.drilled < 1;
   const quick =
     !building &&
     !active &&
@@ -301,7 +302,8 @@ export function App() {
       s.offer !== null ||
       repairs.length > 1 ||
       offerShift(s) ||
-      offerHands(s));
+      offerHands(s) ||
+      canAir);
   const bill = repairs.reduce((sum, b) => sum + repairCost(s, b), 0);
 
   return (
@@ -596,6 +598,23 @@ export function App() {
                   >
                     Sme pripravení
                     <small>ísť po nich hneď</small>
+                  </button>
+                )}
+                {canAir && (
+                  <button
+                    type="button"
+                    aria-pressed={s.airing}
+                    onClick={() => {
+                      s.airing = !s.airing;
+                      refresh();
+                    }}
+                  >
+                    {s.airing ? 'Hrejeme dutinu' : 'Dole mrznú'}
+                    <small>
+                      {s.airing
+                        ? `berie ${RULES.airing} energie, vypnúť`
+                        : `hriať ich za ${RULES.airing} energie`}
+                    </small>
                   </button>
                 )}
                 {offerHands(s) && (

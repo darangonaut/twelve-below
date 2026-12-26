@@ -1035,3 +1035,19 @@ it('vystrašená výprava a nedôvera sa hráčovi vysvetlia', () => {
   expect(ending(s).text).toContain('Ôsmi nám neverili');
   expect(ending(s).text).toContain('ústavu sľúbili');
 });
+
+it('výprava v poslednej vrstve stráca dôveru, kým ju nehrejeme, a teplo berie energiu', () => {
+  const s = calm((x) => {
+    Object.assign(x, { layer: 2, drilled: 0.7, trust: 5, cards: ['cold'] });
+  });
+  const { used } = power(s);
+  decide(s, 1);
+  tremor(s);
+  expect([s.trust, s.chilled]).toEqual([4, true]);
+  s.airing = true;
+  expect(power(s).used).toBe(used + RULES.airing);
+  tremor(s);
+  expect([s.trust, s.chilled]).toEqual([4, false]);
+  s.drilled = 1;
+  expect(power(s).used).toBe(used);
+});
