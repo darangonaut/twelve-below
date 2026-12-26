@@ -141,6 +141,8 @@ export interface Station {
   /** Práve vŕtaná vrstva 0–2. */
   layer: number;
   drilling: 'careful' | 'full';
+  /** Dokedy na vrte pracuje druhá zmena. */
+  shiftUntil: number;
   /** Začiatok najbližšej (alebo práve prebiehajúcej) búrky. */
   stormAt: number;
   tremors: number;
@@ -247,6 +249,7 @@ export function newStation(seed: number): Station {
     drilled: 0,
     layer: 0,
     drilling: 'careful',
+    shiftUntil: 0,
     stormAt: 95,
     tremors: 0,
     cards: [],
@@ -782,12 +785,30 @@ export function drillStop(s: Station): 'plan' | 'melter' | null {
   return ready(s, 'melter') ? null : 'melter';
 }
 
+/** Rýchlosť vrtu podľa režimu a druhej zmeny. */
+const drillRate = (s: Station) =>
+  (s.drilling === 'full' ? RULES.fullSpeed : 1) * (s.time < s.shiftUntil ? RULES.shift.speed : 1);
+
+/** Druhá zmena má zmysel len v poslednej vrstve a nesmie hru skrátiť pod `least`. */
+export function canShift(s: Station): boolean {
+  if (s.layer < LAYERS - 1 || s.drilled >= 1 || ready(s, 'drill') <= 0 || s.time < s.shiftUntil)
+    return false;
+  const rest = ((1 - s.drilled) * RULES.drill) / (pace(s) * drillRate(s));
+  return s.time + rest - RULES.shift.seconds > RULES.shift.least;
+}
+export function startShift(s: Station): boolean {
+  if (!canShift(s) || s.material < RULES.shift.material) return false;
+  s.material -= RULES.shift.material;
+  s.shiftUntil = s.time + RULES.shift.seconds;
+  return true;
+}
+
 /** Cesta k ďalšiemu nálezu vo vrte: kde je a o koľko sekúnd tam pri tejto rýchlosti budeme. */
 export function nextFind(s: Station): { progress: number; left: number } {
   const from = Math.floor(s.drilled / RULES.tremorEvery) * RULES.tremorEvery;
   const start = Math.max(from, s.layer / LAYERS);
   const end = Math.min(from + RULES.tremorEvery, (s.layer + 1) / LAYERS);
-  const rate = pace(s) * (s.drilling === 'full' ? RULES.fullSpeed : 1);
+  const rate = pace(s) * drillRate(s);
   return {
     progress: (s.drilled - start) / (end - start),
     left: ((end - s.drilled) * RULES.drill) / rate,
@@ -806,8 +827,7 @@ function drill(s: Station, speed: number) {
   const end = (s.layer + 1) / LAYERS;
   const { bits, melting } = wearOut(s);
   const rate =
-    (s.drilling === 'full' ? RULES.fullSpeed : 1) *
-    (s.material < bits * STEP || s.fuel < melting * STEP ? RULES.starved : 1);
+    drillRate(s) * (s.material < bits * STEP || s.fuel < melting * STEP ? RULES.starved : 1);
   s.material = Math.max(0, s.material - bits * STEP);
   s.fuel = Math.max(0, s.fuel - melting * STEP);
   s.drilled = Math.min(

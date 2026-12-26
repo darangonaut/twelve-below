@@ -13,6 +13,7 @@ import {
   slots,
   canSwitch,
   crew,
+  startShift,
 } from '@/game/station';
 import { TREK, available, startTrek, targets, trekProblem, type Explorer } from '@/game/trek';
 import { build, explore, run } from '../bot';
@@ -47,6 +48,7 @@ function taste(seed: number, treks: boolean, stats: { go: number; relic: number;
       build(s, like.turbine! > like.generator! ? 'turbine' : 'generator');
     if (next && !build(s, next) && !pending && crew(s).free < SPECS[next].staff)
       build(s, 'habitat');
+    if (s.material > 120) startShift(s);
     // Karta o závese povie, že klin do dverí niečo stojí; kto ho má, začne šetriť.
     const saving = s.choices.hinge !== undefined && !s.perks.shard;
     if (s.material > wealth && !pending && !saving) {

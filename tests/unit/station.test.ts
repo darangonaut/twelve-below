@@ -41,6 +41,8 @@ import {
   flight,
   newStation,
   nextFind,
+  canShift,
+  startShift,
   output,
   pace,
   place,
@@ -526,6 +528,22 @@ describe('príbeh', () => {
     s.material = RULES.wedge;
     expect(decide(s, 0)).toBe(true);
     expect([s.over, s.saved, ending(s).title]).toEqual(['home', 10, 'Jeden ostal vo dverách']);
+  });
+
+  it('druhá zmena zdvojnásobí vŕtanie, len v poslednej vrstve a nie v rýchlej hre', () => {
+    const s = digging(2, 0.71, true);
+    s.time = 1300;
+    s.material = RULES.shift.material - 1;
+    expect(startShift(s)).toBe(false);
+    s.material = RULES.shift.material;
+    const { left } = nextFind(s);
+    expect(startShift(s)).toBe(true);
+    expect(s.material).toBe(0);
+    expect(nextFind(s).left).toBeCloseTo(left / RULES.shift.speed);
+    expect(canShift(s)).toBe(false);
+    expect(canShift({ ...s, shiftUntil: 0 })).toBe(true);
+    expect(canShift({ ...s, shiftUntil: 0, layer: 1 })).toBe(false);
+    expect(canShift({ ...s, shiftUntil: 0, time: 700 })).toBe(false);
   });
 
   it('dve stopy ukážu práve na jedného a správne obvinenie ho odhalí', () => {

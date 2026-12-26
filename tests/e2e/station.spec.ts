@@ -524,3 +524,29 @@ test('drobná ponuka čaká pri okraji a otvorí sa až po kliknutí', async ({ 
   await button(page, /Loď pri pobreží/).click();
   await expect(page.locator('dialog')).toContainText('kapitán');
 });
+
+test('v poslednej kapitole sa dá na vrt poslať druhá zmena', async ({ page }) => {
+  await resume(page, (s) => {
+    grown(s);
+    Object.assign(s, { layer: 2, drilled: 0.72, trust: 11, time: 1210, material: 150 });
+    s.diary.push('glove', 'steps', 'lamp', 'knock', 'slow');
+    s.buildings.push({
+      id: 99,
+      type: 'drill',
+      x: SITES.anomaly.x - 6,
+      z: SITES.anomaly.z - 1,
+      built: 1,
+      wear: 0,
+      on: true,
+      upgrades: [],
+    });
+  });
+  await page.screenshot({ path: 'test-results/zmena.png' });
+  const diary = await page.locator('button.diary').boundingBox();
+  const bar = await page.locator('footer .build').boundingBox();
+  expect(diary!.y + diary!.height).toBeLessThanOrEqual(bar!.y);
+  await button(page, /Druhá zmena/).click();
+  await expect(button(page, /Druhá zmena/)).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.screenshot({ path: 'test-results/zmena-mobil.png' });
+});

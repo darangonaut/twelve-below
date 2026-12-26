@@ -67,6 +67,8 @@ export const RULES = {
   strayPair: 2,
   /** Koľko sekúnd sa dajú dvere na konci ešte udržať, kým sa pripravia postele. */
   doorWait: 90,
+  /** Druhá zmena na vrte v poslednej vrstve: cena, trvanie a zrýchlenie. `least` stráži najkratšiu hru. */
+  shift: { material: 40, seconds: 40, speed: 2, least: 1260 },
   /** Koľko materiálu stojí zakliniť dvere; má to byť obeta, na ktorú sa šetrí. */
   wedge: 70,
   strayTime: 120,

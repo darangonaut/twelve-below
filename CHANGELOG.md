@@ -8,6 +8,7 @@
 - Každý ďalší teplý vývar počas jedného zostupu zohreje o niečo menej.
 - Kto nesie človeka, neberie zásoby, a hra to už hovorí správne.
 - Kov zapojený v sieti môžeš odpojiť, keď zistíš, na čo je. Stojí to 4 energie.
+- V poslednej kapitole môžeš na vrt za 40 materiálu poslať druhú zmenu. Čakanie na ďalší nález sa skráti.
 - Dvojica, ktorú necháš v ľade, na konci naozaj chýba. Doteraz sa vedela zarátať medzi zachránených.
 - Predpoveď záchrany ráta aj s tým, či má dvere kto podržať.
 - Pri každom rozhodnutí vidíš, koľko máš materiálu a paliva.

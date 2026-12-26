@@ -1252,7 +1252,7 @@ function current(s: Station): Task {
   }
   const { progress, left } = nextFind(s);
   return {
-    title: `${s.layer === 1 ? 'Tavíme' : 'Vŕtame'}, ${contact(s) && short(s) > 0 ? `chýbajú postele: ${short(s)}` : `nález o ${clock(left)}`}`,
+    title: `${s.layer === 1 ? 'Tavíme' : 'Vŕtame'}, ${contact(s) && short(s) > 0 ? `chýbajú postele: ${short(s)}` : `nález o ${clock(left)}`}${s.time < s.shiftUntil ? ', dve zmeny' : ''}`,
     text:
       contact(s) && s.trust > places(s)
         ? `Sme v hĺbke ${Math.floor(s.drilled * DEPTH)} m, ďalší nález o ${clock(left)}. Verí nám viac ľudí, než máme postelí. Pomôže ubytovňa alebo automatizácia.`

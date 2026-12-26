@@ -9,10 +9,13 @@ import {
   isDrop,
   type NoteId,
   type SiteId,
+  RULES,
 } from '@/game/data';
 import {
   buildingAt,
   drillStop,
+  canShift,
+  startShift,
   repairAll,
   hasStaff,
   worn,
@@ -285,7 +288,7 @@ export function App() {
       </button>
     );
   const repairs = worn(s);
-  const quick = !building && !active && (s.offer !== null || repairs.length > 1);
+  const quick = !building && !active && (s.offer !== null || repairs.length > 1 || canShift(s));
   const bill = repairs.reduce((sum, b) => sum + repairCost(s, b), 0);
 
   return (
@@ -560,6 +563,22 @@ export function App() {
             )}
             {quick && (
               <div className="quick">
+                {canShift(s) && !drillStop(s) && (
+                  <button
+                    type="button"
+                    disabled={s.material < RULES.shift.material}
+                    onClick={() => {
+                      startShift(s);
+                      refresh();
+                    }}
+                  >
+                    Druhá zmena
+                    <small>
+                      −{RULES.shift.material} materiálu, {RULES.shift.seconds} s dvojnásobná
+                      rýchlosť
+                    </small>
+                  </button>
+                )}
                 {s.offer && (
                   <button
                     type="button"
