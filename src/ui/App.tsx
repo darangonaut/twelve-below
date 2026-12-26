@@ -151,8 +151,8 @@ export function App() {
           return;
         }
         const problem = placeProblem(s, type, x, z);
-        // Dôvod svieti pri spodnej lište, stačí nič nepostaviť.
-        if (problem) return;
+        // Dôvod svieti aj pri spodnej lište, no tam si ho ľudia nevšimnú.
+        if (problem) return setMessage(PLACE_PROBLEMS[problem]);
         place(s, type, x, z);
         choose(null);
       },
@@ -645,7 +645,7 @@ export function App() {
                 Klikni na hotovú budovu a vylepši ju. Vždy si vyberieš jedno z dvoch.
               </p>
             )}
-            {active && (
+            {active && !card && (
               <p className={blocked ? 'hint lack' : 'hint'} role={blocked ? 'alert' : undefined}>
                 {blocked
                   ? PLACE_PROBLEMS[blocked]

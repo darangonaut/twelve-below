@@ -226,9 +226,10 @@ export const PLOT = {
   9: 'again',
   11: 'accuse',
   13: 'order',
-  15: 'raid',
-  17: 'whom',
-  19: 'hinge',
+  // Cenu klinu treba poznať včas, aby sa na ňu dalo šetriť; sabotáž patrí tesne pred koniec.
+  15: 'whom',
+  17: 'hinge',
+  19: 'raid',
 } as const;
 /** Kto z posádky môže byť zradca a ktoré dve stopy na neho ukážu. Každá stopa vylúči práve jedného. */
 export const SUSPECTS = ['karol', 'nina', 'oskar'] as const;

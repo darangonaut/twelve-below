@@ -259,7 +259,7 @@ const more =
   (s: Station) =>
     rest(
       s.trust >= below(s)
-        ? 'dole nám už veria všetci a ohlásia nám ďalší otras, bude slabší'
+        ? 'výprava nám ohlási ďalší otras a ten bude slabší (veria nám už všetci dole)'
         : gain,
     );
 
@@ -350,11 +350,11 @@ export const NOTES: Record<NoteId, { title: string; text: Text }> = {
     text: 'Stoja v kruhu a pozerajú hore do nášho svetla. Eva ich počíta tretíkrát a vždy jej vyjde o jedného viac, než by ich tam malo byť. Ten navyše stojí bokom a opiera sa o dvere.',
   },
   cable: {
-    title: 'Prvá veta',
+    title: 'Počujeme ich',
     text: 'Spustili sme dole mikrofón a dva dni skladali jednu vetu. Je od Antona, Evinho deda. „Ako dlho sme preč? Včera tu hore ešte nikto nebol.“',
   },
   door: {
-    title: 'Dvere sa zatvárajú',
+    title: 'Dvere sa zatvárajú rýchlejšie',
     text: 'Hučanie sa zrýchľuje, lebo čas dole dobieha ten náš. Keď sa stretnú, dvere sa zavrú navždy. Tam dole im začína byť zima.',
   },
   anomaly: {
@@ -920,7 +920,7 @@ export const CARDS: Record<CardId, CardText> = {
         label: 'Ešte sa pripraviť',
         effect: (s) =>
           s.choices.final === undefined
-            ? `dvere vydržia otvorené ${clock(RULES.doorWait)}, stihneme postaviť postele a zohnať materiál`
+            ? `dvere vydržia otvorené ${clock(RULES.doorWait)}, stihneme postaviť postele alebo zbúrať, čo už netreba, a získať materiál`
             : 'nedá sa, dvere sa už zatvárajú',
       },
     ],
@@ -960,7 +960,7 @@ export function ending(s: Station): { title: string; text: string } {
         .join(' '),
     };
   const { title, text } = home(s);
-  const wedge = s.twelfth === 'out' && 'Kus kovu v závese vydržal, kým neprešiel posledný.';
+  const wedge = s.twelfth === 'out' && 'Kus kovu v závese vydržal presne tak dlho, ako bolo treba.';
   return {
     title,
     text: [text, wedge, abandoned(s), twelfth(s), institute(s)].filter(Boolean).join(' '),
@@ -985,7 +985,7 @@ function home(s: Station) {
   if (saved === EXPEDITION)
     return {
       title: 'Všetci sú doma',
-      text: `${s.asleep > 0 ? 'Dverami vyšli poslední a hore sa zobudili tí, čo spali. Všetci jedenásti žmurkali do slnka.' : 'Vyšli všetci jedenásti a žmurkali do slnka.'} Anton sa Evy spýtal, či nevidela jeho dcéru, vraj má šesť rokov. „Čaká ťa,“ povedala Eva. „Má sedemdesiatštyri.“`,
+      text: `${s.asleep > 0 ? 'Hore sa zobudili tí, čo spali, a vybehli ostatným oproti. Všetci jedenásti žmurkali do slnka.' : 'Vyšli všetci jedenásti a žmurkali do slnka.'} Anton sa Evy spýtal, či nevidela jeho dcéru, vraj má šesť rokov. „Čaká ťa,“ povedala Eva. „Má sedemdesiatštyri.“`,
     };
   if (saved === EXPEDITION - 1)
     return {

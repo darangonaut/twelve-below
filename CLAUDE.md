@@ -22,7 +22,7 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
   Druhá môže byť nastražená (`planted`): ukazuje na vlastnosť, ktorú zradca nemá, a prezradí to len jej text.
   Hra preto stopy vymenuje, ale záver nenapíše.
   Dvanásty dole je Adam, zradcov brat, ktorého poslal ústav v roku 2003 a drží dvere otvorené.
-  Koniec (`hold`) závisí od skorších volieb: kus kovu mimo siete, odpustenie zradcovi, dôvera Adamovi. Voľná cesta je vždy.
+  Koniec (`hold`) závisí od skorších volieb: kus kovu mimo siete, odpustenie zradcovi, dôvera Adamovi. Voľná cesta je vždy. Cenu klinu (`hinge`) musí hráč poznať aspoň desatinu vrtu pred koncom.
 - Každý zápis denníka má obrázok: nález z mapy z `models.ts`, ostatné sú scény v `src/world/pictures.ts`.
 - Zostup pod ľad je v `src/game/trek.ts` (ťahový, čas stanice stojí), kreslí ho `src/world/Cave.ts`, ovláda `src/ui/Trek.tsx`.
   Dvojica, v ktorej je zradca, sa vráti s prerezaným lanom; je to druhá cesta, ako ho odhaliť, popri stopách.
