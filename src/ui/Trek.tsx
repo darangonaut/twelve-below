@@ -139,7 +139,7 @@ export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
   const short = shortcut(t);
   // Výťah zostup ukončí; kto má ešte teplo a nemá cieľ, musí to potvrdiť druhým kliknutím.
   const [leaving, setLeaving] = useState<number | null>(null);
-  const early = !t.hasRelic && t.heat > 3;
+  const early = !t.hasRelic && (t.heat > 3 || t.target === 'people');
   const go = (id: number) => {
     if (id === 0 && early && leaving !== t.at) return setLeaving(t.at);
     setLeaving(null);

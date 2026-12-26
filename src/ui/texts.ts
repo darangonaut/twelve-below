@@ -1,9 +1,10 @@
 import { freight, clues } from '@/game/station';
-import { below, doorless, frozen, knockTrust, places } from '@/game/cards';
+import { strayTime, below, doorless, frozen, knockTrust, places } from '@/game/cards';
 import {
   TREK,
   type Explorer,
   stockLeft,
+  nextPair,
   handsFree,
   warmFound,
   warmth,
@@ -545,6 +546,7 @@ export const CARDS: Record<CardId, CardText> = {
     options: [
       { label: 'Spievať s nimi', effect: more((gain) => `na 40 sekúnd o 3 ľudí menej, ${gain}`) },
       { label: 'Nahrať to a predať rádiu', effect: '+30 materiálu' },
+      { label: 'Len počúvať', effect: 'nič sa nezmení' },
     ],
   },
   silent: {
@@ -613,7 +615,7 @@ export const CARDS: Record<CardId, CardText> = {
   },
   wrong: {
     title: 'Nebol to on ani ona',
-    text: 'Vrtuľník odviezol nevinného človeka. V tú istú noc zmizla z dielne ďalšia sada klieští. Ten, koho hľadáme, sa na nás ďalej usmieva pri raňajkách.',
+    text: 'Poslali sme preč nevinného človeka. V tú istú noc zmizla z dielne ďalšia sada klieští. Ten, koho hľadáme, sa na nás ďalej usmieva pri raňajkách.',
     options: [{ label: 'Pokračovať', effect: 'posádka má natrvalo o človeka menej' }],
   },
   brother: {
@@ -674,7 +676,7 @@ export const CARDS: Record<CardId, CardText> = {
   whom: {
     title: 'Komu veriť?',
     text: (s) =>
-      `Irena píše: „Je tu cudzí muž. Zavrel nás tu, nepočúvajte ho.“ O minútu príde druhá správa: „Volám sa Adam. Ja tie dvere držím otvorené.“${s.exposed ? ` To meno už poznáme od niekoho iného.` : ''}`,
+      `Irena píše: „Je tu cudzí muž. Zavrel nás tu, nepočúvajte ho.“ O minútu príde druhá správa: „Volám sa Adam. Poslali ma tie dvere zavrieť, ale boli za nimi ľudia. Držím ich otvorené.“${s.exposed ? ` To meno už poznáme od niekoho iného.` : ''}`,
     options: [
       {
         label: 'Veriť Irene',
@@ -812,9 +814,10 @@ export const CARDS: Record<CardId, CardText> = {
     options: [
       {
         label: 'Zostúpiť po nich',
-        effect: less(
-          (loss) => `máme ${clock(RULES.strayTime)}; ak to nestihneme, ostanú v ľade a ${loss}`,
-        ),
+        effect: (s) =>
+          less((loss) => `máme ${clock(strayTime(s))}; ak to nestihneme, ostanú v ľade a ${loss}`)(
+            s,
+          ),
       },
       { label: 'Prevŕtať sa k nim', effect: '−60 materiálu, −40 paliva, obaja budú hneď hore' },
       { label: 'Nechať ich tam', effect: less((loss) => `týchto dvoch už nezachránime, ${loss}`) },
@@ -957,7 +960,11 @@ export function ending(s: Station): { title: string; text: string } {
         .join(' '),
     };
   const { title, text } = home(s);
-  return { title, text: [text, abandoned(s), twelfth(s), institute(s)].filter(Boolean).join(' ') };
+  const wedge = s.twelfth === 'out' && 'Kus kovu v závese vydržal, kým neprešiel posledný.';
+  return {
+    title,
+    text: [text, wedge, abandoned(s), twelfth(s), institute(s)].filter(Boolean).join(' '),
+  };
 }
 
 /** Svet sa už o výprave dozvedel od nás. */
@@ -974,7 +981,7 @@ function home(s: Station) {
   if (saved === EXPEDITION)
     return {
       title: 'Všetci sú doma',
-      text: 'Vyšli všetci jedenásti a žmurkali do slnka. Anton sa Evy spýtal, či nevidela jeho dcéru, vraj má šesť rokov. „Čaká ťa,“ povedala Eva. „Má sedemdesiatštyri.“',
+      text: `${s.asleep > 0 ? 'Dverami vyšli poslední a hore sa zobudili tí, čo spali. Všetci jedenásti žmurkali do slnka.' : 'Vyšli všetci jedenásti a žmurkali do slnka.'} Anton sa Evy spýtal, či nevidela jeho dcéru, vraj má šesť rokov. „Čaká ťa,“ povedala Eva. „Má sedemdesiatštyri.“`,
     };
   if (saved === EXPEDITION - 1)
     return {
@@ -1118,7 +1125,10 @@ export function threat(s: Station): Task | null {
   if (s.strayUntil !== null)
     return {
       title: `Dvojica čaká v ľade, ešte ${clock(s.strayUntil - s.time)}`,
-      text: 'Zostúp pod ľad a vyber si za cieľ spiacu dvojicu.',
+      text:
+        nextPair(s) > s.strayUntil - s.time
+          ? 'Ľudia ešte oddychujú a skôr to nestihnú. Dvojica ostane v ľade.'
+          : 'Zostúp pod ľad a vyber si za cieľ spiacu dvojicu.',
       urgent,
     };
   if (!winter && left < 120) {
@@ -1184,7 +1194,7 @@ function current(s: Station): Task {
       ? { building: b, title: `${name}: porucha`, text: 'Bez opravy to ďalej nepôjde.' }
       : {
           building: b,
-          title: `${name}: vypnuté`,
+          title: `${name} nebeží`,
           text: `${s.layer === 1 ? 'V kove musí bežať vrtná veža aj tavič naraz. ' : ''}Zapni ju, bez nej to nepôjde.`,
         };
   };

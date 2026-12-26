@@ -1317,3 +1317,39 @@ footer > .quick {
   color: #a9c6ee;
   font-size: 0.95rem;
 }
+
+.diary small i {
+  font-style: normal;
+}
+
+/* Okno môže vyskočiť pod kurzorom; prvý okamih preto neberie kliky, aby hráč nevybral niečo omylom. */
+@keyframes arm {
+  from,
+  to {
+    pointer-events: none;
+  }
+}
+dialog .options {
+  animation: arm 0.4s;
+}
+@media (max-width: 760px) {
+  .forecast {
+    gap: 0.7rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  aside > button.descend {
+    padding-inline: 0.45rem;
+    font-size: 0.82rem;
+  }
+  aside > button.diary small {
+    display: block;
+  }
+  aside > button.diary:has(small) {
+    padding-block: 0.2rem;
+    line-height: 1.1;
+  }
+  .diary small i {
+    display: none;
+  }
+}

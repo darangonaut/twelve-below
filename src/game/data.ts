@@ -49,6 +49,8 @@ export const RULES = {
   cold: 40,
   workshop: 0.012,
   firstEvent: 70,
+  /** Koľko príhod, ktoré zastavia hru, príde za jednu hru; každá hra dostane iné. */
+  stops: 5,
   eventGap: [55, 75],
   /** Po každom rozhodnutí je aspoň toľko sekúnd pokoj, príhody tak vypĺňajú ticho medzi nálezmi. */
   eventRest: 25,

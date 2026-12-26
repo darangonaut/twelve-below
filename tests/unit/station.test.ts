@@ -4,6 +4,7 @@ import {
   CARDS,
   affordable,
   doorless,
+  strayTime,
   gainTrust,
   below,
   decide,
@@ -925,4 +926,25 @@ it('vrtuľník ukazuje náklad, ktorý naozaj privezie', () => {
   expect(freight(s, 'fuel').fuel).toBe(CARGO.fuel.fuel / 2);
   s.buildings.find((b) => b.type === 'pad')!.wear = 1;
   expect(freight(s, 'fuel').fuel).toBe(CARGO.fuel.fuel / 4);
+});
+
+it('čas na záchranu ráta s oddychom tých, čo majú ísť', () => {
+  const s = newStation(3);
+  expect(strayTime(s)).toBe(RULES.strayTime);
+  for (const one of ['eva', 'karol', 'nina', 'oskar'] as const) s.restUntil[one] = s.time + 150;
+  Object.assign(s, { strays: 1, cards: ['stray'] });
+  decide(s, 0);
+  expect(s.strayUntil).toBe(s.time + 150 + RULES.strayTime);
+});
+
+it('hru zastaví najviac päť príhod a každá hra má iné', () => {
+  const stops = [1, 2, 3, 4].map((seed) => {
+    const s = newStation(seed);
+    s.eventAt = 0;
+    run(s, 1);
+    const drawn = s.offer ? [] : s.cards;
+    return [...s.deck, ...drawn].filter((id) => !OFFERS.includes(id)).sort();
+  });
+  for (const one of stops) expect(one.length).toBe(RULES.stops);
+  expect(new Set(stops.map(String)).size).toBeGreaterThan(1);
 });

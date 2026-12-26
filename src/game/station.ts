@@ -716,12 +716,19 @@ function supplies(s: Station, before: number) {
   s.parcels = s.parcels.filter((p) => s.time < p.at);
 }
 
+/** Prvý balíček: všetky ponuky a len niekoľko náhodných príhod, ktoré zastavia hru. */
+function firstDeck(s: Station): CardId[] {
+  const stops = EVENTS.filter((id) => !OFFERS.includes(id));
+  while (stops.length > RULES.stops) stops.splice(Math.floor(random(s) * stops.length), 1);
+  return [...OFFERS, ...stops];
+}
+
 function events(s: Station) {
   if (s.offer && s.time >= s.offer.until) s.offer = null;
   if (s.time < s.eventAt || solved(s)) return;
   const fits = (id: CardId) => FITS[id as (typeof EVENTS)[number]]?.(s) ?? true;
   // Čo hru zastaví, príde najviac raz; opakovať sa smú len ponuky pri okraji.
-  if (!s.deck.some(fits)) s.deck = s.dealt ? [...OFFERS] : [...EVENTS];
+  if (!s.deck.some(fits)) s.deck = s.dealt ? [...OFFERS] : firstDeck(s);
   s.dealt = true;
   const fitting = s.deck.filter(fits);
   const card = fitting[Math.floor(random(s) * fitting.length)];

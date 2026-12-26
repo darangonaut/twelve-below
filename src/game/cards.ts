@@ -1,5 +1,6 @@
 import { CARGO, EXPEDITION, PLOT, RULES, SUSPECTS, type NoteId } from './data';
 import { random } from './random';
+import { nextPair } from './trek';
 import { crew, fill, saveEnergy, season, type Station } from './station';
 
 export const EVENTS = [
@@ -35,6 +36,7 @@ export const OFFERS: readonly CardId[] = [
   'voice',
   'penguin',
   'volunteers',
+  'choir',
 ];
 /** Hráč si ponuku otvoril, odteraz je to bežná karta. */
 export function openOffer(s: Station) {
@@ -175,6 +177,9 @@ export const doorless = (s: Station) =>
   s.choices.hinge !== undefined && s.perks.shard && !s.perks.ally && !s.perks.adam;
 /** Koľkí vo výprave uveria, keď im odklopeme. */
 export const knockTrust = (s: Station) => (s.perks.eva ? 4 : 2) - (s.perks.grudge ? 1 : 0);
+
+/** Koľko máme na záchranu spiacej dvojice, aj s oddychom tých, čo po ňu pôjdu. */
+export const strayTime = (s: Station) => RULES.strayTime + Math.ceil(nextPair(s));
 
 /** `material` a `fuel` sú cena voľby. Každá karta má aspoň jednu voľbu zadarmo. */
 export const CARDS: Record<CardId, Option[]> = {
@@ -345,7 +350,8 @@ export const CARDS: Record<CardId, Option[]> = {
   plan: [{}],
   hollow: [{ material: 40, apply: (s) => void (s.perks.propped = true) }, {}],
   stray: [
-    { apply: (s) => void (s.strayUntil = s.time + RULES.strayTime) },
+    // Čas beží, až keď má kto ísť; inak by sa záchrana ponúkala, hoci sa nedá stihnúť.
+    { apply: (s) => void (s.strayUntil = s.time + strayTime(s)) },
     { material: 60, fuel: 40, apply: bringUp },
     { apply: leave },
   ],
@@ -454,7 +460,7 @@ export const CARDS: Record<CardId, Option[]> = {
     {},
   ],
   volunteers: [{ material: 60, apply: (s) => void (s.gone -= 2) }, {}],
-  choir: [{ apply: (s) => (rest(3, 40)(s), gainTrust(s, 1)) }, { apply: gain(30, 0) }],
+  choir: [{ apply: (s) => (rest(3, 40)(s), gainTrust(s, 1)) }, { apply: gain(30, 0) }, {}],
   silent: [{ fuel: 30 }, { apply: harden }],
   leak: [{ material: 35 }, { apply: (s) => void (s.fuel *= 0.6) }],
   final: [

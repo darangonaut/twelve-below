@@ -454,9 +454,11 @@ export function App() {
                 <small>
                   {trekProblem(s) === 'rest'
                     ? `${thawing(s) > 0 ? 'výťah až o' : 'oddych ešte'} ${clock(nextPair(s))}`
-                    : trekProblem(s) === 'fuel'
-                      ? `treba ${TREK.fuel} paliva`
-                      : 'vyber dvojicu a cieľ'}
+                    : trekProblem(s) === 'drill'
+                      ? 'vrtná veža nebeží'
+                      : trekProblem(s) === 'fuel'
+                        ? `treba ${TREK.fuel} paliva`
+                        : 'vyber dvojicu a cieľ'}
                 </small>
               </button>
             )}
@@ -482,7 +484,13 @@ export function App() {
                 <span>
                   {pages.length} z {NOTES_TOTAL} zápisov
                 </span>
-                {contact(s) && <small>{trustShort(s)}</small>}
+                {contact(s) && (
+                  <small>
+                    <i>Teraz </i>
+                    {trustShort(s).split(',')[0]!.replace('Teraz ', '')}
+                    <i>{trustShort(s).replace(/^[^,]*/, '')}</i>
+                  </small>
+                )}
               </button>
             )}
           </aside>

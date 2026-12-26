@@ -561,4 +561,9 @@ test('v poslednej kapitole sa dá na vrt poslať druhá zmena', async ({ page })
   await expect(button(page, /Druhá zmena/)).toBeHidden();
   await page.setViewportSize({ width: 390, height: 780 });
   await page.screenshot({ path: 'test-results/zmena-mobil.png' });
+  for (const name of [/Zostúpiť pod ľad/, /Denník/]) {
+    const cut = await button(page, name).evaluate((b) => b.scrollWidth > b.clientWidth);
+    expect(cut).toBe(false);
+  }
+  await expect(page.locator('.diary small')).toBeVisible();
 });
