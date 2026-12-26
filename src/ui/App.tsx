@@ -16,6 +16,7 @@ import {
   drillStop,
   canShift,
   startShift,
+  openDoor,
   repairAll,
   hasStaff,
   worn,
@@ -192,7 +193,8 @@ export function App() {
 
   const s = station.current;
   const [active, pace] = [tool.current, speed.current];
-  const danger = threat(s);
+  // Keď sa zatvárajú dvere, nič nesmie prekryť ich odpočet.
+  const danger = s.doorUntil === null ? threat(s) : null;
   const now = task(s);
   const building = s.buildings.find((b) => b.id === selected);
   /** Kým hráč nič nevylepšil, treba mu povedať, že sa to dá. */
@@ -289,7 +291,10 @@ export function App() {
       </button>
     );
   const repairs = worn(s);
-  const quick = !building && !active && (s.offer !== null || repairs.length > 1 || canShift(s));
+  const quick =
+    !building &&
+    !active &&
+    (s.doorUntil !== null || s.offer !== null || repairs.length > 1 || canShift(s));
   const bill = repairs.reduce((sum, b) => sum + repairCost(s, b), 0);
 
   return (
@@ -335,7 +340,7 @@ export function App() {
               <button
                 key={b.id}
                 type="button"
-                className={b.wear >= 1 ? 'marker repair broken' : 'marker repair'}
+                className={`marker repair${b.wear >= 1 ? ' broken' : repairs.length > 1 ? ' many' : ''}`}
                 // Pokazenú budovu treba vidieť aj mimo obrazu.
                 ref={marker(`repair-${b.id}`, b.x + w / 2, b.z + d / 2, 3, b.wear >= 1)}
                 onClick={() => fix(b.id)}
@@ -505,6 +510,7 @@ export function App() {
           <footer>
             {building && !active ? (
               <Detail
+                key={building.id}
                 s={s}
                 building={building}
                 onRepair={() => fix(building.id)}
@@ -572,6 +578,19 @@ export function App() {
             )}
             {quick && (
               <div className="quick">
+                {s.doorUntil !== null && (
+                  <button
+                    type="button"
+                    className="main"
+                    onClick={() => {
+                      openDoor(s);
+                      refresh();
+                    }}
+                  >
+                    Sme pripravení
+                    <small>ísť po nich hneď</small>
+                  </button>
+                )}
                 {canShift(s) && !drillStop(s) && (
                   <button
                     type="button"

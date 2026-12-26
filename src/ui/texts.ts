@@ -264,11 +264,10 @@ const more =
     );
 
 /** Dvojice, ktoré zablúdili od dverí. */
-const STRAYS = ['Viktor a Marta', 'Jozef a Ladislav', 'Oľga a Emil'];
+const STRAYS = ['Jozef a Ladislav', 'Oľga a Emil'];
 /** Kde ktorá dvojica zaspala; sedí s miestnosťami v `STRAY_KINDS`. */
 const STRAY_PLACES = [
-  'Pri dverách chýbajú ľudia. Sonda zachytila dve postavy v bočnej chodbe, kde čas ešte celkom nestojí. Sedia opretí o seba a spia.',
-  'Títo dvaja sa chceli prekopať von sami. Chodba k nim je samý zával a pri nich leží zlomená lopata.',
+  'Pri dverách chýbajú ľudia. Sonda našla dvoch v bočnej chodbe, spia opretí o seba. Chceli sa prekopať von sami, cesta k nim je samý zával.',
   'Títo dvaja ostali kúsok od dverí. Pod chodbou sú trhliny, strop praská a len čo ich zdvihneme, cesta za nami sa zasype.',
 ];
 

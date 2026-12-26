@@ -28,7 +28,7 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
   Dvojica, v ktorej je zradca, sa vráti s prerezaným lanom; je to druhá cesta, ako ho odhaliť, popri stopách.
   Vyzdvihnutie cieľa niekedy zasype cestu, ktorou prišli (`collapse`), iná musí vždy ostať. Chodby k zatúlaným
   dvojiciam (`STRAY_KINDS`) musia sedieť s textami `STRAY_PLACES`.
-- Od 52 % vrtu sa ozývajú zatúlané dvojice (karta `stray`, `RULES.strays`). Zachránení (`asleep`) spia do konca, takže
+- Od 58 % vrtu sa ozývajú zatúlané dvojice (karta `stray`, `RULES.strays`). Zachránení (`asleep`) spia do konca, takže
   nič neprezradia; zaberajú posteľ a rátajú sa medzi zachránených aj bez dôvery. Dajú stanici prácu v druhej polovici.
 - Dvojica ponechaná v ľade (`frozen`) sa už zachrániť nedá; pri dverách je `below(s)` ľudí a dôvera viac mať nesmie.
 - Na konci vyjde `asleep + min(trust, places)`: dôvera nestačí, treba aj voľných ľudí posádky (lôžka). Karta `final` preto povie čísla a dá raz počkať (`doorUntil`). Sklad má strop `RULES.store`,

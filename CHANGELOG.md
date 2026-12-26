@@ -8,6 +8,10 @@
 - Každý ďalší teplý vývar počas jedného zostupu zohreje o niečo menej.
 - Kto nesie človeka, neberie zásoby, a hra to už hovorí správne.
 - Kov zapojený v sieti môžeš odpojiť, keď zistíš, na čo je. Stojí to 4 energie.
+- Spiace dvojice sú dve namiesto troch a každá je celkom iná: jedna za závalmi, druhá pod praskajúcim stropom.
+- Pri otvorených dverách môžeš povedať, že ste pripravení, a nečakať na koniec odpočtu. Odpočet už nič neprekryje.
+- Zbúranie budovy treba potvrdiť.
+- Na telefóne značky opráv nezakrývajú mapu, stačí tlačidlo Opraviť všetko.
 - Keď sa rozhodneš zostúpiť po spiacu dvojicu, rovno vyberáš, kto pôjde.
 - Pokazená vrtná veža svieti načerveno a dá sa hneď opraviť.
 - Nastražená stopa je zrozumiteľnejšia a po omyle sa dozvieš, koho si poslal preč.

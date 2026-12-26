@@ -1353,3 +1353,14 @@ dialog .options {
     display: none;
   }
 }
+
+.quick .main small {
+  display: block;
+  color: #fff;
+}
+/* Na telefóne stačí tlačidlo „Opraviť všetko“, značky by zakryli budovy. */
+@media (max-width: 760px) {
+  .marker.repair.many {
+    display: none;
+  }
+}

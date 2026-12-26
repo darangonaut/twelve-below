@@ -106,9 +106,8 @@ const KINDS: RoomKind[] = [
   'hall',
 ];
 
-/** Každá zatúlaná dvojica zaspala inde: pokojná chodba, závaly, trhliny a padajúci strop. */
+/** Každá zatúlaná dvojica zaspala inde: závaly, potom trhliny a padajúci strop. */
 const STRAY_KINDS: RoomKind[][] = [
-  KINDS,
   ['rubble', 'rubble', 'rubble', 'rubble', 'rubble', 'warm', 'warm', 'hall', 'voice'],
   ['gap', 'gap', 'gap', 'gap', 'warm', 'warm', 'warm', 'hall', 'voice'],
 ];

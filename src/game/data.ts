@@ -65,7 +65,7 @@ export const RULES = {
   /** Viac sa do skladu nezmestí, zásoby treba míňať priebežne. */
   store: 170,
   /** Pri akej časti vrtu sa ozvú zatúlaní ľudia z výpravy a koľko sekúnd je na zostup po nich. */
-  strays: [0.52, 0.66, 0.8],
+  strays: [0.58, 0.78],
   strayPair: 2,
   /** Koľko sekúnd sa dajú dvere na konci ešte udržať, kým sa pripravia postele. */
   doorWait: 90,

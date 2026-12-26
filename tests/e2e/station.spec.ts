@@ -498,6 +498,9 @@ test('pred koncom hra povie, koľkým chýba posteľ, a dá čas na prípravu', 
   await button(page, /Ešte sa pripraviť/).click();
   await expect(page.getByRole('heading', { name: /Dvere sa zavrú o/ })).toBeVisible();
   await page.screenshot({ path: 'test-results/dvere-cakanie.png' });
+  await button(page, /Sme pripravení/).click();
+  await expect(page.getByRole('heading', { name: 'Toto nepostavili ľudia' })).toBeVisible();
+  await expect(button(page, /Ešte sa pripraviť/)).toBeDisabled();
 });
 
 test('kým sa vyberá dvojica na zostup, čas stojí', async ({ page }) => {

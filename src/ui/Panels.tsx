@@ -215,6 +215,7 @@ interface DetailProps {
 }
 export function Detail({ s, building: b, ...on }: DetailProps) {
   const [sure, setSure] = useState(false);
+  const [tearing, setTearing] = useState(false);
   const fixed = b.type === 'hq' || b.type === 'pad';
   const wear = Math.round(b.wear * 100);
   return (
@@ -281,8 +282,12 @@ export function Detail({ s, building: b, ...on }: DetailProps) {
         </button>
       )}
       {!fixed && (
-        <button type="button" disabled={!canRemove(s, b.id)} onClick={on.onRemove}>
-          Zbúrať
+        <button
+          type="button"
+          disabled={!canRemove(s, b.id)}
+          onClick={() => (tearing ? on.onRemove() : setTearing(true))}
+        >
+          {tearing ? 'Naozaj zbúrať?' : 'Zbúrať'}
           <small>vráti časť materiálu</small>
         </button>
       )}

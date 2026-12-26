@@ -798,6 +798,11 @@ export function drillStop(s: Station): 'plan' | 'melter' | null {
   return ready(s, 'melter') ? null : 'melter';
 }
 
+/** Kto je pripravený, nemusí čakať, kým sa dvere začnú zatvárať samy. */
+export function openDoor(s: Station) {
+  if (s.doorUntil !== null) s.doorUntil = s.time;
+}
+
 /** Rýchlosť vrtu podľa režimu a druhej zmeny. */
 const drillRate = (s: Station) =>
   (s.drilling === 'full' ? RULES.fullSpeed : 1) * (s.time < s.shiftUntil ? RULES.shift.speed : 1);

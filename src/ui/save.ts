@@ -1,4 +1,4 @@
-import type { UpgradeId } from '@/game/data';
+import { RULES, type UpgradeId } from '@/game/data';
 import { newStation, type Building, type Station } from '@/game/station';
 
 const KEY = '90-south.stanica';
@@ -12,7 +12,10 @@ export function load(): Station | null {
     // Odvtedy pribudli polia, ktoré dostanú východiskové hodnoty, a budova mala len jedno vylepšenie.
     for (const b of s.buildings as (Building & { upgrade?: UpgradeId })[])
       b.upgrades ??= b.upgrade ? [b.upgrade] : [];
-    return { ...newStation(0), ...s, version: 9 };
+    const full: Station = { ...newStation(0), ...s, version: 9 };
+    // Spiacich dvojíc bývalo viac.
+    full.strays = Math.min(full.strays, RULES.strays.length);
+    return full;
   } catch {
     return null;
   }
