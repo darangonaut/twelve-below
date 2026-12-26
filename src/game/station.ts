@@ -546,10 +546,12 @@ export function canRemove(s: Station, id: number): boolean {
 }
 
 /** Zbúranie vráti polovicu materiálu, nedokončená stavba celý. */
+export const refund = (b: Building) =>
+  b.built < 1 ? SPECS[b.type].cost : Math.floor(SPECS[b.type].cost / 2);
 export function remove(s: Station, id: number): boolean {
   if (!canRemove(s, id)) return false;
   const b = s.buildings.find((one) => one.id === id)!;
-  s.material += b.built < 1 ? SPECS[b.type].cost : Math.floor(SPECS[b.type].cost / 2);
+  s.material += refund(b);
   s.buildings = s.buildings.filter((one) => one !== b);
   return true;
 }

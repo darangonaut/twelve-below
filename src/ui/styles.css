@@ -1401,7 +1401,7 @@ dialog .options,
 
 /* Na nízkej obrazovke má pri poplachu prednosť poplach, inak denník zalezie pod stavebnú lištu. */
 @media (min-width: 761px) and (max-height: 800px) {
-  aside:has(> .urgent) > .task:not(.urgent) > p {
+  aside:not(.trek):has(> .urgent) > .task:not(.urgent) > p {
     display: none;
   }
 }

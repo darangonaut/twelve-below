@@ -1083,3 +1083,16 @@ it('záver prehry hovorí, čo sa naozaj stalo, a čas nikdy nie je nezmysel', (
   expect(ending({ ...s, diary: [], asleep: 0 }).text).toContain('nedozvedeli');
   expect(clock(Infinity)).not.toMatch(/NaN|Infinity/);
 });
+
+it('pri otvorených dverách bez klina aj bez pomocníka predpoveď nesľubuje všetkých', () => {
+  const s = calm((x) => {
+    Object.assign(x, { layer: 2, drilled: 1, trust: 4, material: RULES.wedge - 1 });
+    x.diary.push('knock');
+  });
+  s.gone = 0;
+  s.gone = crew(s).free - 8;
+  expect(trustShort(s)).toContain('zachránime 2 z');
+  expect(trustShort({ ...s, material: RULES.wedge })).toContain('zachránime 4 z');
+  s.perks.adam = true;
+  expect(trustShort(s)).toContain('zachránime 4 z');
+});

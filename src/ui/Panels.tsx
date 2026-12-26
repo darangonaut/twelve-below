@@ -9,6 +9,7 @@ import { CARDS as RULES_OF, affordable, type CardId } from '@/game/cards';
 import { CARGO, type Cargo, DEPTH, EXPEDITION, RULES, SPECS, STORY } from '@/game/data';
 import {
   canRemove,
+  refund,
   canSwitch,
   crew,
   freight,
@@ -288,7 +289,7 @@ export function Detail({ s, building: b, ...on }: DetailProps) {
           onClick={() => (tearing ? on.onRemove() : setTearing(true))}
         >
           {tearing ? 'Naozaj zbúrať?' : 'Zbúrať'}
-          <small>vráti časť materiálu</small>
+          <small>+{refund(b)} materiálu</small>
         </button>
       )}
       {b.type === 'hq' && (
@@ -320,6 +321,8 @@ export function CardDialog({
 }) {
   const { options } = CARDS[id];
   const [title, text] = [say(s, CARDS[id].title), say(s, CARDS[id].text)];
+  // O otrase patrí reč len k nálezu, ktorý s ním prišiel; v ďalších oknách by to už bola stará správa.
+  const fresh = STORY.some((one) => one === id);
   return (
     <Dialog label={title}>
       {isNote(id) && <img className="find" src={picture(s, id)} alt="" />}
@@ -327,8 +330,8 @@ export function CardDialog({
       <p>{text}</p>
       {contact(s) && isStory(id) && (
         <p className="trust">
-          {s.scared && 'Otras pri vŕtaní naplno ich vystrašil, jeden nám prestal veriť. '}
-          {s.chilled && 'Dole im je zima, jeden nám prestal veriť. '}
+          {fresh && s.scared && 'Otras pri vŕtaní naplno ich vystrašil, jeden nám prestal veriť. '}
+          {fresh && s.chilled && 'Dole im je zima, jeden nám prestal veriť. '}
           {trustText(s)}
         </p>
       )}

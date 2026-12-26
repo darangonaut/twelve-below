@@ -617,3 +617,28 @@ test('štyri akcie naraz sa na telefóne dajú prečítať', async ({ page }) =>
   }
   await page.screenshot({ path: 'test-results/akcie-mobil.png' });
 });
+
+test('keď v zostupe dochádza teplo, texty ostanú viditeľné', async ({ page }) => {
+  await resume(page, (s) => {
+    grown(s);
+    s.buildings.push({
+      id: 99,
+      type: 'drill',
+      x: SITES.anomaly.x - 6,
+      z: SITES.anomaly.z - 1,
+      built: 1,
+      wear: 0,
+      on: true,
+      upgrades: [],
+    });
+  });
+  await button(page, /Zostúpiť pod ľad/).click();
+  await button(page, /^Eva/).click();
+  await button(page, /^Oskar/).click();
+  await page.locator('.setup .go .main').click();
+  // Každý krok míňa teplo, kým panel nesčervenie.
+  for (let i = 0; i < 8 && !(await page.locator('aside.trek .urgent').isVisible()); i++)
+    await page.locator('.marker.room').last().click();
+  await expect(page.locator('aside.trek .urgent')).toBeVisible();
+  await expect(page.getByText(/Eva a Oskar nesú/)).toBeVisible();
+});

@@ -27,6 +27,9 @@
 - (príbeh) Aj prehra má vlastný záver podľa toho, ako ďaleko si sa dostal.
 - (príbeh) Voľba „Vypnúť, čo sa dá“ vypne najprv tavič, ktorý už nemá čo taviť, a zastaví aj hriatie dutiny.
 - Tlačidlá nad stavebnou lištou sú na telefóne najviac dve vedľa seba a dajú sa prečítať.
+- Po návrate zo zostupu vidíš, čo sa už nezmestilo do skladu.
+- Pri zbúraní budovy vidíš, koľko materiálu dostaneš späť.
+- (príbeh) Pri otvorených dverách počet zachránených ráta aj s tým, či máš materiál na klin.
 - Mapa chodieb je na telefóne prehľadnejšia, štítky menej zakrývajú miestnosti.
 - Neskoré zostupy sú ťažšie, pokojné chodby sa po šiestom už neobjavia.
 - Keď mrzneme, úloha povie, kde sa budova vypína a vylepšuje.

@@ -15,6 +15,7 @@ import {
   type Explorer,
   type Target,
 } from '@/game/trek';
+import { RULES } from '@/game/data';
 import type { Station } from '@/game/station';
 import { Cave } from '@/world/Cave';
 import type { World } from '@/world/World';
@@ -165,6 +166,11 @@ export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
     t.fuel > 0 && `${t.fuel} paliva`,
     t.hasRelic && RELICS[t.target].name.toLowerCase(),
   ].filter(Boolean);
+  // Kým je okno otvorené, zásoby ešte nie sú orezané na veľkosť skladu.
+  const over = [
+    s.material > RULES.store && `${Math.ceil(s.material - RULES.store)} materiálu`,
+    s.fuel > RULES.store && `${Math.ceil(s.fuel - RULES.store)} paliva`,
+  ].filter(Boolean);
   return (
     <>
       {!t.done &&
@@ -244,6 +250,9 @@ export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
                 ? `Na stanicu priniesli: ${loot.join(', ')}.${t.hasRelic ? ` ${RELICS[t.target].name}: ${relicText(s, t.target, true)}.` : ''}`
                 : 'Vrátili sa s prázdnymi rukami, ale celí.'
               : `Došlo im teplo a náklad ostal dole. Budú v poriadku, no na ${TREK.lost.seconds} sekúnd bude chýbať posádka dvoch ľudí.`}
+            {t.done === 'home' &&
+              over.length > 0 &&
+              ` Do skladu sa nezmestilo: ${over.join(', ')}.`}
             {t.trust > 0 &&
               t.done === 'home' &&
               ' Eva rozprávala do ľadu a niekto ju počul. Neskôr sa to zíde.'}
