@@ -371,7 +371,7 @@ export function EndDialog({ s, onRestart }: { s: Station; onRestart: () => void 
       <p>{text}</p>
       <dl>
         <div>
-          <dt>{t`Trvanie`}</dt>
+          <dt>{t`Herný čas`}</dt>
           <dd>{clock(s.time)}</dd>
         </div>
         <div>
@@ -386,6 +386,13 @@ export function EndDialog({ s, onRestart }: { s: Station; onRestart: () => void 
               : t`${Math.floor(s.drilled * DEPTH)} m`}
           </dd>
         </div>
+        {/* Pred prvým kontaktom hra neprezradí, že je koho zachraňovať. */}
+        {s.over === 'lost' && contact(s) && (
+          <div>
+            <dt>{t`Zachránení`}</dt>
+            <dd>{t`${s.asleep} z ${EXPEDITION}`}</dd>
+          </div>
+        )}
       </dl>
       <button type="button" className="main" onClick={onRestart}>
         {t`Založiť novú stanicu`}

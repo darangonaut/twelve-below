@@ -1,5 +1,14 @@
 # Novinky
 
+## 26. december 2026: Menej prekvapení
+
+- Ponuky pri okraji čakajú aj pri trojnásobnej rýchlosti celých 45 sekúnd. Keď vypršia, hra povie, že sa nič nestalo.
+- Po rozhodnutí pripraviť vrt kamera ostane pri stanici. K anomálii sa presunie, až keď si vyberieš vrtnú vežu alebo tavič.
+- Varovanie pred zimou povie aj to, koľko energie bude chýbať v búrke. Pri ubytovni vidíš, koľko najviac môže brať.
+- Pri zostupe ťa hra upozorní na trhlinu, z ktorej by sa dvojica po páde už nevrátila.
+- (príbeh) Aj po prehre sa dozvieš, koľkých z výpravy sa podarilo zachrániť.
+- Čas v závere je herný čas. Na trojnásobnej rýchlosti ubieha trikrát rýchlejšie.
+
 ## 26. december 2026: Prvé kroky
 
 - Budova, ktorú žiada úloha, v spodnej lište svieti žltým okrajom.

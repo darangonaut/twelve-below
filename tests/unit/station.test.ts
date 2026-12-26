@@ -1,4 +1,13 @@
-import { CARDS as CARD_TEXTS, clock, ending, say, threat, trustNow, doubt } from '@/ui/texts';
+import {
+  CARDS as CARD_TEXTS,
+  clock,
+  deadly,
+  ending,
+  say,
+  threat,
+  trustNow,
+  doubt,
+} from '@/ui/texts';
 import { describe, expect, it } from 'vitest';
 import {
   CARDS,
@@ -20,6 +29,7 @@ import {
   CARGO,
   CENTRE,
   EXPEDITION,
+  MAP,
   SUSPECTS,
   TRAITS,
   PARKING,
@@ -42,6 +52,7 @@ import {
   fuelUse,
   improve,
   winterExtra,
+  stormExtra,
   flight,
   newStation,
   nextFind,
@@ -72,7 +83,7 @@ import {
   clues,
   type Station,
 } from '@/game/station';
-import { targets } from '@/game/trek';
+import { targets, type Trek } from '@/game/trek';
 import { build, play, run } from '../bot';
 
 /** Pokojná stanica bez príhod a búrok, aby sa dalo merať jedno pravidlo. */
@@ -851,6 +862,13 @@ describe('drobné ponuky', () => {
     openOffer(s);
     expect([s.offer, s.cards]).toEqual([null, ['trader']]);
   });
+  it('ďalšia príhoda počká, kým ponuka nezmizne', () => {
+    const s = newStation(5);
+    s.eventAt = 0;
+    s.offer = { id: 'trader', until: s.time + 100 };
+    for (let i = 0; i < 50 / STEP; i++) tick(s);
+    expect([s.offer?.id, s.cards.length]).toEqual(['trader', 0]);
+  });
   it('každá ponuka sa dá odmietnuť bez následkov, zmiznutie teda nikoho nepoškodí', () => {
     for (const id of OFFERS) expect(CARDS[id].some((o) => Object.keys(o).length === 0)).toBe(true);
   });
@@ -1095,4 +1113,87 @@ it('pri otvorených dverách bez klina aj bez pomocníka predpoveď nesľubuje v
   expect(trustNow({ ...s, material: RULES.wedge })).toContain('zachránime 4 z');
   s.perks.adam = true;
   expect(trustNow(s)).toContain('zachránime 4 z');
+});
+
+it('odhad pred búrkou sedí s tým, čo búrka naozaj vezme', () => {
+  const s = newStation(3);
+  const add = (type: BuildingType, upgrades: UpgradeId[] = []) =>
+    s.buildings.push({ id: s.nextId++, type, x: 0, z: 0, built: 1, wear: 0, on: true, upgrades });
+  add('turbine');
+  add('turbine', ['stormproof']);
+  add('turbine', ['blades']);
+  add('habitat');
+  add('habitat', ['warm']);
+  const lack = () => power(s).used - power(s).made;
+  const [calm, extra] = [lack(), stormExtra(s)];
+  s.stormAt = s.time;
+  expect(lack() - calm).toBeCloseTo(extra);
+  expect(extra).toBeGreaterThan(0);
+});
+
+it('každé zelené políčko sa dá naozaj použiť na stavbu', () => {
+  const s = newStation(3);
+  for (const type of ['mast', 'lab', 'habitat'] as const) {
+    const { w, d } = SPECS[type];
+    for (let x = 0; x < MAP; x++)
+      for (let z = 0; z < MAP; z++) {
+        if (placeProblem(s, type, x, z)) continue;
+        for (let i = 0; i < w; i++)
+          for (let j = 0; j < d; j++) {
+            const corner = [Math.round(x + i + 0.5 - w / 2), Math.round(z + j + 0.5 - d / 2)];
+            const at = snap(s, type, corner[0]!, corner[1]!);
+            expect(placeProblem(s, type, ...at)).toBeNull();
+          }
+      }
+  }
+});
+
+it('trhlina varuje, keď by po páde nebolo dosť tepla na návrat', () => {
+  const room = (kind: 'entrance' | 'hall' | 'gap', visited: boolean, links: number[]) => ({
+    col: 0,
+    row: 0,
+    kind,
+    seen: true,
+    visited,
+    links,
+  });
+  const trek = (heat: number) =>
+    ({
+      team: ['eva', 'oskar'],
+      heat,
+      at: 1,
+      rooms: [room('entrance', true, [1]), room('hall', true, [0, 2]), room('gap', false, [1])],
+    }) as unknown as Trek;
+  // Krok stojí 1, pád 3 a späť sú to 2.
+  expect(deadly(trek(6), 2)).toBe(false);
+  expect(deadly(trek(5), 2)).toBe(true);
+  expect(deadly(trek(5), 0)).toBe(false);
+});
+
+it('varovanie pred zimou spomenie búrku, len keď v nej bude energia chýbať', () => {
+  const s = newStation(3);
+  const add = (type: BuildingType, count: number) => {
+    for (let i = 0; i < count; i++)
+      s.buildings.push({
+        id: s.nextId++,
+        type,
+        x: 0,
+        z: 0,
+        built: 1,
+        wear: 0,
+        on: true,
+        upgrades: [],
+      });
+  };
+  s.time = RULES.summer - 60 - s.shift;
+  s.stormAt = Infinity;
+  s.fuel = 60;
+  const text = () => threat(s)?.text ?? '';
+  add('habitat', 2);
+  expect(text()).toContain('V búrke bude chýbať energia');
+  // Energie je dosť, chýba už len palivo.
+  add('generator', 3);
+  s.fuel = 25;
+  expect(text()).toContain('palivo');
+  expect(text()).not.toContain('V búrke bude chýbať');
 });

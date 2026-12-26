@@ -28,6 +28,7 @@ import {
   ROOMS,
   help,
   roomHint,
+  deadly,
   relicText,
   clock,
   evidenceText,
@@ -196,6 +197,7 @@ export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
                 {(!room.visited || id === 0) &&
                   roomHint(trek, room.kind) &&
                   `, ${roomHint(trek, room.kind)}`}
+                {deadly(trek, id) && <b className="deadly">{t`Po páde by sa už nevrátili`}</b>}
               </small>
             </button>
           );

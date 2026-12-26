@@ -578,7 +578,8 @@ header > .time {
 }
 dl {
   display: flex;
-  gap: 2rem;
+  flex-wrap: wrap;
+  gap: 0.8rem 2rem;
   margin: 0 0 1.4rem;
 }
 dt {
@@ -857,6 +858,10 @@ button.descend small {
 aside.trek {
   top: 14px;
   width: 300px;
+}
+.deadly {
+  display: block;
+  color: #ffd84a;
 }
 .pips {
   display: flex;

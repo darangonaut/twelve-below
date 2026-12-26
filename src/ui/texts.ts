@@ -14,6 +14,8 @@ import {
   type RoomKind,
   type Trek,
   type TrekNews,
+  stepCost,
+  wayBack,
 } from '@/game/trek';
 import type { CardId } from '@/game/cards';
 import {
@@ -46,6 +48,7 @@ import {
   searching,
   storm,
   winterExtra,
+  stormExtra,
   upgraded,
   type PlaceProblem,
   type Station,
@@ -73,7 +76,7 @@ export const BUILDINGS: Record<BuildingType, { name: string; text: string }> = {
   lab: { name: t`Laboratórium`, text: t`Skúma všetko, čo vozidlá privezú.` },
   habitat: {
     name: t`Ubytovňa`,
-    text: t`Miesto pre štyroch ďalších ľudí. V zime berie o niečo viac energie.`,
+    text: t`Miesto pre štyroch ďalších ľudí. V zime a v búrke berie viac energie, spolu až 3.`,
   },
   garage: { name: t`Garáž`, text: t`Pridá ďalšie pásové vozidlo.` },
   drill: { name: t`Vrtná veža`, text: t`Prevŕta sa ľadom. Musí stáť hneď vedľa anomálie.` },
@@ -201,6 +204,15 @@ export const roomHint = (trek: Trek, kind: RoomKind) => {
   if (handsFree(trek)) return ROOMS[kind].hint;
   if (kind === 'gap') return t`v ${TREK.fall * 100} % pád o ${TREK.fallHeat}`;
   return ['crates', 'barrels', 'rubble'].includes(kind) ? '' : ROOMS[kind].hint;
+};
+/** Trhlina, v ktorej by po páde už nemali teplo na návrat. */
+export const deadly = (trek: Trek, id: number) => {
+  const { kind, visited, links } = trek.rooms[id]!;
+  if (kind !== 'gap' || visited) return false;
+  const back = Math.min(
+    ...links.filter((one) => trek.rooms[one]!.visited).map((at) => wayBack({ ...trek, at }) + 1),
+  );
+  return trek.heat - stepCost(trek, id) - TREK.fallHeat < back;
 };
 export const PASSAGES: Record<Passage, string> = {
   calm: t`Sonda hlási pokojné chodby.`,
@@ -1217,7 +1229,7 @@ export const trustText = (s: Station) => {
   const beds =
     places(s) >= below(s)
       ? t`postarať sa vieme o každého`
-      : t`voľných ľudí máme ${places(s) < s.trust ? t`len ` : ''}pre ${places(s)}`;
+      : t`postarať sa vieme o ${places(s)}, na každého treba jedného voľného človeka`;
   if (s.asleep === 0) return t`${believe(s.trust)} nám ${s.trust} z ${below(s)}, ${beds}`;
   // Dve čísla s rôznym základom mýlili, preto najprv súčet a potom z čoho je.
   return t`Teraz zachránime ${rescued(s)} z ${EXPEDITION}: ${s.asleep} už spia hore, dole nám ${believe(s.trust).toLowerCase()} ${s.trust} z ${below(s)}; ${beds}`;
@@ -1330,6 +1342,8 @@ export function threat(s: Station): Task | null {
     };
   if (!winter && left < 120) {
     const missing = Math.ceil(used + winterExtra(s) - made);
+    // Celkový nedostatok v zimnej búrke; keď už búrka je, ráta s ňou `missing`.
+    const gusts = storm(s) ? 0 : Math.ceil(used + winterExtra(s) + stormExtra(s) - made);
     const fuel = Math.ceil(fuelUse(s) * left + fuelUse(s, winterExtra(s)) * RULES.winter - s.fuel);
     const needs = [
       missing > 0 && t`energia +${missing} aj s kúrením (nový zdroj, vylepšenie alebo niečo vypni)`,
@@ -1338,7 +1352,7 @@ export function threat(s: Station): Task | null {
     if (needs.length > 0)
       return {
         title: s.time > RULES.summer + RULES.winter ? t`Blíži sa krutejšia zima` : t`Blíži sa zima`,
-        text: t`${upgraded(s, 'pad', 'lights') ? t`Vrtuľník bude lietať aj v zime.` : t`Vrtuľník v zime nelieta.`} Ešte treba: ${needs.join(', ')}.${missing > 0 && storm(s) && s.buildings.some((b) => b.type === 'turbine') ? t` Búrka teraz brzdí turbíny.` : ''}`,
+        text: t`${upgraded(s, 'pad', 'lights') ? t`Vrtuľník bude lietať aj v zime.` : t`Vrtuľník v zime nelieta.`} Ešte treba: ${needs.join(', ')}.${missing > 0 && storm(s) && s.buildings.some((b) => b.type === 'turbine') ? t` Búrka teraz brzdí turbíny.` : ''}${gusts > 0 ? t` V búrke bude chýbať energia ${gusts}.` : ''}`,
         urgent,
       };
   }

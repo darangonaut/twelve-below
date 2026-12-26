@@ -36,9 +36,9 @@
   "rozohraná sa zmaže": ["rozehraná se smaže", "your current game will be deleted"],
   "Novinky": ["Novinky", "What's new"],
   "Ako sa hrá": ["Jak se hraje", "How to play"],
-  "Mapu posúvaš ťahaním a približuješ kolieskom alebo dvoma prstami. Pauza je hore, na klávesnici medzerník. Hra trvá asi pol hodiny a ukladá sa sama.": [
-    "Mapu posouváš tažením a přibližuješ kolečkem nebo dvěma prsty. Pauza je nahoře, na klávesnici mezerník. Hra trvá asi půl hodiny a ukládá se sama.",
-    "Drag to move the map, zoom with the wheel or two fingers. Pause is at the top, or press the space bar. A game takes about half an hour and saves itself."
+  "Mapu posúvaš ťahaním a približuješ kolieskom alebo dvoma prstami. Pauza je hore, na klávesnici medzerník. Bez zrýchlenia trvá hra 20 až 45 minút a ukladá sa sama.": [
+    "Mapu posouváš tažením a přibližuješ kolečkem nebo dvěma prsty. Pauza je nahoře, na klávesnici mezerník. Bez zrychlení trvá hra 20 až 45 minut a ukládá se sama.",
+    "Drag to move the map, zoom with the wheel or two fingers. Pause is at the top, or press the space bar. At normal speed a game takes 20 to 45 minutes and saves itself."
   ],
   "Pauza": ["Pauza", "Pause"],
   "Normálna rýchlosť": ["Normální rychlost", "Normal speed"],
@@ -185,7 +185,7 @@
     "We have {0} of {1} material and {2} of {3} fuel. Free crew: {4}."
   ],
   "(na to nemáme)": ["(na to nemáme)", "(we can't afford this)"],
-  "Trvanie": ["Trvání", "Time"],
+  "Herný čas": ["Herní čas", "Game time"],
   "Zimy": ["Zimy", "Winters"],
   "Zachránení": ["Zachránění", "Rescued"],
   "Hĺbka": ["Hloubka", "Depth"],
@@ -318,9 +318,9 @@
     "Examines everything the vehicles bring back."
   ],
   "Ubytovňa": ["Ubytovna", "Quarters"],
-  "Miesto pre štyroch ďalších ľudí. V zime berie o niečo viac energie.": [
-    "Místo pro čtyři další lidi. V zimě bere o něco víc energie.",
-    "Room for four more people. Uses a little more power in winter."
+  "Miesto pre štyroch ďalších ľudí. V zime a v búrke berie viac energie, spolu až 3.": [
+    "Místo pro čtyři další lidi. V zimě a v bouři bere víc energie, celkem až 3.",
+    "Room for four more people. Uses more power in winter and in storms, up to 3 in total."
   ],
   "Garáž": ["Garáž", "Garage"],
   "Pridá ďalšie pásové vozidlo.": ["Přidá další pásové vozidlo.", "Adds another tracked vehicle."],
@@ -1755,8 +1755,10 @@
   ", ostatní nám neveria": [", ostatní nám nevěří", ", the others don't trust us"],
   ", ostatní ostali v ľade": [", ostatní zůstali v ledu", ", the others stayed in the ice"],
   "postarať sa vieme o každého": ["postarat se umíme o každého", "we can care for everyone"],
-  "voľných ľudí máme {0}pre {1}": ["volné lidi máme {0}pro {1}", "we have free crew {0}for {1}"],
-  "len ": ["jen ", "only "],
+  "postarať sa vieme o {0}, na každého treba jedného voľného človeka": [
+    "postarat se umíme o {0}, na každého je potřeba jeden volný člověk",
+    "we can care for {0}, each one needs one free crew member"
+  ],
   "{0} nám {1} z {2}, {3}": ["{0} nám {1} z {2}, {3}", "{1} of {2} trust us, {3}"],
   "Teraz zachránime {0} z {1}: {2} už spia hore, dole nám {3} {4} z {5}; {6}": [
     "Teď zachráníme {0} z {1}: {2} už spí nahoře, dole nám {3} {4} z {5}; {6}",
@@ -1845,7 +1847,7 @@
   "palivo +{0}": ["palivo +{0}", "+{0} fuel"],
   "Blíži sa krutejšia zima": ["Blíží se krutější zima", "A harsher winter is coming"],
   "Blíži sa zima": ["Blíží se zima", "Winter is coming"],
-  "{0} Ešte treba: {1}.{2}": ["{0} Ještě je třeba: {1}.{2}", "{0} Still needed: {1}.{2}"],
+  "{0} Ešte treba: {1}.{2}{3}": ["{0} Ještě je třeba: {1}.{2}{3}", "{0} Still needed: {1}.{2}{3}"],
   "Vrtuľník bude lietať aj v zime.": [
     "Vrtulník bude létat i v zimě.",
     "The helicopter will fly in winter too."
@@ -1992,5 +1994,14 @@
     "Your current station will be deleted. This can't be undone."
   ],
   "Nechať rozohranú": ["Nechat rozehranou", "Keep my station"],
-  "Zmazať a začať novú": ["Smazat a začít novou", "Delete it and start over"]
+  "Zmazať a začať novú": ["Smazat a začít novou", "Delete it and start over"],
+  "Ponuka vypršala, nič sa nestalo.": [
+    "Nabídka vypršela, nic se nestalo.",
+    "The offer expired. Nothing was lost."
+  ],
+  " V búrke bude chýbať energia {0}.": [
+    " V bouři bude chybět energie {0}.",
+    " In a storm you will be {0} power short."
+  ],
+  "Po páde by sa už nevrátili": ["Po pádu by se už nevrátili", "A fall here means no way back"]
 }

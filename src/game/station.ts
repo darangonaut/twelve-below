@@ -355,6 +355,21 @@ export const winterExtra = (s: Station) =>
     .filter((b) => b.on && b.built >= 1 && (b.type === 'hq' || b.type === 'habitat'))
     .reduce((sum, b) => sum + heating(s, b.type, b.upgrades), 0);
 
+/** O koľko horšie to s energiou bude v búrke: turbíny brzdia a kúri sa viac. */
+export const stormExtra = (s: Station) =>
+  s.buildings
+    .filter(working)
+    .reduce(
+      (sum, b) =>
+        sum +
+        (b.type === 'turbine' && !b.upgrades.includes('stormproof')
+          ? output(s, b.type, b.upgrades) / 2
+          : ['hq', 'habitat'].includes(b.type) && !b.upgrades.includes('warm')
+            ? 1
+            : 0),
+      0,
+    );
+
 export function power(s: Station) {
   let made = (s.perks.shard ? 4 : 0) + (s.relics.includes('reactor') ? 4 : 0);
   let used = s.airing && s.drilled < 1 ? RULES.airing : 0;
@@ -743,7 +758,8 @@ function firstDeck(s: Station): CardId[] {
 
 function events(s: Station) {
   if (s.offer && s.time >= s.offer.until) s.offer = null;
-  if (s.time < s.eventAt || solved(s)) return;
+  // Pri zrýchlení ponuka čaká dlhšie; ďalšia príhoda ju nesmie nahradiť.
+  if (s.offer || s.time < s.eventAt || solved(s)) return;
   const guests = talks(s);
   if (guests.length > 0) {
     s.cards.push(guests[Math.floor(random(s) * guests.length)]!);

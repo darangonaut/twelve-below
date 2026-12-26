@@ -90,7 +90,7 @@ export function Start({ images, saved, onContinue, onNew }: StartProps) {
           </div>
         ))}
         <p className="controls">
-          {t`Mapu posúvaš ťahaním a približuješ kolieskom alebo dvoma prstami. Pauza je hore, na klávesnici medzerník. Hra trvá asi pol hodiny a ukladá sa sama.`}
+          {t`Mapu posúvaš ťahaním a približuješ kolieskom alebo dvoma prstami. Pauza je hore, na klávesnici medzerník. Bez zrýchlenia trvá hra 20 až 45 minút a ukladá sa sama.`}
         </p>
       </section>
       {sure && (

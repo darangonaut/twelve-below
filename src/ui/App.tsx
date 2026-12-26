@@ -120,6 +120,8 @@ export function App() {
     (type: BuildingType | null) => {
       tool.current = type;
       world.current?.setGhost(type);
+      if (type === 'drill' || type === 'melter')
+        world.current?.focus(PLACES.anomaly.x, PLACES.anomaly.z);
       setSelected(null);
       setOpen(null);
       refresh();
@@ -135,7 +137,13 @@ export function App() {
       station: () => station.current,
       onFrame: (seconds) => {
         rest += reading.current || paused.current ? 0 : seconds * speed.current;
-        for (; rest >= STEP; rest -= STEP) tick(station.current);
+        const { offer } = station.current;
+        for (; rest >= STEP; rest -= STEP) {
+          // Ponuka čaká podľa skutočných sekúnd, pri zrýchlení by sa nedala stihnúť.
+          if (offer) offer.until += STEP * (1 - 1 / speed.current);
+          tick(station.current);
+        }
+        if (offer && !station.current.offer) setMessage(t`Ponuka vypršala, nič sa nestalo.`);
         shown += seconds;
         if (shown > 0.15) {
           shown = 0;
@@ -698,7 +706,7 @@ export function App() {
                 {t`Klikni na hotovú budovu a vylepši ju. Vždy si vyberieš jedno z dvoch.`}
               </p>
             )}
-            {active && !card && (
+            {active && !card && !(blocked && message === PLACE_PROBLEMS[blocked]) && (
               <p className={blocked ? 'hint lack' : 'hint'} role={blocked ? 'alert' : undefined}>
                 {blocked
                   ? PLACE_PROBLEMS[blocked]
@@ -726,8 +734,6 @@ export function App() {
                 decide(s, index);
                 // Kto sa rozhodol zostúpiť, ide rovno vyberať dvojicu.
                 if (card === 'stray' && index === 0 && trekProblem(s) === null) setPlanning(true);
-                if (card === 'anomaly' || card === 'plan')
-                  world.current?.focus(PLACES.anomaly.x, PLACES.anomaly.z);
                 refresh();
               }}
             />

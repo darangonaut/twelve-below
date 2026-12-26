@@ -724,3 +724,32 @@ test('bez 3D grafiky hra povie, čo s tým', async ({ page }) => {
   await expect(button(page, /Skúsiť znova/)).toBeVisible();
   await page.screenshot({ path: 'test-results/bez-grafiky.png' });
 });
+
+test('pri trojnásobnej rýchlosti ponuka počká a jej koniec hra oznámi', async ({ page }) => {
+  await resume(page, (s) => {
+    grown(s);
+    s.fuel = 170;
+    s.offer = { id: 'trader', until: s.time + 6 };
+  });
+  await button(page, /Trojnásobná/).click();
+  await page.waitForTimeout(3500);
+  await expect(page.locator('.offer')).toBeVisible();
+  await expect(page.getByText('Ponuka vypršala, nič sa nestalo.')).toBeVisible();
+  await expect(page.locator('.offer')).toHaveCount(0);
+});
+
+test('prehra povie, koľkých sme stihli zachrániť', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 720 });
+  await resume(page, (s) => {
+    grown(s);
+    s.diary.push('knock');
+    s.asleep = 2;
+    s.drilled = 0.6;
+    s.fuel = 0;
+    s.warmth = 0.01;
+    s.buildings = s.buildings.filter((b) => b.type !== 'turbine');
+  });
+  await expect(page.getByRole('heading', { name: 'Stanicu sme opustili' })).toBeVisible();
+  await expect(page.locator('dialog')).toContainText('2 z 11');
+  await page.screenshot({ path: 'test-results/prehra.png' });
+});
