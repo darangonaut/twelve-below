@@ -55,3 +55,4 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
 - Zmena tvaru `Station`: zvýš `version`. Staré uloženie sa zahodí, alebo sa v `save.ts` doplní, keď pribudli len nové polia.
 - Overenie: `npm run typecheck && npm run lint && npm test`, pri zmene vzhľadu aj `npm run test:e2e`
   a pozri snímky v `test-results/`.
+- Verejné repo `darangonaut/dvanasty`, hra beží na https://darangonaut.github.io/dvanasty/ (`npm run deploy:pages`). Vetva `stolovka` a tagy starých prototypov sú len lokálne.
