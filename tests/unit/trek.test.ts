@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   TREK,
+  nextPair,
   stockLeft,
   available,
   pathHome,
@@ -73,8 +74,11 @@ describe('zostup', () => {
     expect(s.relics).toEqual(['spring']);
     expect(targets(s)).not.toContain('spring');
     closeTrek(s);
-    // Druhá dvojica môže ísť hneď, potom už treba počkať.
+    // Druhá dvojica nemusí oddychovať, počká len na výťah.
     expect(available(s)).toEqual(['nina', 'oskar']);
+    expect([trekProblem(s), nextPair(s)]).toEqual(['rest', TREK.lift]);
+    s.time += TREK.lift;
+    expect(trekProblem(s)).toBeNull();
     s.restUntil.nina = s.time + 10;
     expect(trekProblem(s)).toBe('rest');
   });

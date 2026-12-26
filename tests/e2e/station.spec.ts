@@ -240,6 +240,11 @@ test('druhá vlna: tábor, tavič a zhodené zásoby', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Tavíme, chýbajú postele: 2' })).toBeVisible();
   await expect(page.getByText(/ďalší nález o/)).toBeVisible();
   await expect(page.getByText(/Teraz zachránime/)).toBeVisible();
+  // Ani s dlhou úlohou nesmie ľavý panel zaliezť pod stavebnú lištu.
+  await page.screenshot({ path: 'test-results/panel.png' });
+  const diary = await page.locator('button.diary').boundingBox();
+  const bar = await page.locator('footer .build').boundingBox();
+  expect(diary!.y + diary!.height).toBeLessThanOrEqual(bar!.y);
   // Oddialenie, aby bolo vidno celé okolie.
   await page.mouse.move(640, 350);
   await page.mouse.wheel(0, 900);
@@ -323,10 +328,9 @@ test('zostup pod ľad od výberu dvojice po návrat', async ({ page }) => {
   await button(page, /Ukončiť zostup/).click();
   await expect(page.getByRole('heading', { name: 'Sú späť' })).toBeVisible();
   await button(page, /Späť na stanicu/).click();
-  // Kto bol dole, oddychuje; druhá dvojica môže ísť hneď.
-  await button(page, /Zostúpiť pod ľad/).click();
-  await expect(button(page, /^Eva/)).toBeDisabled();
-  await expect(button(page, /^Karol/)).toBeEnabled();
+  // Výťah sa po návrate chvíľu rozmŕza.
+  await expect(button(page, /Zostúpiť pod ľad/)).toBeDisabled();
+  await expect(button(page, /Zostúpiť pod ľad/)).toContainText('výťah až o');
 });
 
 test('najdlhšia jaskyňa sa zmestí vedľa panelov a dá sa klikať aj na miestnosť', async ({

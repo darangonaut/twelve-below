@@ -19,8 +19,10 @@ export const TREK = {
   collapse: 0.5,
   /** Zradca sa bojí, preto sa neprezradí zakaždým. */
   sabotage: 0.6,
-  /** Koľko sekúnd po návrate oddychujú tí, čo boli dole. Ostatní môžu ísť hneď. */
+  /** Koľko sekúnd po návrate oddychujú tí, čo boli dole. Ostatní počkajú len na výťah. */
   every: 150,
+  /** Koľko sekúnd po zostupe sa rozmŕza výťah; inak by sa dalo chodiť dole stále dookola. */
+  lift: 60,
   lost: { people: 2, seconds: 90 },
   crates: 12,
   barrels: 12,
@@ -149,11 +151,17 @@ export const resting = (s: Station, one: Explorer) => Math.max(0, (s.restUntil[o
 export const here = (s: Station) =>
   EXPLORERS.filter((one) => one === 'eva' || !s.left.includes(one));
 export const available = (s: Station) => here(s).filter((one) => resting(s, one) === 0);
-/** Za koľko sekúnd sa zíde dvojica. */
+/** Koľko sekúnd ešte nejde výťah. */
+export const thawing = (s: Station) =>
+  Math.max(0, Math.max(0, ...here(s).map((one) => resting(s, one))) - TREK.every + TREK.lift);
+/** Za koľko sekúnd sa zíde dvojica a výťah pôjde. */
 export const nextPair = (s: Station) =>
-  here(s)
-    .map((one) => resting(s, one))
-    .sort((a, b) => a - b)[1] ?? Infinity;
+  Math.max(
+    thawing(s),
+    here(s)
+      .map((one) => resting(s, one))
+      .sort((a, b) => a - b)[1] ?? Infinity,
+  );
 export const targets = (s: Station): Target[] => [
   ...(s.strayUntil === null ? [] : (['people'] as const)),
   ...RELICS.filter(
@@ -165,7 +173,7 @@ export type TrekProblem = 'drill' | 'rest' | 'fuel';
 export function trekProblem(s: Station): TrekProblem | null {
   if (!s.buildings.some((b) => b.type === 'drill' && b.on && b.built >= 1 && b.wear < 1))
     return 'drill';
-  if (available(s).length < 2) return 'rest';
+  if (nextPair(s) > 0) return 'rest';
   return s.fuel < TREK.fuel ? 'fuel' : null;
 }
 

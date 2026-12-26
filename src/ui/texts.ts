@@ -157,7 +157,7 @@ export const EXPLORER: Record<Explorer, { name: string; skill: string }> = {
 };
 export const RELICS: Record<Target, { name: string; effect: string }> = {
   reactor: { name: 'Starý generátor', effect: '+4 energie natrvalo, bez paliva' },
-  spring: { name: 'Teplý prameň', effect: 'kúrenie v zime nestojí energiu navyše' },
+  spring: { name: 'Teplý prameň', effect: 'kúrenie v zime stojí oveľa menej energie' },
   bunks: { name: 'Kajuty výpravy', effect: 'miesto pre 3 ľudí navyše' },
   robot: { name: 'Údržbársky robot', effect: 'opravuje budovy ako ďalšia dielňa' },
   braces: { name: 'Oceľové výstuhy', effect: 'otrasy sú o polovicu slabšie' },
@@ -212,7 +212,7 @@ export const evidenceText = (s: Station) =>
               `${team
                 .map((one) => EXPLORER[one].name)
                 .sort()
-                .join(' a ')}: ${cut ? 'niekto prerezal lano' : 'nič sa nestalo'}.`,
+                .join(' a ')}: ${cut ? 'niekto prerezal lano' : 'lano ostalo celé'}.`,
           ),
         ),
       ].join('\n');
@@ -245,7 +245,9 @@ const STRAY_PLACES = [
 
 /** Čo vieme o zradcovi. Závery necháva na hráča, stopa môže byť nastražená. */
 const known = (s: Station) =>
-  [traits(s), s.evidence.length > 0 && `Zostupy:\n${evidenceText(s)}`].filter(Boolean).join('\n');
+  [traits(s), s.evidence.length > 0 && `Pri zostupoch:\n${evidenceText(s)}`]
+    .filter(Boolean)
+    .join('\n');
 const traits = (s: Station) =>
   s.traces === 0
     ? 'Zatiaľ nemáme ani jednu stopu.'
@@ -395,8 +397,11 @@ export const CARDS: Record<CardId, CardText> = {
   antenna: {
     ...found('antenna'),
     options: [
-      { label: 'Počúvať počasie', effect: 'búrky poškodia budovy o tretinu menej' },
-      { label: 'Rozobrať ju', effect: '+40 materiálu' },
+      {
+        label: 'Nechať anténu stáť',
+        effect: 'začujeme aj počasie: búrky poškodia budovy o tretinu menej',
+      },
+      { label: 'Rozobrať anténu', effect: '+40 materiálu' },
     ],
   },
   pod: {
@@ -1053,7 +1058,7 @@ export function threat(s: Station): Task | null {
     return {
       building: dead,
       title: `Pokazený generátor, chýba energia ${lacking(s)}`,
-      text: `Stanica chladne. Oprava stojí ${Math.ceil(repairCost(s, dead))} materiálu.`,
+      text: `Stanica chladne. Cena opravy v materiáli: ${Math.ceil(repairCost(s, dead))}.`,
       urgent,
     };
   if (used > made && s.warmth < 97)
@@ -1089,7 +1094,7 @@ export function threat(s: Station): Task | null {
     ].filter(Boolean);
     if (needs.length > 0)
       return {
-        title: 'Blíži sa zima',
+        title: s.time > RULES.summer + RULES.winter ? 'Blíži sa krutejšia zima' : 'Blíži sa zima',
         text: `${upgraded(s, 'pad', 'lights') ? 'Vrtuľník bude lietať aj v zime.' : 'Vrtuľník v zime nelieta.'} Ešte treba: ${needs.join(', ')}.`,
         urgent,
       };

@@ -42,6 +42,8 @@ export const RULES = {
   warming: 0.7,
   /** O koľko viac energie žerie veliteľstvo a každá ubytovňa v prvej zime. */
   winterHeat: 3,
+  /** O koľko energie viac berie veliteľstvo v každej ďalšej zime; teplý prameň pokryje len základ. */
+  winterGrowth: 3,
   habitatHeat: 1,
   /** Pod touto teplotou ide práca na polovicu. */
   cold: 40,
@@ -66,7 +68,7 @@ export const RULES = {
   /** Koľko sekúnd sa dajú dvere na konci ešte udržať, kým sa pripravia postele. */
   doorWait: 90,
   /** Koľko materiálu stojí zakliniť dvere; má to byť obeta, na ktorú sa šetrí. */
-  wedge: 90,
+  wedge: 70,
   strayTime: 120,
   /** Vrták musí stáť blízko anomálie, ale nie na nej. */
   drillMin: 3.4,

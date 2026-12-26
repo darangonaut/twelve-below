@@ -1249,3 +1249,22 @@ footer > .quick {
     font-size: 0.95rem;
   }
 }
+
+@media (max-height: 800px) and (min-width: 761px) {
+  .task small,
+  .task h2 {
+    line-height: 1.15;
+  }
+  .task p {
+    line-height: 1.25;
+  }
+  .task .modes small {
+    display: none;
+  }
+  .task {
+    padding-block: 0.6rem;
+  }
+  aside > button.descend {
+    padding-block: 0.4rem;
+  }
+}

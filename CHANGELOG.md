@@ -1,5 +1,12 @@
 # Novinky
 
+## 26. december 2026: Každá zima je krutejšia
+
+- Druhá a tretia zima berú viac energie na kúrenie. Teplý prameň pomôže, ale už nevyrieši všetko.
+- Po každom zostupe sa výťah minútu rozmŕza, potom môže ísť ďalšia dvojica.
+- Pri zostupoch je jasne napísané, či lano ostalo celé.
+- Panel s denníkom už nezalieza pod stavebnú lištu.
+
 ## 26. december 2026: Menej prerušovania
 
 - Drobné ponuky hru nezastavia. Ukážu sa ako štítok nad stavebnou lištou, dá sa naň kliknúť alebo ho nechať zmiznúť.
@@ -7,7 +14,7 @@
 - Keď už teplo na návrat nestačí, tlačidlo pod ľadom to povie rovno.
 - Kratšie texty pri voľbách.
 - Zabudnutý sklad pod ľadom sa míňa: každá ďalšia návšteva prinesie polovicu.
-- Zakliniť dvere na konci stojí 90 materiálu, treba si naň našetriť.
+- Zakliniť dvere na konci stojí 70 materiálu, treba si naň našetriť.
 - Chrípka, skrat a iné nepríjemnosti prídu najviac raz za hru.
 - Úvod povie, kto je Eva a kto platí lety. Opravených je niekoľko miest, kde si príbeh protirečil.
 - Kto nechal schránku z ľadu zavretú, dočká sa, keď sa výprava ozve.

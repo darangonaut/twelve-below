@@ -268,7 +268,7 @@ export function Detail({ s, building: b, ...on }: DetailProps) {
           onClick={on.onRepair}
         >
           Opraviť
-          <small>{repairCost(s, b)} materiálu</small>
+          <small>{repairCost(s, b)} mat.</small>
         </button>
       )}
       {!fixed && b.type !== 'habitat' && b.built >= 1 && (

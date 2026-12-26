@@ -40,7 +40,16 @@ import { CardDialog, Detail, EndDialog, Flight, Forecast, Modes, Stats } from '.
 import { load, save } from './save';
 import { Start } from './Start';
 import { TrekSetup, TrekView } from './Trek';
-import { TREK, closeTrek, nextPair, startTrek, step, trekProblem, walkHome } from '@/game/trek';
+import {
+  TREK,
+  closeTrek,
+  nextPair,
+  thawing,
+  startTrek,
+  step,
+  trekProblem,
+  walkHome,
+} from '@/game/trek';
 import {
   BUILDINGS,
   MARKERS,
@@ -418,7 +427,7 @@ export function App() {
               {now.progress !== undefined && (
                 <progress value={now.progress} aria-label={now.title} />
               )}
-              {ready(s, 'drill') > 0 && !drillStop(s) && (
+              {ready(s, 'drill') > 0 && !drillStop(s) && s.drilled < 1 && (
                 <Modes
                   s={s}
                   onDrilling={(mode) => {
@@ -441,7 +450,7 @@ export function App() {
                 Zostúpiť pod ľad
                 <small>
                   {trekProblem(s) === 'rest'
-                    ? `oddych ešte ${clock(nextPair(s))}`
+                    ? `${thawing(s) > 0 ? 'výťah až o' : 'oddych ešte'} ${clock(nextPair(s))}`
                     : trekProblem(s) === 'fuel'
                       ? `treba ${TREK.fuel} paliva`
                       : 'vyber dvojicu a cieľ'}

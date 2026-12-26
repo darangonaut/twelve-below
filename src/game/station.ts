@@ -327,12 +327,14 @@ export const clues = (s: Station) => {
 
 /** Zimné kúrenie jednej budovy. Druhá zima je tuhšia, ďalej už to nerastie. */
 const heating = (s: Station, type: BuildingType, upgrades: UpgradeId[]) =>
-  upgrades.includes('warm') || s.relics.includes('spring')
+  upgrades.includes('warm')
     ? 0
     : Math.max(
         0,
-        (type === 'hq' ? RULES.winterHeat + 2 * Math.min(1, season(s).year) : RULES.habitatHeat) -
-          (s.perks.stoves ? 1 : 0),
+        (type === 'hq' ? RULES.winterGrowth * season(s).year : 0) +
+          (s.relics.includes('spring')
+            ? 0
+            : (type === 'hq' ? RULES.winterHeat : RULES.habitatHeat) - (s.perks.stoves ? 1 : 0)),
       );
 
 /** O koľko energie viac si kúrenie vypýta v najbližšej zime. */
