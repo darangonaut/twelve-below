@@ -172,13 +172,13 @@ export const RELICS: Record<Target, { name: string; effect: string }> = {
 export const ROOMS: Record<RoomKind, { name: string; hint: string }> = {
   entrance: { name: 'Výťah hore', hint: 'koniec zostupu' },
   hall: { name: 'Prázdna sieň', hint: '' },
-  crates: { name: 'Debny', hint: `+${TREK.crates} materiálu` },
-  barrels: { name: 'Sudy', hint: `+${TREK.barrels} paliva` },
+  crates: { name: 'Debny', hint: `+${TREK.crates} mat.` },
+  barrels: { name: 'Sudy', hint: `+${TREK.barrels} pal.` },
   warm: { name: 'Teplý výver', hint: '' },
-  rubble: { name: 'Zával', hint: `za ním +${TREK.behindRubble} materiálu` },
+  rubble: { name: 'Zával', hint: `za ním +${TREK.behindRubble} mat.` },
   gap: {
     name: 'Trhlina',
-    hint: `+${TREK.behindGap} materiálu, riziko pádu ${TREK.fall * 100} %`,
+    hint: `+${TREK.behindGap} mat., v ${TREK.fall * 100} % pád o ${TREK.fallHeat}`,
   },
   voice: { name: 'Hlas v ľade', hint: '' },
   relic: { name: 'Cieľ', hint: 'cieľ zostupu' },
@@ -187,7 +187,7 @@ export const ROOMS: Record<RoomKind, { name: string; hint: string }> = {
 export const roomHint = (t: Trek, kind: RoomKind) => {
   if (kind === 'warm') return `zohreje o ${warmth(warmFound(t))}`;
   if (handsFree(t)) return ROOMS[kind].hint;
-  if (kind === 'gap') return `riziko pádu ${TREK.fall * 100} %`;
+  if (kind === 'gap') return `v ${TREK.fall * 100} % pád o ${TREK.fallHeat}`;
   return ['crates', 'barrels', 'rubble'].includes(kind) ? '' : ROOMS[kind].hint;
 };
 export const PASSAGES: Record<Passage, string> = {
@@ -445,7 +445,7 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Otvoriť schránku',
         effect: (s) =>
-          `+70 materiálu${s.material + 70 > RULES.store ? ` (do skladu sa zmestí len ${Math.floor(RULES.store - s.material)})` : ''}, ale príde silný otras a niekto si to zapamätá`,
+          `+70 materiálu${s.material + 70 > RULES.store ? (s.material >= RULES.store ? ' (sklad je plný, prepadne)' : ` (do skladu sa zmestí len ${Math.floor(RULES.store - s.material)})`) : ''}, ale príde silný otras a niekto si to zapamätá`,
       },
       { label: 'Nechať ju zavretú', effect: 'nič sa nezmení' },
     ],

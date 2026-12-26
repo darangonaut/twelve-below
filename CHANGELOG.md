@@ -17,6 +17,8 @@
 - (príbeh) Keď otras vystraší výpravu, hra to povie. Záver vysvetlí, prečo nám niektorí neverili.
 - Ministerstvo už nepýta to isté lietadlo druhýkrát.
 - V poslednej kapitole už nechodia obchodné ponuky, so zásobami treba vyjsť.
+- V poslednej kapitole môžeš na vrt poslať voľných ľudí a skrátiť čakanie bez materiálu.
+- Výber zostupu na telefóne ukáže všetky ciele a pri trhline vidíš, koľko tepla stojí pád.
 - Mapa chodieb je na telefóne prehľadnejšia, štítky menej zakrývajú miestnosti.
 - Neskoré zostupy sú ťažšie, pokojné chodby sa po šiestom už neobjavia.
 - Keď mrzneme, úloha povie, kde sa budova vypína a vylepšuje.

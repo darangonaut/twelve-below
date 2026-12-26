@@ -29,7 +29,7 @@ import {
   type NoteId,
   type SiteId,
 } from './data';
-import { EVENTS, FITS, talks, OFFERS, tremor, type CardId } from './cards';
+import { EVENTS, FITS, talks, OFFERS, tremor, type CardId, rest } from './cards';
 import { buildable, distance, driveable } from './ground';
 import type { Evidence, Explorer, Relic, Trek } from './trek';
 import { between, random } from './random';
@@ -817,11 +817,11 @@ const drillRate = (s: Station) =>
   (s.drilling === 'full' ? RULES.fullSpeed : 1) * (s.time < s.shiftUntil ? RULES.shift.speed : 1);
 
 /** Druhá zmena skracuje čakanie, no nesmie hru skrátiť pod `least`. */
-export function canShift(s: Station): boolean {
+export function canShift(s: Station, seconds: number = RULES.shift.seconds): boolean {
   if (s.drilled >= 1 || ready(s, 'drill') <= 0 || drillStop(s) || s.time < s.shiftUntil)
     return false;
   const rest = ((1 - s.drilled) * RULES.drill) / (pace(s) * drillRate(s));
-  return s.time + rest - RULES.shift.seconds > RULES.shift.least;
+  return s.time + rest - seconds > RULES.shift.least;
 }
 /** Skôr než v poslednej vrstve sa ponúkne len tomu, kto má materiálu nadbytok; inak by si minul na stavanie. */
 export const offerShift = (s: Station) =>
@@ -830,6 +830,17 @@ export function startShift(s: Station): boolean {
   if (!canShift(s) || s.material < RULES.shift.material) return false;
   s.material -= RULES.shift.material;
   s.shiftUntil = s.time + RULES.shift.seconds;
+  return true;
+}
+
+/** Prebytok ľudí v poslednej vrstve môže pomôcť s vrtom, inak tam nemajú čo robiť. */
+export const offerHands = (s: Station) =>
+  s.layer === LAYERS - 1 && crew(s).free >= RULES.hands.free && canShift(s, RULES.hands.seconds);
+export function startHands(s: Station): boolean {
+  if (!offerHands(s)) return false;
+  const { people, seconds } = RULES.hands;
+  rest(people, seconds)(s);
+  s.shiftUntil = s.time + seconds;
   return true;
 }
 

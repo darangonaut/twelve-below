@@ -75,7 +75,11 @@ export const FITS: Partial<Record<(typeof EVENTS)[number], (s: Station) => boole
   letters: (s) =>
     s.choices.letters !== 0 && s.diary.includes('slow') && s.trust < below(s) && crew(s).free >= 4,
   ministry: (s) =>
-    s.choices.ministry !== 0 && !season(s).winter && season(s).left > 60 && s.material < 110,
+    s.layer < 2 &&
+    s.choices.ministry !== 0 &&
+    !season(s).winter &&
+    season(s).left > 60 &&
+    s.material < 110,
   short: (s) => s.buildings.some((b) => b.type === 'generator' && b.built >= 1),
 };
 export type CardId =
@@ -114,7 +118,7 @@ const gain = (material: number, fuel: number) => (s: Station) => {
   s.material += material;
   s.fuel += fuel;
 };
-const rest = (people: number, seconds: number) => (s: Station) => {
+export const rest = (people: number, seconds: number) => (s: Station) => {
   // Výpadky sa sčítajú, nový nesmie skrátiť ten predošlý.
   const now = s.time < s.sick.until;
   s.sick = {

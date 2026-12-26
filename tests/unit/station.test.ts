@@ -47,6 +47,8 @@ import {
   nextFind,
   canShift,
   offerShift,
+  offerHands,
+  startHands,
   startShift,
   freight,
   output,
@@ -994,6 +996,30 @@ it('pred obvinením príde každý z podozrivých raz a o rodine mlčí len zrad
   expect(talks(s)).not.toContain('talkNina');
   s.choices.accuse = 3;
   expect(talks(s)).toEqual([]);
+});
+
+it('voľní ľudia pomôžu s vrtom len v poslednej vrstve a len z prebytku', () => {
+  const s = calm((x) => {
+    x.buildings.push({
+      id: 90,
+      type: 'drill',
+      x: 0,
+      z: 0,
+      built: 1,
+      wear: 0,
+      on: true,
+      upgrades: [],
+    });
+  });
+  Object.assign(s, { layer: 2, drilled: 0.7, time: 1200 });
+  s.gone = 0;
+  s.gone = crew(s).free - RULES.hands.free;
+  expect(crew(s).free).toBe(RULES.hands.free);
+  expect(offerHands({ ...s, layer: 1 })).toBe(false);
+  expect(offerHands({ ...s, gone: s.gone + 1 })).toBe(false);
+  expect(startHands(s)).toBe(true);
+  expect(crew(s).free).toBe(RULES.hands.free - RULES.hands.people);
+  expect(offerHands(s)).toBe(false);
 });
 
 it('vystrašená výprava a nedôvera sa hráčovi vysvetlia', () => {

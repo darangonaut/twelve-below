@@ -47,6 +47,7 @@ export function TrekSetup({ s, onStart, onClose }: SetupProps) {
   const [stove, setStove] = useState(false);
   const cost = TREK.fuel + (stove ? TREK.stove : 0);
   const heat = TREK.heat + (stove ? TREK.stoveHeat : 0) + (team.includes('nina') ? TREK.nurse : 0);
+  const spare = heat - 2 * depth(s, target);
   const pick = (one: Explorer) =>
     setTeam((now) =>
       now.includes(one) ? now.filter((other) => other !== one) : [...now.slice(-1), one],
@@ -94,9 +95,11 @@ export function TrekSetup({ s, onStart, onClose }: SetupProps) {
         ))}
       </div>
       <div className="go">
-        <p className={heat < 2 * depth(s, target) ? 'way lack' : 'way'}>
-          Cesta k cieľu a späť stojí aspoň {2 * depth(s, target)} tepla, máte {heat}.
-          {heat < 2 * depth(s, target) && ' Vezmite kachle, Ninu, alebo dúfajte v teplý výver.'}
+        <p className={spare < 0 ? 'way lack' : 'way'}>
+          Tam a späť aspoň {2 * depth(s, target)} tepla,{' '}
+          {spare < 0
+            ? `chýba ${-spare}. Pomôžu kachle alebo Nina.`
+            : `na závaly a pády ostáva ${spare}.`}
         </p>
         <button
           type="button"

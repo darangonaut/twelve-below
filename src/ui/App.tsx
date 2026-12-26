@@ -15,6 +15,8 @@ import {
   buildingAt,
   drillStop,
   offerShift,
+  offerHands,
+  startHands,
   startShift,
   openDoor,
   repairAll,
@@ -295,7 +297,11 @@ export function App() {
     !building &&
     !active &&
     !s.over &&
-    (s.doorUntil !== null || s.offer !== null || repairs.length > 1 || offerShift(s));
+    (s.doorUntil !== null ||
+      s.offer !== null ||
+      repairs.length > 1 ||
+      offerShift(s) ||
+      offerHands(s));
   const bill = repairs.reduce((sum, b) => sum + repairCost(s, b), 0);
 
   return (
@@ -590,6 +596,21 @@ export function App() {
                   >
                     Sme pripravení
                     <small>ísť po nich hneď</small>
+                  </button>
+                )}
+                {offerHands(s) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      startHands(s);
+                      refresh();
+                    }}
+                  >
+                    Poslať ľudí na vrt
+                    <small>
+                      {RULES.hands.people} voľných ľudí na {RULES.hands.seconds} sekúnd, vrt pôjde
+                      dvakrát rýchlejšie
+                    </small>
                   </button>
                 )}
                 {offerShift(s) && (

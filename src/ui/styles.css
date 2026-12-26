@@ -1377,3 +1377,18 @@ dialog .options,
     width: calc(100% - 282px);
   }
 }
+
+@media (max-width: 760px) {
+  .marker.room {
+    max-width: 112px;
+    font-size: 0.85rem;
+  }
+  .setup .way {
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+  .setup .go button {
+    min-height: 46px;
+    padding: 0.3rem 0.5rem;
+  }
+}
