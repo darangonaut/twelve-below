@@ -43,7 +43,7 @@ export const RULES = {
   /** O koľko viac energie žerie veliteľstvo a každá ubytovňa v prvej zime. */
   winterHeat: 3,
   /** O koľko energie viac berie veliteľstvo v každej ďalšej zime; teplý prameň pokryje len základ. */
-  winterGrowth: 3,
+  winterGrowth: 5,
   habitatHeat: 1,
   /** Pod touto teplotou ide práca na polovicu. */
   cold: 40,
