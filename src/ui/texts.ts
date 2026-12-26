@@ -599,7 +599,7 @@ export const CARDS: Record<CardId, CardText> = {
         label: 'Hľadať stopy',
         effect: 'generátory treba opraviť, na 40 sekúnd o 2 ľudí menej, nájdeme stopu',
       },
-      { label: 'Len to opraviť', effect: 'generátory treba opraviť' },
+      { label: 'Dať to do poriadku', effect: 'generátory treba opraviť' },
     ],
   },
   accuse: {
@@ -624,7 +624,8 @@ export const CARDS: Record<CardId, CardText> = {
       { label: 'Odpustiť', effect: (s) => `${traitor(s)} ostane a bude nám pomáhať` },
       {
         label: 'Poslať preč',
-        effect: '+30 materiálu z ukrytých zásob, natrvalo o človeka menej',
+        effect:
+          '+30 materiálu z ukrytých zásob, natrvalo o človeka menej, takže aj o posteľ pre výpravu',
       },
     ],
   },
@@ -641,7 +642,7 @@ export const CARDS: Record<CardId, CardText> = {
         effect: (s) =>
           less(
             (loss) =>
-              `+40 materiálu, ${s.exposed ? 'nemá nás kto prezradiť' : 'zradca nás môže prezradiť'}, ${loss}`,
+              `+40 materiálu, ${s.exposed ? 'ústav sa pravdu nedozvie' : 'zradca to môže ústavu prezradiť'}, ${loss}`,
           )(s),
       },
       {
@@ -761,7 +762,7 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Zaklopať späť',
         effect: (s) =>
-          `${['', 'uverí nám jeden človek', 'uveria nám dvaja ľudia', 'uveria nám traja ľudia', 'uveria nám štyria ľudia'][knockTrust(s)]}${s.perks.grudge ? ' (bolo by ich viac, keby sme neotvorili schránku)' : ''}, ale príde otras${s.choices.pod === 1 ? '; zavretú schránku už smieme otvoriť, +40 materiálu' : ''}`,
+          `${['', 'uverí nám ďalší človek', 'uveria nám ďalší dvaja ľudia', 'uveria nám ďalší traja ľudia', 'uveria nám ďalší štyria ľudia'][knockTrust(s)]}${s.perks.grudge ? ' (bolo by ich viac, keby sme neotvorili schránku)' : ''}, ale príde otras${s.choices.pod === 1 ? '; zavretú schránku už smieme otvoriť, +40 materiálu' : ''}`,
       },
       { label: 'Neodpovedať', effect: 'nič sa nezmení' },
     ],
@@ -810,7 +811,7 @@ export const CARDS: Record<CardId, CardText> = {
   stray: {
     title: (s) => `Zaspali v ľade: ${STRAYS[s.strays - 1]}`,
     text: (s) =>
-      `${STRAY_PLACES[s.strays - 1]} Chodba zamŕza, dlho otvorená neostane. Hore sa zobudia, až keď sa dvere zavrú, dovtedy potrebujú posteľ.`,
+      `${frozen(s) > 0 ? 'Eva sa s nikým nerozpráva, odkedy sme tých predošlých nechali v ľade. ' : ''}${STRAY_PLACES[s.strays - 1]} Chodba zamŕza, dlho otvorená neostane. Hore sa zobudia, až keď sa dvere zavrú, dovtedy potrebujú posteľ.`,
     options: [
       {
         label: 'Zostúpiť po nich',
@@ -978,6 +979,10 @@ const abandoned = (s: Station) => {
 
 function home(s: Station) {
   const { saved } = s;
+  // Koľkí prešli dverami; zvyšok zachránených spal už hore.
+  const door = saved - s.asleep;
+  const crew =
+    s.left.length === 0 && s.twelfth !== 'swapped' ? ' Naša posádka sa vrátila domov celá.' : '';
   if (saved === EXPEDITION)
     return {
       title: 'Všetci sú doma',
@@ -991,16 +996,25 @@ function home(s: Station) {
   if (saved >= 6)
     return {
       title: 'Väčšina je doma',
-      text: `Anton vyšiel prvý a Evu si pomýlil s jej babkou. ${s.twelfth === 'lost' ? 'Ostatní bežali za ním, ale dvere už nikto nedržal.' : saved === s.asleep + below(s) ? 'Za ním prišli všetci, čo sa k dverám dostali.' : `Ostatní sa vo dverách zastavili. ${s.asleep + s.trust > saved ? 'Videli, že pre všetkých nemáme kde ustlať, a pustili pred seba tých, čo mali silu.' : 'Neverili nám dosť, aby urobili posledný krok.'}`}`,
+      text:
+        door === 0
+          ? `Dverami nevyšiel nikto. Tí, čo spali hore, sa zobudili a Eva im musela povedať, že Anton ostal dole.${crew}`
+          : `Anton vyšiel prvý a Evu si pomýlil s jej babkou. ${s.twelfth === 'lost' ? 'Ostatní bežali za ním, ale dvere už nikto nedržal.' : saved === s.asleep + below(s) ? 'Za ním prišli všetci, čo sa k dverám dostali.' : `Ostatní sa vo dverách zastavili. ${s.asleep + s.trust > saved ? 'Videli, že pre všetkých nemáme kde ustlať, a pustili pred seba tých, čo mali silu.' : 'Neverili nám dosť, aby urobili posledný krok.'}`}`,
     };
   if (saved > 0)
     return {
       title: 'Vyšlo ich len pár',
-      text: 'Prebehli von tesne pred koncom a obzerali sa za tými, čo ostali.',
+      text: `${
+        door === 0
+          ? 'Dverami nevyšiel nikto. Tí, čo spali hore, sa zobudili a Eva im musela povedať, že Anton ostal dole.'
+          : door === 1
+            ? 'Dverami stihol prejsť len Anton. Evu si pomýlil s jej babkou a potom sa dlho díval späť, či nejde ešte niekto.'
+            : 'Anton prebehol dverami medzi poslednými. Evu si pomýlil s jej babkou a potom sa obzeral za tými, čo ostali.'
+      }${crew}`,
     };
   return {
     title: 'Z výpravy nevyšiel nikto',
-    text: 'Volali sme na nich, kým sa dvere nezavreli. Pozerali na nás ako na cudzích.',
+    text: `Volali sme na nich, kým sa dvere nezavreli. Pozerali na nás ako na cudzích. Eva Antonovi nestihla povedať, kto je.${crew}`,
   };
 }
 

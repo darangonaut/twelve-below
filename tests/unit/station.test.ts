@@ -948,3 +948,15 @@ it('hru zastaví najviac päť príhod a každá hra má iné', () => {
   for (const one of stops) expect(one.length).toBe(RULES.stops);
   expect(new Set(stops.map(String)).size).toBeGreaterThan(1);
 });
+
+it('záver povie, kto naozaj prešiel dverami', () => {
+  const text = (saved: number, asleep: number, strays: number) => {
+    const s = newStation(3);
+    Object.assign(s, { over: 'home', twelfth: 'lost', saved, asleep, strays });
+    return ending(s).text;
+  };
+  expect(text(1, 0, 3)).toContain('len Anton');
+  expect(text(6, 6, 3)).toContain('Dverami nevyšiel nikto');
+  expect(text(2, 2, 1)).toContain('Dverami nevyšiel nikto');
+  expect(text(8, 6, 3)).toContain('Anton vyšiel prvý');
+});

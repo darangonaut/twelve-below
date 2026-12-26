@@ -77,7 +77,7 @@ export function TrekSetup({ s, onStart, onClose }: SetupProps) {
           </button>
         ))}
       </div>
-      {evidence && <p className="trust">{evidence}</p>}
+      {evidence && <p className="trust">Predošlé zostupy. {evidence}</p>}
       <h3>Po čo idú?</h3>
       <div className="grid">
         {goals.map((one) => (
