@@ -294,6 +294,7 @@ export function App() {
   const quick =
     !building &&
     !active &&
+    !s.over &&
     (s.doorUntil !== null || s.offer !== null || repairs.length > 1 || offerShift(s));
   const bill = repairs.reduce((sum, b) => sum + repairCost(s, b), 0);
 

@@ -1365,3 +1365,14 @@ dialog .options,
     display: none;
   }
 }
+
+.setup .way {
+  margin: 0.8rem 0 0;
+}
+/* Panel budovy nesmie prekryť ľavý stĺpec s úlohou a denníkom. */
+@media (min-width: 1000px) {
+  footer > .detail {
+    align-self: flex-end;
+    width: calc(100% - 282px);
+  }
+}

@@ -140,10 +140,13 @@ export type Passage = 'calm' | 'rubble' | 'gaps';
 export const passage = (s: Station): Passage =>
   s.treks < 3 ? 'calm' : (['rubble', 'gaps', 'calm'] as const)[s.treks % 3]!;
 
+/** Koľko krokov je k cieľu. Každý ďalší zostup ide o kus ďalej, ľudia sú bližšie. */
+export const depth = (s: Station, target: Target) =>
+  1 + (target === 'people' ? 3 : Math.min(5, 3 + Math.floor(s.treks / 2)));
+
 /** Chodby: vchod vľavo, cieľ vpravo, medzi nimi stĺpce po troch miestnostiach. */
 function rooms(s: Station, target: Target): Room[] {
-  // Každý ďalší zostup ide o kus ďalej, ľudia sú bližšie.
-  const columns = target === 'people' ? 3 : Math.min(5, 3 + Math.floor(s.treks / 2));
+  const columns = depth(s, target) - 1;
   const kinds = (
     (target === 'people' && STRAY_KINDS[s.strays - 1]) ||
     LATE_KINDS[passage(s)]

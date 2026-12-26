@@ -8,6 +8,8 @@
 - Každý ďalší teplý vývar počas jedného zostupu zohreje o niečo menej.
 - Kto nesie človeka, neberie zásoby, a hra to už hovorí správne.
 - Kov zapojený v sieti môžeš odpojiť, keď zistíš, na čo je. Stojí to 4 energie.
+- Pred zostupom vidíš, koľko tepla najmenej stojí cesta k cieľu a späť.
+- Panel budovy už neprekrýva denník.
 - Záver „Zísť za nimi“ povie, čo bolo so spiacimi, s Adamom aj so stanicou.
 - Skôr sa dozvieš, čo treba na zaklinenie dverí, a sabotáž príde až tesne pred koncom.
 - Keď sa niekam nedá stavať, hra po kliknutí povie prečo.

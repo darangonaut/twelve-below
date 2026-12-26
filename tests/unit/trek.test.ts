@@ -5,6 +5,7 @@ import {
   stockLeft,
   passage,
   warmth,
+  depth,
   available,
   pathHome,
   closeTrek,
@@ -201,4 +202,16 @@ it('každý ďalší vývar zohreje menej a neskoré chodby sa striedajú', () =
     'gaps',
     'calm',
   ]);
+});
+
+it('ohlásená cesta k cieľu sedí s tým, čo naozaj čaká', () => {
+  s.fuel = 1000;
+  for (const treks of [0, 2, 4, 9]) {
+    Object.assign(s, { treks, trek: null, restUntil: {} });
+    const steps = depth(s, 'spring');
+    go(['eva', 'nina']);
+    for (const room of s.trek!.rooms) room.visited = true;
+    s.trek!.at = s.trek!.rooms.length - 1;
+    expect(pathHome(s.trek!)).toHaveLength(steps);
+  }
 });

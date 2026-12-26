@@ -416,6 +416,9 @@ test('budova sa vylepší jedným z dvoch spôsobov', async ({ page }) => {
   await page.mouse.click(width / 2, height / 2 - 60);
   await expect(page.getByRole('group', { name: /Vylepšenie/ }).getByRole('button')).toHaveCount(2);
   await page.screenshot({ path: 'test-results/vylepsenie.png' });
+  const side = await page.locator('button.diary').boundingBox();
+  const panel = await page.locator('footer .detail').boundingBox();
+  expect(side!.x + side!.width).toBeLessThanOrEqual(panel!.x);
   await button(page, /Lôžka navyše/).click();
   await expect(page.getByRole('group', { name: /Vylepšenie/ })).toHaveCount(0);
   await expect(page.locator('.stat').nth(3)).toContainText('/14');
