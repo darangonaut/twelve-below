@@ -343,7 +343,7 @@ export const NOTES: Record<NoteId, { title: string; text: Text }> = {
   },
   list: {
     title: 'Zoznam mien',
-    text: 'V otvore, ktorý sme vytavili do kovu, bola plechovka s papierom. Jedenásť mien, pri každom jedlo na tri dni, a dole vetička: „Keby nás niekto hľadal, nevŕtajte naplno. Všetko sa tu trasie.“ Odteraz ich každý otras pri vŕtaní naplno vystraší.',
+    text: 'V otvore bola plechovka s papierom. Jedenásť mien, jedlo na tri dni a dole veta: „Nevŕtajte naplno, všetko sa tu trasie.“ Odteraz ich každý otras pri vŕtaní naplno vystraší.',
   },
   photo: {
     title: 'Kamera ich vidí',
@@ -676,7 +676,7 @@ export const CARDS: Record<CardId, CardText> = {
   whom: {
     title: 'Komu veriť?',
     text: (s) =>
-      `Irena píše: „Je tu cudzí muž. Zavrel nás tu, nepočúvajte ho.“ O minútu príde druhá správa: „Volám sa Adam. Poslali ma tie dvere zavrieť, ale boli za nimi ľudia. Držím ich otvorené.“${s.exposed ? ` To meno už poznáme od niekoho iného.` : ''}`,
+      `Irena píše: „Je tu cudzí muž. Zavrel nás tu, nepočúvajte ho.“ Potom príde druhá správa: „Som Adam. Mal som tie dvere zavrieť, ale boli za nimi ľudia. Držím ich.“${s.exposed ? ` To meno už poznáme od niekoho iného.` : ''}`,
     options: [
       {
         label: 'Veriť Irene',
@@ -810,7 +810,7 @@ export const CARDS: Record<CardId, CardText> = {
   stray: {
     title: (s) => `Zaspali v ľade: ${STRAYS[s.strays - 1]}`,
     text: (s) =>
-      `${frozen(s) > 0 ? 'Eva sa s nikým nerozpráva, odkedy sme tých predošlých nechali v ľade. ' : ''}${STRAY_PLACES[s.strays - 1]} Chodba zamŕza, dlho otvorená neostane. Hore sa zobudia, až keď sa dvere zavrú, dovtedy potrebujú posteľ.`,
+      `${frozen(s) > 0 ? 'Eva sa s nikým nerozpráva, odkedy sme tých predošlých nechali v ľade. ' : ''}${STRAY_PLACES[s.strays - 1]} Chodba zamŕza. Hore budú spať až do konca a potrebujú posteľ.`,
     options: [
       {
         label: 'Zostúpiť po nich',
@@ -1048,8 +1048,13 @@ const rescued = (s: Station) =>
 const short = (s: Station) => Math.max(0, s.trust - places(s));
 export const trustShort = (s: Station) =>
   `Teraz zachránime ${rescued(s)} z ${EXPEDITION}${doorless(s) ? ', dvere nemá kto podržať' : short(s) > 0 ? `, chýbajú postele: ${short(s)}` : s.trust < below(s) ? ', ostatní nám neveria' : frozen(s) > 0 ? ', ostatní ostali v ľade' : ''}`;
-export const trustText = (s: Station) =>
-  `${s.asleep > 0 ? `Hore ${s.asleep === 2 ? 'spia dvaja' : s.asleep === 4 ? 'spia štyria' : `spí ${s.asleep} ľudí`}, pri dverách je ${below(s)}. ` : ''}${believe(s.trust)} nám ${s.trust} z ${below(s)}, ${places(s) >= below(s) ? 'posteľ máme pre každého' : `postele máme pre ${places(s)}`}`;
+export const trustText = (s: Station) => {
+  const beds =
+    places(s) >= below(s) ? 'posteľ máme pre každého' : `postele máme ešte pre ${places(s)}`;
+  if (s.asleep === 0) return `${believe(s.trust)} nám ${s.trust} z ${below(s)}, ${beds}`;
+  // Dve čísla s rôznym základom mýlili, preto najprv súčet a potom z čoho je.
+  return `Teraz zachránime ${rescued(s)} z ${EXPEDITION}: ${s.asleep} už spia hore, dole nám ${believe(s.trust).toLowerCase()} ${s.trust} z ${below(s)}; ${beds}`;
+};
 /** Dvaja až štyria „veria“, ostatné počty „verí“. */
 const believe = (n: number) => (n > 1 && n < 5 ? 'Veria' : 'Verí');
 

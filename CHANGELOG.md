@@ -8,6 +8,7 @@
 - Každý ďalší teplý vývar počas jedného zostupu zohreje o niečo menej.
 - Kto nesie človeka, neberie zásoby, a hra to už hovorí správne.
 - Kov zapojený v sieti môžeš odpojiť, keď zistíš, na čo je. Stojí to 4 energie.
+- Kratšie texty v závere a jeden zrozumiteľný súčet, koľkých zachránime.
 - Spiace dvojice sú dve namiesto troch a každá je celkom iná: jedna za závalmi, druhá pod praskajúcim stropom.
 - Pri otvorených dverách môžeš povedať, že ste pripravení, a nečakať na koniec odpočtu. Odpočet už nič neprekryje.
 - Zbúranie budovy treba potvrdiť.
