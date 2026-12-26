@@ -117,6 +117,7 @@ test('zradcu odhalia dve stopy', async ({ page }) => {
 
 test('postaví vysielač a pošle vozidlo za signálom', async ({ page }) => {
   await resume(page, (s) => (s.scan = 0.97));
+  await expect(page.locator('.build [aria-current]')).toContainText('Vysielač');
   await page.screenshot({ path: 'test-results/start.png' });
   await button(page, /Vysielač/).click();
   const { width, height } = page.viewportSize()!;
@@ -466,7 +467,8 @@ for (const [name, width, height] of [
     await resume(page, grown);
     await page.waitForTimeout(800);
     await page.screenshot({ path: `test-results/${name}.png` });
-    await expect(button(page, /Vysielač/)).toBeInViewport();
+    // Lišta sa posunie na budovu, ktorú žiada úloha.
+    await expect(page.locator('.build [aria-current]')).toBeInViewport();
     if (width < 760) {
       // Rozbalený vrtuľník a úloha, potom pokazené budovy.
       await button(page, /^Vrtuľník/).click();
@@ -678,4 +680,47 @@ test.describe('nový hráč z cudziny', () => {
     await expect(button(page, /Nová hra/)).toBeVisible();
     await expect(button(page, /Pokračovať/)).toHaveCount(0);
   });
+});
+
+test('nová hra sa najprv opýta, či zmazať rozohranú', async ({ page }) => {
+  await resume(page, (s) => (s.material = 137));
+  await button(page, /Úvod a pomoc/).click();
+  const material = () =>
+    page.evaluate(() => Math.floor(JSON.parse(localStorage.getItem('90-south.stanica')!).material));
+  await button(page, /Nová hra/).click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'test-results/nova-hra.png' });
+  await button(page, /Nechať rozohranú/).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await material()).toBe(137);
+  await button(page, /Nová hra/).click();
+  await button(page, /Zmazať a začať novú/).click();
+  await expect(page.getByRole('heading', { name: 'Postav vysielač' })).toBeVisible();
+  expect(await material()).not.toBe(137);
+});
+
+test('karta budovy z úlohy svieti a na telefóne sa sama ukáže', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 720 });
+  await resume(page, (s) => {
+    grown(s);
+    // Úloha žiada vrtnú vežu a tá je v lište predposledná.
+    s.fuel = 200;
+  });
+  const wanted = page.locator('.build [aria-current]');
+  await expect(wanted).toHaveCount(1);
+  await expect(wanted).toContainText('Vrtná veža');
+  await expect(wanted).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: 'test-results/karta-z-ulohy.png' });
+  await wanted.click();
+  await expect(wanted).toHaveCount(0);
+});
+
+test('bez 3D grafiky hra povie, čo s tým', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto('/');
+  await expect(page.getByText('Prehliadač nevie zobraziť 3D grafiku.')).toBeVisible();
+  await expect(button(page, /Skúsiť znova/)).toBeVisible();
+  await page.screenshot({ path: 'test-results/bez-grafiky.png' });
 });

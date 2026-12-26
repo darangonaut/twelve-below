@@ -85,6 +85,10 @@ const unfinished = () => {
   return s !== null && s.over === null;
 };
 
+/** Na telefóne sa lišta posúva a karta z úlohy by mohla ostať mimo obrazovky. */
+const reveal = (card: HTMLElement | null) =>
+  card?.scrollIntoView({ block: 'nearest', inline: 'center' });
+
 const fresh = () => newStation(crypto.getRandomValues(new Uint32Array(1))[0]!);
 const loadOnce = { station: null as Station | null };
 const first = () => (loadOnce.station ??= load() ?? fresh());
@@ -552,11 +556,15 @@ export function App() {
                 {BUILDABLE.map((type) => {
                   const { cost, staff, power: watts } = SPECS[type];
                   const locked = !unlocked(s, type);
+                  // Kým stanici niečo hrozí, prednosť má varovanie.
+                  const wanted = !danger && !active && now.build === type;
                   return (
                     <button
                       key={type}
                       type="button"
                       title={BUILDINGS[type].text}
+                      ref={wanted ? reveal : undefined}
+                      aria-current={wanted ? 'step' : undefined}
                       aria-pressed={active === type}
                       disabled={
                         locked || (active !== type && (s.material < cost || !hasStaff(s, staff)))

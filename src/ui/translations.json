@@ -1976,5 +1976,21 @@
   " Na klin do dverí treba {0} materiálu, máme {1}.": [
     " Na klín do dveří je třeba {0} materiálu, máme {1}.",
     " The door wedge takes {0} material, we have {1}."
-  ]
+  ],
+  "Prehliadač nevie zobraziť 3D grafiku.": [
+    "Prohlížeč neumí zobrazit 3D grafiku.",
+    "Your browser can't show 3D graphics."
+  ],
+  "Hra potrebuje WebGL 2 a ten je vypnutý alebo ho tento prehliadač nepodporuje. Zapni v jeho nastaveniach hardvérovú akceleráciu a reštartuj ho. Ak to nepomôže, aktualizuj ho alebo skús iný.": [
+    "Hra potřebuje WebGL 2 a ten je vypnutý, nebo ho tento prohlížeč nepodporuje. Zapni v jeho nastavení hardwarovou akceleraci a restartuj ho. Když to nepomůže, aktualizuj ho nebo zkus jiný.",
+    "The game needs WebGL 2, which is turned off or not supported in this browser. Turn on hardware acceleration in the browser settings and restart it. If that doesn't help, update the browser or try another one."
+  ],
+  "Skúsiť znova": ["Zkusit znovu", "Try again"],
+  "Začať novú hru?": ["Začít novou hru?", "Start a new game?"],
+  "Rozohraná stanica sa zmaže a späť sa to vrátiť nedá.": [
+    "Rozehraná stanice se smaže a zpátky to vrátit nejde.",
+    "Your current station will be deleted. This can't be undone."
+  ],
+  "Nechať rozohranú": ["Nechat rozehranou", "Keep my station"],
+  "Zmazať a začať novú": ["Smazat a začít novou", "Delete it and start over"]
 }

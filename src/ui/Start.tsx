@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { BuildingType } from '@/game/data';
+import { Dialog } from './Dialog';
 import { News } from './News';
 import { LANGUAGES, language, setLanguage, t, type Language } from './lang';
 
@@ -36,6 +37,7 @@ interface StartProps {
 
 export function Start({ images, saved, onContinue, onNew }: StartProps) {
   const [news, setNews] = useState(false);
+  const [sure, setSure] = useState(false);
   return (
     <main className="start">
       <div className="pitch">
@@ -66,7 +68,11 @@ export function Start({ images, saved, onContinue, onNew }: StartProps) {
               {t`Pokračovať`}
             </button>
           )}
-          <button type="button" className={saved ? '' : 'main'} onClick={onNew}>
+          <button
+            type="button"
+            className={saved ? '' : 'main'}
+            onClick={() => (saved ? setSure(true) : onNew())}
+          >
             {t`Nová hra`}
             {saved && <small>{t`rozohraná sa zmaže`}</small>}
           </button>
@@ -87,6 +93,20 @@ export function Start({ images, saved, onContinue, onNew }: StartProps) {
           {t`Mapu posúvaš ťahaním a približuješ kolieskom alebo dvoma prstami. Pauza je hore, na klávesnici medzerník. Hra trvá asi pol hodiny a ukladá sa sama.`}
         </p>
       </section>
+      {sure && (
+        <Dialog label={t`Začať novú hru?`} onEscape={() => setSure(false)}>
+          <h2>{t`Začať novú hru?`}</h2>
+          <p>{t`Rozohraná stanica sa zmaže a späť sa to vrátiť nedá.`}</p>
+          <div className="options">
+            <button type="button" className="main" onClick={() => setSure(false)}>
+              {t`Nechať rozohranú`}
+            </button>
+            <button type="button" onClick={onNew}>
+              {t`Zmazať a začať novú`}
+            </button>
+          </div>
+        </Dialog>
+      )}
       {news && <News onClose={() => setNews(false)} />}
     </main>
   );

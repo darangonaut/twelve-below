@@ -272,6 +272,20 @@ footer {
   background: #2a66b8;
   box-shadow: inset 0 0 0 3px var(--yellow);
 }
+.build [aria-current='step'] {
+  box-shadow: inset 0 0 0 3px var(--yellow);
+  animation: wanted 1.6s ease-in-out infinite;
+}
+@keyframes wanted {
+  50% {
+    box-shadow: inset 0 0 0 3px rgb(255 216 74 / 0.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .build [aria-current='step'] {
+    animation: none;
+  }
+}
 .hint {
   padding: 0.5rem 1rem;
 }
@@ -646,6 +660,10 @@ dd {
   gap: 2rem;
   padding: 2rem clamp(1.2rem, 5vw, 5rem);
   background: linear-gradient(90deg, rgb(15 38 72 / 0.95) 36%, rgb(15 38 72 / 0.2) 66%);
+}
+/* Pod textom nie je mapa, len prázdne plátno. */
+.start.broken {
+  background: rgb(15 38 72);
 }
 .languages {
   display: flex;

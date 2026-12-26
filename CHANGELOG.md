@@ -1,5 +1,11 @@
 # Novinky
 
+## 26. december 2026: Prvé kroky
+
+- Budova, ktorú žiada úloha, v spodnej lište svieti žltým okrajom.
+- Nová hra sa najprv opýta, či naozaj chceš zmazať rozohranú stanicu.
+- Keď prehliadač nevie zobraziť 3D grafiku, hra povie prečo a čo s tým. Predtým ostala prázdna obrazovka.
+
 ## 26. december 2026: Twelve Below
 
 - Hra sa odteraz volá Twelve Below. Predtým to bol Dvanásty.

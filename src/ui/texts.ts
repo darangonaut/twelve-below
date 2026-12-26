@@ -1249,6 +1249,8 @@ export interface Task {
   urgent?: boolean;
   /** Budova, ktorej sa to týka. */
   building?: Station['buildings'][number];
+  /** Budova, ktorú úloha žiada postaviť. */
+  build?: BuildingType;
 }
 
 /** Koľko energie chýba. */
@@ -1410,7 +1412,7 @@ function current(s: Station): Task {
         progress: habitat?.built,
       };
     }
-    return { title, text };
+    return { title, text, build: type };
   };
 
   if (solved(s)) return { title: t`Našli sme to`, text: t`Vrt je hotový.` };
