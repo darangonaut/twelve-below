@@ -54,6 +54,7 @@ export function TrekSetup({ s, onStart, onClose }: SetupProps) {
   return (
     <Dialog label="Zostup pod ľad" className="setup" onEscape={onClose}>
       <h2>Zostup pod ľad</h2>
+      {target !== 'people' && <p>{PASSAGES[passage(s)]}</p>}
       <h3>Kto pôjde? Vyber dvoch.</h3>
       <div className="grid">
         {EXPLORERS.map((one) => (
@@ -91,7 +92,6 @@ export function TrekSetup({ s, onStart, onClose }: SetupProps) {
           </button>
         ))}
       </div>
-      {target !== 'people' && <p>{PASSAGES[passage(s)]}</p>}
       <div className="go">
         <button
           type="button"
@@ -137,6 +137,14 @@ export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
   const back = wayBack(t);
   const [homeward] = pathHome(t);
   const short = shortcut(t);
+  // Výťah zostup ukončí; kto má ešte teplo a nemá cieľ, musí to potvrdiť druhým kliknutím.
+  const [leaving, setLeaving] = useState<number | null>(null);
+  const early = !t.hasRelic && t.heat > 3;
+  const go = (id: number) => {
+    if (id === 0 && early && leaving !== t.at) return setLeaving(t.at);
+    setLeaving(null);
+    onStep(id);
+  };
   const marker = (id: number) => (element: HTMLElement | null) => {
     const key = `room-${id}`;
     if (!element) return void world?.markers.delete(key);
@@ -158,9 +166,9 @@ export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
             <button
               key={id}
               type="button"
-              className={room.visited ? 'marker room known' : 'marker room'}
+              className={room.visited && id !== 0 ? 'marker room known' : 'marker room'}
               ref={marker(id)}
-              onClick={() => onStep(id)}
+              onClick={() => go(id)}
             >
               {room.kind === 'relic' && !room.visited
                 ? RELICS[t.target].name
@@ -168,10 +176,14 @@ export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
                   ? id === homeward
                     ? 'Späť'
                     : 'Tu sme boli'
-                  : ROOMS[room.kind].name}
+                  : id === 0 && early && leaving === t.at
+                    ? 'Naozaj skončiť?'
+                    : ROOMS[room.kind].name}
               <small>
                 −{cost} teplo
-                {!room.visited && roomHint(t, room.kind) && `, ${roomHint(t, room.kind)}`}
+                {(!room.visited || id === 0) &&
+                  roomHint(t, room.kind) &&
+                  `, ${roomHint(t, room.kind)}`}
               </small>
             </button>
           );

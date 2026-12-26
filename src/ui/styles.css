@@ -960,9 +960,48 @@ dialog.news {
   aside > button:only-of-type {
     grid-column: 1 / -1;
   }
+  /* Na telefóne musí ostať miesto pre mapu: teplo do jedného riadku, správy tesne pod ním. */
   aside.trek {
     max-height: none;
-    gap: 5px;
+    gap: 0;
+  }
+  aside.trek > section {
+    padding: 0.35rem 0.8rem;
+    border-radius: 0;
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+  aside.trek > section:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.7rem;
+    padding-top: 0.5rem;
+    border-radius: 8px 8px 0 0;
+  }
+  aside.trek > section:last-child {
+    padding-bottom: 0.5rem;
+    border-radius: 0 0 8px 8px;
+  }
+  aside.trek > section > small,
+  aside.trek > section > p,
+  aside.trek > section > button {
+    flex: 1 0 100%;
+    margin: 0;
+  }
+  aside.trek h2 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  aside.trek .pips {
+    margin: 0;
+  }
+  aside.trek > section > button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.95rem;
   }
   .detail button {
     padding: 0.4rem 0.7rem;

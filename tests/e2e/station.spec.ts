@@ -322,8 +322,15 @@ test('zostup pod ľad od výberu dvojice po návrat', async ({ page }) => {
     await page.screenshot({ path: 'test-results/zostup-mobil.png' });
     const rooms = page.locator('.marker.room');
     for (const room of await rooms.all()) await room.click({ trial: true });
-    if (i < 2) await page.locator('.marker.room:not(.known)').first().click();
+    if (i < 2)
+      await page
+        .locator('.marker.room:not(.known)')
+        .filter({ hasNotText: 'Výťah' })
+        .first()
+        .click();
   }
+  const panel = await page.locator('aside.trek').boundingBox();
+  expect(panel!.height).toBeLessThan(200);
   await page.setViewportSize({ width: 1280, height: 720 });
   await button(page, /Ukončiť zostup/).click();
   await expect(page.getByRole('heading', { name: 'Sú späť' })).toBeVisible();
@@ -363,6 +370,11 @@ test('najdlhšia jaskyňa sa zmestí vedľa panelov a dá sa klikať aj na miest
   await expect
     .poll(async () => (await button(page, /Výťah hore/).boundingBox())!.x)
     .toBeGreaterThan(300);
+  // Jedno kliknutie na výťah zostup neukončí.
+  await button(page, /Výťah hore/).click();
+  await expect(page.getByRole('heading', { name: 'Sú späť' })).toBeHidden();
+  await button(page, /Naozaj skončiť/).click();
+  await expect(page.getByRole('heading', { name: 'Sú späť' })).toBeVisible();
 });
 
 test('spiaca dvojica sa dá zachrániť zostupom', async ({ page }) => {

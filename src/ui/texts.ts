@@ -223,20 +223,28 @@ export const NEWS: Record<TrekNews, (t: Trek) => string> = {
   rope: () => `Lano za nimi je prerezané. Museli liezť po ľade: −${TREK.rope} teplo.`,
 };
 /** Čo o zradcovi hovoria zostupy. */
-export const evidenceText = (s: Station) =>
-  s.exposed
-    ? ''
-    : [
-        ...new Set(
-          s.evidence.map(
-            ({ team, cut }) =>
-              `${team
-                .map((one) => EXPLORER[one].name)
-                .sort()
-                .join(' a ')}: ${cut ? 'niekto prerezal lano' : 'lano ostalo celé'}.`,
+export const evidenceText = (s: Station) => {
+  if (s.exposed) return '';
+  const pairs = (cut: boolean) =>
+    [
+      ...new Set(
+        s.evidence
+          .filter((one) => one.cut === cut)
+          .map(({ team }) =>
+            team
+              .map((one) => EXPLORER[one].name)
+              .sort()
+              .join(' a '),
           ),
-        ),
-      ].join('\n');
+      ),
+    ].join(', ');
+  return [
+    pairs(true) && `Prerezané lano: ${pairs(true)}.`,
+    pairs(false) && `Lano celé: ${pairs(false)}. Zradca však neškodí zakaždým.`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+};
 
 /** Čo stojí tvrdá voľba; sedí s `harden` v cards.ts. */
 const less = (rest: (loss: string) => string) => (s: Station) =>

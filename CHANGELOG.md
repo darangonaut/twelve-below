@@ -8,6 +8,9 @@
 - Každý ďalší teplý vývar počas jedného zostupu zohreje o niečo menej.
 - Kto nesie človeka, neberie zásoby, a hra to už hovorí správne.
 - Kov zapojený v sieti môžeš odpojiť, keď zistíš, na čo je. Stojí to 4 energie.
+- Zostup na telefóne má menší panel a viac miesta pre mapu.
+- Výťah počas zostupu treba potvrdiť, ak ešte nemáš cieľ a teplo ti ostáva.
+- Záznam o prerezaných lanách je kratší a prehľadnejší.
 - V poslednej kapitole môžeš na vrt za 40 materiálu poslať druhú zmenu. Čakanie na ďalší nález sa skráti.
 - Dvojica, ktorú necháš v ľade, na konci naozaj chýba. Doteraz sa vedela zarátať medzi zachránených.
 - Predpoveď záchrany ráta aj s tým, či má dvere kto podržať.
