@@ -1,8 +1,11 @@
-import { ending, threat } from '@/ui/texts';
+import { ending, threat, trustShort } from '@/ui/texts';
 import { describe, expect, it } from 'vitest';
 import {
   CARDS,
   affordable,
+  doorless,
+  gainTrust,
+  below,
   decide,
   OFFERS,
   openOffer,
@@ -860,4 +863,38 @@ describe('poplach pri mrznutí', () => {
     decide(s, 0);
     expect([s.fuel, s.warmth]).toEqual([10, before + 40]);
   });
+});
+
+it('kov zo siete sa dá odpojiť a predpoveď záchrany vie, či má dvere kto podržať', () => {
+  const s = newStation(3);
+  Object.assign(s, { trust: 6, cards: ['hinge'] });
+  s.perks.shard = true;
+  decide(s, 0);
+  expect(doorless(s)).toBe(true);
+  expect(trustShort(s)).toContain('Teraz zachránime 3 z 11, dvere nemá kto podržať');
+  s.cards = ['hinge'];
+  const before = power(s).made;
+  expect(decide(s, 1)).toBe(true);
+  expect([doorless(s), power(s).made]).toEqual([false, before - 4]);
+  // Kto kov nezapojil, nemá čo odpájať.
+  s.cards = ['hinge'];
+  expect(decide(s, 1)).toBe(false);
+});
+
+it('dvojica ponechaná v ľade sa už nedá zarátať medzi zachránených', () => {
+  const s = newStation(3);
+  Object.assign(s, { trust: 11, strays: 1, cards: ['stray'] });
+  expect(below(s)).toBe(11);
+  decide(s, 2);
+  expect([below(s), s.trust]).toEqual([9, 9]);
+  gainTrust(s, 5);
+  expect(s.trust).toBe(9);
+  // Druhú dvojicu ešte možno zachrániť, kým beží čas.
+  Object.assign(s, { strays: 2, cards: ['stray'] });
+  decide(s, 0);
+  expect(below(s)).toBe(9);
+  s.cards = ['late'];
+  s.strayUntil = null;
+  decide(s, 0);
+  expect([below(s), s.trust]).toEqual([7, 7]);
 });

@@ -53,7 +53,7 @@ export const FITS: Partial<Record<(typeof EVENTS)[number], (s: Station) => boole
   voice: (s) => s.material < 110,
   tanker: (s) => s.fuel < 110,
   pilot: (s) => s.material < 110 || s.fuel < 110,
-  choir: (s) => s.diary.includes('knock') && s.trust < EXPEDITION - s.asleep,
+  choir: (s) => s.diary.includes('knock') && s.trust < below(s),
   silent: (s) => s.diary.includes('knock') && s.trust > 0,
   leak: (s) => s.fuel > 80,
   penguin: (s) =>
@@ -106,11 +106,19 @@ const rest = (people: number, seconds: number) => (s: Station) => {
   };
 };
 
+/** Koľkí ostali spať v bočných chodbách, lebo sme po nich nešli alebo prišli neskoro. Von sa už nedostanú. */
+export const frozen = (s: Station) => {
+  const waiting = s.strayUntil !== null || s.cards.includes('stray') ? 1 : 0;
+  return Math.max(0, (s.strays - waiting) * RULES.strayPair - s.asleep);
+};
+/** Koľkí sú ešte dole pri dverách a môžu vyjsť. */
+export const below = (s: Station) => EXPEDITION - s.asleep - frozen(s);
+
 /** Koľko ľudí z výpravy nám verí. Na konci vyjdú von len oni. */
 export function gainTrust(s: Station, people: number) {
   // Komu už veria všetci, tomu výprava pomáha: ohlási ďalší otras.
-  if (people > 0 && s.trust >= EXPEDITION - s.asleep) s.calm++;
-  s.trust = Math.max(0, Math.min(EXPEDITION - s.asleep, s.trust + people));
+  if (people > 0 && s.trust >= below(s)) s.calm++;
+  s.trust = Math.max(0, Math.min(below(s), s.trust + people));
 }
 /** Privezie na stanicu ďalšiu spiacu dvojicu; dole ostane o to menej ľudí, ktorí nám môžu veriť. */
 export function bringUp(s: Station) {
@@ -120,6 +128,11 @@ export function bringUp(s: Station) {
 }
 /** Tvrdá voľba niečo stojí vždy: keď nám dole už nikto neverí, ozve sa vlastná posádka. */
 const harden = (s: Station) => (s.trust > 0 ? gainTrust(s, -1) : rest(1, 40)(s));
+/** Dvojica ostane v ľade: o dvoch menej môže vyjsť a ostatní to vidia. */
+const leave = (s: Station) => {
+  harden(s);
+  gainTrust(s, 0);
+};
 const trust = (people: number) => (s: Station) => gainTrust(s, people);
 
 const broken = (s: Station, ...types: Station['buildings'][number]['type'][]) => {
@@ -149,14 +162,19 @@ const accuse = (index: number) => (s: Station) => {
 /** Chorý sa vyspí doma, posteľ nikomu nezoberie. */
 const sick = (s: Station) => (s.time < s.sick.until ? s.sick.people : 0);
 /** Pre koľkých z výpravy máme na stanici miesto: toľko, koľko ľudí má posádka navyše. */
-export const places = (s: Station) =>
-  Math.max(0, Math.min(EXPEDITION - s.asleep, crew(s).free + sick(s)));
+export const places = (s: Station) => Math.max(0, Math.min(below(s), crew(s).free + sick(s)));
 /** Koniec záchrany: koľkí vyšli a čo sa stalo s dvanástym. */
 const rescue = (saved: (s: Station) => number, twelfth: Station['twelfth']) => (s: Station) => {
   s.saved = s.asleep + Math.min(saved(s), places(s));
   s.twelfth = twelfth;
   s.over = 'home';
 };
+
+/** Vieme, že dvere treba podržať, a nemáme čím ani kým. */
+export const doorless = (s: Station) =>
+  s.choices.hinge !== undefined && s.perks.shard && !s.perks.ally && !s.perks.adam;
+/** Koľkí vo výprave uveria, keď im odklopeme. */
+export const knockTrust = (s: Station) => (s.perks.eva ? 4 : 2) - (s.perks.grudge ? 1 : 0);
 
 /** `material` a `fuel` sú cena voľby. Každá karta má aspoň jednu voľbu zadarmo. */
 export const CARDS: Record<CardId, Option[]> = {
@@ -265,7 +283,11 @@ export const CARDS: Record<CardId, Option[]> = {
       },
     },
   ],
-  hinge: [{}],
+  hinge: [
+    {},
+    // Kto kov zapojil do siete, môže si to ešte rozmyslieť, no príde o energiu.
+    { hidden: true, need: (s) => s.perks.shard, apply: (s) => void (s.perks.shard = false) },
+  ],
   hold: [
     { material: RULES.wedge, need: (s) => !s.perks.shard, apply: rescue((s) => s.trust, 'out') },
     { need: (s) => s.perks.ally, apply: rescue((s) => s.trust, 'swapped') },
@@ -278,7 +300,7 @@ export const CARDS: Record<CardId, Option[]> = {
   knock: [
     {
       apply: (s) => {
-        gainTrust(s, (s.perks.eva ? 4 : 2) - (s.perks.grudge ? 1 : 0));
+        gainTrust(s, knockTrust(s));
         // „Neotvárať, kým nezaklopeme“: kto schránku nechal zavretú, teraz sa dočkal.
         if (s.choices.pod === 1) s.material += 40;
         s.tremors++;
@@ -325,9 +347,9 @@ export const CARDS: Record<CardId, Option[]> = {
   stray: [
     { apply: (s) => void (s.strayUntil = s.time + RULES.strayTime) },
     { material: 60, fuel: 40, apply: bringUp },
-    { apply: harden },
+    { apply: leave },
   ],
-  late: [{ apply: harden }],
+  late: [{ apply: leave }],
   freeze: [
     { fuel: 40, apply: (s) => void (s.warmth = Math.min(100, s.warmth + 40)) },
     { apply: saveEnergy },

@@ -1,5 +1,5 @@
 import { clues } from '@/game/station';
-import { places } from '@/game/cards';
+import { below, doorless, frozen, knockTrust, places } from '@/game/cards';
 import {
   TREK,
   type Explorer,
@@ -250,7 +250,7 @@ const more =
   (rest: (gain: string) => string, gain = 'uverí nám ďalší človek') =>
   (s: Station) =>
     rest(
-      s.trust >= EXPEDITION - s.asleep
+      s.trust >= below(s)
         ? 'dole nám už veria všetci a ohlásia nám ďalší otras, bude slabší'
         : gain,
     );
@@ -451,7 +451,7 @@ export const CARDS: Record<CardId, CardText> = {
   hollow: {
     title: 'Pod kovom je dutina',
     text: (s) =>
-      `Kamera zišla do tmy a hlboko pod ňou svietia malé svetlá, je ich ${EXPEDITION - s.asleep}. Strop nad dutinou praská. Posledná vrstva bude najhoršia.`,
+      `Kamera zišla do tmy a hlboko pod ňou svietia malé svetlá, je ich ${below(s)}. Strop nad dutinou praská. Posledná vrstva bude najhoršia.`,
     options: [
       { label: 'Spevniť strop', effect: '−40 materiálu, otrasy ostanú rovnaké' },
       { label: 'Vŕtať hneď ďalej', effect: 'otrasy v poslednej vrstve budú o 40 % silnejšie' },
@@ -672,7 +672,7 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Veriť Irene',
         effect: (s) =>
-          `${s.trust < EXPEDITION - s.asleep ? 'z výpravy nám uverí ďalší človek' : 'výprava nám ohlási ďalší otras, bude slabší'}, Adam nám prestane odpovedať`,
+          `${s.trust < below(s) ? 'z výpravy nám uverí ďalší človek' : 'výprava nám ohlási ďalší otras, bude slabší'}, Adam nám prestane odpovedať`,
       },
       { label: 'Veriť Adamovi', effect: less((loss) => `${loss}, Adam bude pri dverách`) },
     ],
@@ -682,11 +682,15 @@ export const CARDS: Record<CardId, CardText> = {
     text: 'Teraz je to jasné. Dvere sa od roku 1958 kúsok po kúsku zatvárajú. Dvanásty muž sa do nich oprel ramenom a drží ich. Keď pustí, zavrú sa. V závese chýba kus kovu, asi taký veľký ako ten, čo sme našli na začiatku.',
     options: [
       {
-        label: 'Rozumieme',
+        label: (s) => (s.perks.shard ? 'Nechať ho v sieti' : 'Rozumieme'),
         effect: (s) =>
           s.perks.shard
-            ? 'ten kus je však zapojený v našej sieti'
+            ? `energia ostane, ale dvere bude musieť podržať niekto iný${s.perks.ally || s.perks.adam ? '' : ' a zatiaľ nemáme koho'}`
             : `ten kus máme v olovenej skrini, zakliniť ním dvere bude stáť ${RULES.wedge} materiálu`,
+      },
+      {
+        label: 'Odpojiť ho zo siete',
+        effect: `−4 energie natrvalo, otrasy zoslabnú a dvere sa budú dať zakliniť za ${RULES.wedge} materiálu`,
       },
     ],
   },
@@ -748,7 +752,7 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Zaklopať späť',
         effect: (s) =>
-          `uveria nám dvaja ľudia, s Evinou rukavicou až štyria, ale príde otras${s.choices.pod === 1 ? '; zavretú schránku už smieme otvoriť, +40 materiálu' : ''}`,
+          `${['', 'uverí nám jeden človek', 'uveria nám dvaja ľudia', 'uveria nám traja ľudia', 'uveria nám štyria ľudia'][knockTrust(s)]}${s.perks.grudge ? ' (bolo by ich viac, keby sme neotvorili schránku)' : ''}, ale príde otras${s.choices.pod === 1 ? '; zavretú schránku už smieme otvoriť, +40 materiálu' : ''}`,
       },
       { label: 'Neodpovedať', effect: 'nič sa nezmení' },
     ],
@@ -801,16 +805,18 @@ export const CARDS: Record<CardId, CardText> = {
     options: [
       {
         label: 'Zostúpiť po nich',
-        effect: less((loss) => `máme ${clock(RULES.strayTime)}; ak to nestihneme, ${loss}`),
+        effect: less(
+          (loss) => `máme ${clock(RULES.strayTime)}; ak to nestihneme, ostanú v ľade a ${loss}`,
+        ),
       },
       { label: 'Prevŕtať sa k nim', effect: '−60 materiálu, −40 paliva, obaja budú hneď hore' },
-      { label: 'Nechať ich tam', effect: less((loss) => loss) },
+      { label: 'Nechať ich tam', effect: less((loss) => `týchto dvoch už nezachránime, ${loss}`) },
     ],
   },
   late: {
     title: 'Chodba zamrzla',
-    text: 'Prišli sme neskoro. Dvojica ostala za stenou ľadu, no dýcha. Možno sa k dverám dostanú sami.',
-    options: [{ label: 'Pokračovať', effect: less((loss) => loss) }],
+    text: 'Prišli sme neskoro. Dvojica ostala za stenou ľadu. Dýcha a spí ďalej, ale von ju už nedostaneme.',
+    options: [{ label: 'Pokračovať', effect: less((loss) => `zachránime o dvoch menej, ${loss}`) }],
   },
   freeze: {
     title: 'Stanica mrzne',
@@ -829,7 +835,8 @@ export const CARDS: Record<CardId, CardText> = {
   },
   flu: {
     title: 'Chrípka na stanici',
-    text: 'Dvaja ľudia majú horúčku. Lekárka ich chce nechať v posteli, ale práce je veľa.',
+    text: (s) =>
+      `Dvaja ľudia majú horúčku. ${s.left.includes('nina') ? 'Mali by ostať v posteli' : 'Nina ich chce nechať v posteli'}, ale práce je veľa.`,
     options: [
       { label: 'Nechať ich vyležať', effect: 'na 45 sekúnd o 2 ľudí menej' },
       { label: 'Kúriť naplno a pracovať', effect: '−30 % tepla' },
@@ -891,7 +898,7 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Priviesť ich domov',
         effect: (s) =>
-          `treba podržať dvere; teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, pre ${short(s)} nemáme posteľ` : ''}`,
+          `${doorless(s) ? 'dvere nemá kto podržať, musia utekať' : 'treba podržať dvere'}; teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, pre ${short(s)} nemáme posteľ` : ''}`,
       },
       { label: 'Zísť za nimi', effect: 'dvere sa zavrú a my ostaneme s nimi' },
       {
@@ -950,7 +957,7 @@ export function ending(s: Station): { title: string; text: string } {
 const told = (s: Station) => s.order === 'public' || s.choices.photo === 1 || s.choices.choir === 1;
 /** Dvojice, po ktoré sme neišli alebo neprišli včas. */
 const abandoned = (s: Station) => {
-  const left = s.strays * RULES.strayPair - s.asleep;
+  const left = frozen(s);
   if (left <= 0) return '';
   return `${left === 2 ? 'Dvoch' : ['', '', '', '', 'Štyroch', '', 'Šiestich', '', 'Ôsmich'][left]}, čo zaspali v bočných chodbách, sme nechali v ľade.`;
 };
@@ -970,7 +977,7 @@ function home(s: Station) {
   if (saved >= 6)
     return {
       title: 'Väčšina je doma',
-      text: `Anton vyšiel prvý a Evu si pomýlil s jej babkou. Ostatní sa vo dverách zastavili. ${s.asleep + s.trust > saved ? 'Videli, že pre všetkých nemáme kde ustlať, a pustili pred seba tých, čo mali silu.' : 'Neverili nám dosť, aby urobili posledný krok.'}`,
+      text: `Anton vyšiel prvý a Evu si pomýlil s jej babkou. ${s.twelfth === 'lost' ? 'Ostatní bežali za ním, ale dvere už nikto nedržal.' : saved === s.asleep + below(s) ? 'Za ním prišli všetci, čo sa k dverám dostali.' : `Ostatní sa vo dverách zastavili. ${s.asleep + s.trust > saved ? 'Videli, že pre všetkých nemáme kde ustlať, a pustili pred seba tých, čo mali silu.' : 'Neverili nám dosť, aby urobili posledný krok.'}`}`,
     };
   if (saved > 0)
     return {
@@ -1009,12 +1016,13 @@ const institute = (s: Station) => {
 export const contact = (s: Station) => s.diary.includes('knock');
 /** Krátko pod denník. */
 /** Koľkých by sme zachránili, keby sa dvere otvorili teraz, a koľkým chýba posteľ. */
-const rescued = (s: Station) => s.asleep + Math.min(s.trust, places(s));
+const rescued = (s: Station) =>
+  s.asleep + Math.min(doorless(s) ? Math.floor(s.trust / 2) : s.trust, places(s));
 const short = (s: Station) => Math.max(0, s.trust - places(s));
 export const trustShort = (s: Station) =>
-  `Teraz zachránime ${rescued(s)} z ${EXPEDITION}${short(s) > 0 ? `, chýbajú postele: ${short(s)}` : rescued(s) < EXPEDITION ? ', ostatní nám neveria' : ''}`;
+  `Teraz zachránime ${rescued(s)} z ${EXPEDITION}${doorless(s) ? ', dvere nemá kto podržať' : short(s) > 0 ? `, chýbajú postele: ${short(s)}` : s.trust < below(s) ? ', ostatní nám neveria' : frozen(s) > 0 ? ', ostatní ostali v ľade' : ''}`;
 export const trustText = (s: Station) =>
-  `${s.asleep > 0 ? `Hore ${s.asleep === 2 ? 'spia dvaja' : s.asleep === 4 ? 'spia štyria' : `spí ${s.asleep} ľudí`}, zvyšných je ${EXPEDITION - s.asleep}. ` : ''}${believe(s.trust)} nám ${s.trust} z ${EXPEDITION - s.asleep}, ${places(s) >= EXPEDITION - s.asleep ? 'posteľ máme pre každého' : `postele máme pre ${places(s)}`}`;
+  `${s.asleep > 0 ? `Hore ${s.asleep === 2 ? 'spia dvaja' : s.asleep === 4 ? 'spia štyria' : `spí ${s.asleep} ľudí`}, pri dverách je ${below(s)}. ` : ''}${believe(s.trust)} nám ${s.trust} z ${below(s)}, ${places(s) >= below(s) ? 'posteľ máme pre každého' : `postele máme pre ${places(s)}`}`;
 /** Dvaja až štyria „veria“, ostatné počty „verí“. */
 const believe = (n: number) => (n > 1 && n < 5 ? 'Veria' : 'Verí');
 

@@ -7,6 +7,10 @@
 - Neskoršie zostupy vedú inými chodbami: raz cez závaly, raz cez trhliny. Dozvieš sa to pred výberom dvojice.
 - Každý ďalší teplý vývar počas jedného zostupu zohreje o niečo menej.
 - Kto nesie človeka, neberie zásoby, a hra to už hovorí správne.
+- Kov zapojený v sieti môžeš odpojiť, keď zistíš, na čo je. Stojí to 4 energie.
+- Dvojica, ktorú necháš v ľade, na konci naozaj chýba. Doteraz sa vedela zarátať medzi zachránených.
+- Predpoveď záchrany ráta aj s tým, či má dvere kto podržať.
+- Pri každom rozhodnutí vidíš, koľko máš materiálu a paliva.
 - Pri zostupoch je jasne napísané, či lano ostalo celé.
 - Panel s denníkom už nezalieza pod stavebnú lištu.
 

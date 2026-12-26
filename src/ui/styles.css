@@ -1272,3 +1272,9 @@ footer > .quick {
     padding-block: 0.4rem;
   }
 }
+
+.stock {
+  margin-block: 0.5rem;
+  color: #a9c6ee;
+  font-size: 0.95rem;
+}

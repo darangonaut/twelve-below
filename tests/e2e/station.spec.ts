@@ -360,8 +360,9 @@ test('najdlhšia jaskyňa sa zmestí vedľa panelov a dá sa klikať aj na miest
   const label = await page.locator('.marker.room').first().boundingBox();
   await page.mouse.click(label!.x + label!.width / 2, label!.y + label!.height + 25);
   await expect(button(page, /Výťah hore/)).toBeVisible();
-  const lift = await button(page, /Výťah hore/).boundingBox();
-  expect(lift!.x).toBeGreaterThan(300);
+  await expect
+    .poll(async () => (await button(page, /Výťah hore/).boundingBox())!.x)
+    .toBeGreaterThan(300);
 });
 
 test('spiaca dvojica sa dá zachrániť zostupom', async ({ page }) => {
