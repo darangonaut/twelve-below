@@ -588,3 +588,32 @@ test('novinky neprezradia príbeh, kým si to hráč nevyžiada', async ({ page 
   await expect(page.locator('dialog')).toContainText(/zradc/i);
   await expect(page.locator('dialog')).not.toContainText('(príbeh)');
 });
+
+test('štyri akcie naraz sa na telefóne dajú prečítať', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await resume(page, (s) => {
+    grown(s);
+    Object.assign(s, { layer: 2, drilled: 0.72, trust: 11, time: 1210, material: 150 });
+    s.choices.cold = 1;
+    s.diary.push('glove', 'steps', 'lamp', 'knock', 'slow');
+    s.offer = { id: 'pilot', until: s.time + 40 };
+    for (const b of s.buildings) if (b.type === 'habitat') b.wear = 1;
+    s.buildings.push({
+      id: 99,
+      type: 'drill',
+      x: SITES.anomaly.x - 6,
+      z: SITES.anomaly.z - 1,
+      built: 1,
+      wear: 0,
+      on: true,
+      upgrades: [],
+    });
+  });
+  const all = page.locator('.quick button');
+  await expect(all).toHaveCount(4);
+  for (const one of await all.all()) {
+    const { width, height } = (await one.boundingBox())!;
+    expect(width).toBeGreaterThan(height * 1.8);
+  }
+  await page.screenshot({ path: 'test-results/akcie-mobil.png' });
+});

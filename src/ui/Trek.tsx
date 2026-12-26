@@ -25,6 +25,7 @@ import {
   PASSAGES,
   RELICS,
   ROOMS,
+  help,
   roomHint,
   relicText,
   clock,
@@ -97,7 +98,9 @@ export function TrekSetup({ s, onStart, onClose }: SetupProps) {
       <div className="go">
         <p className={spare < 0 ? 'way lack' : 'way'}>
           Tam a späť aspoň {2 * depth(s, target)} tepla,{' '}
-          {spare < 0 ? `chýba ${-spare}. Pomôžu kachle alebo Nina.` : `rezerva ${spare}.`}
+          {spare < 0
+            ? `chýba ${-spare}. ${help(-spare, stove, team.includes('nina'))}`
+            : `rezerva ${spare}.`}
         </p>
         <button
           type="button"

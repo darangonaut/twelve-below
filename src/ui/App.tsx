@@ -345,7 +345,7 @@ export function App() {
               <button
                 key={b.id}
                 type="button"
-                className={`marker repair${b.wear >= 1 ? ' broken' : repairs.length > 1 ? ' many' : ''}`}
+                className={`marker repair${b.wear >= 1 ? ' broken' : ''}${repairs.length > 1 ? ' many' : ''}`}
                 // Pokazenú budovu treba vidieť aj mimo obrazu.
                 ref={marker(`repair-${b.id}`, b.x + w / 2, b.z + d / 2, 3, b.wear >= 1)}
                 onClick={() => fix(b.id)}
@@ -628,7 +628,7 @@ export function App() {
                     </small>
                   </button>
                 )}
-                {offerShift(s) && (
+                {offerShift(s) && !offerHands(s) && (
                   <button
                     type="button"
                     onClick={() => {

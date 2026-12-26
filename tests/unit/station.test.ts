@@ -1,4 +1,4 @@
-import { CARDS as CARD_TEXTS, ending, say, threat, trustShort } from '@/ui/texts';
+import { CARDS as CARD_TEXTS, clock, ending, say, threat, trustShort } from '@/ui/texts';
 import { describe, expect, it } from 'vitest';
 import {
   CARDS,
@@ -62,6 +62,7 @@ import {
   repair,
   repairCost,
   route,
+  saveEnergy,
   searching,
   season,
   send,
@@ -1050,4 +1051,35 @@ it('výprava v poslednej vrstve stráca dôveru, kým ju nehrejeme, a teplo beri
   expect([s.trust, s.chilled]).toEqual([4, false]);
   s.drilled = 1;
   expect(power(s).used).toBe(used);
+});
+
+it('núdzové vypnutie zastaví nečinný tavič a hriatie dutiny skôr než vrt', () => {
+  const s = calm((x) => {
+    Object.assign(x, { layer: 2, drilled: 0.7, airing: true });
+    for (const type of ['drill', 'melter'] as const)
+      x.buildings.push({
+        id: x.nextId++,
+        type,
+        x: 0,
+        z: 0,
+        built: 1,
+        wear: 0,
+        on: true,
+        upgrades: [],
+      });
+    x.relics.push('reactor');
+  });
+  saveEnergy(s);
+  const on = (type: BuildingType) => s.buildings.some((b) => b.type === type && b.on);
+  expect([on('melter'), s.airing, on('drill')]).toEqual([false, false, true]);
+});
+
+it('záver prehry hovorí, čo sa naozaj stalo, a čas nikdy nie je nezmysel', () => {
+  const s = newStation(3);
+  Object.assign(s, { over: 'lost', fuel: 0, drilled: 0.8, asleep: 2, trust: 4 });
+  s.diary.push('knock');
+  expect(ending(s).text).toContain('spali hore');
+  expect(ending(s).text).toContain('180 metrov');
+  expect(ending({ ...s, diary: [], asleep: 0 }).text).toContain('nedozvedeli');
+  expect(clock(Infinity)).not.toMatch(/NaN|Infinity/);
 });

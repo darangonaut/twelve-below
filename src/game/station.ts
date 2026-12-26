@@ -461,12 +461,19 @@ export function toggle(s: Station, id: number): boolean {
 const SPARE: BuildingType[] = ['workshop', 'garage', 'lab', 'mast', 'melter', 'drill'];
 /** Vypína budovy, kým energia nevystačí alebo už niet čo vypnúť. */
 export function saveEnergy(s: Station) {
-  for (const type of SPARE)
+  const off = (type: BuildingType) => {
     for (const b of s.buildings) {
       const { made, used } = power(s);
       if (used <= made) return;
       if (b.type === type && b.on && working(b)) b.on = false;
     }
+  };
+  // Tavič mimo kovu len žerie, hriatie dutiny počká; vrt je posledný.
+  if (s.layer !== 1) off('melter');
+  for (const type of SPARE) {
+    if (type === 'melter' && power(s).used > power(s).made) s.airing = false;
+    off(type);
+  }
 }
 
 const inside = (b: { x: number; z: number; w: number; d: number }, x: number, z: number) =>
@@ -965,6 +972,8 @@ export function tick(s: Station) {
   research(s, speed);
   if (s.drilled < 1) drill(s, speed);
   events(s);
+  // Bez vrtnej veže nejde výťah, hráč by sa k nim nemal ako dostať.
+  if (s.strayUntil !== null && ready(s, 'drill') <= 0) s.strayUntil += STEP;
   if (s.strayUntil !== null && s.time >= s.strayUntil) {
     s.strayUntil = null;
     s.cards.push('late');

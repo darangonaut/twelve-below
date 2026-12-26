@@ -183,6 +183,17 @@ export const ROOMS: Record<RoomKind, { name: string; hint: string }> = {
   voice: { name: 'Hlas v ľade', hint: '' },
   relic: { name: 'Cieľ', hint: 'cieľ zostupu' },
 };
+/** Čo ešte môže zohriať výpravu; radí len to, čo naozaj vystačí. */
+export function help(lack: number, stove: boolean, nurse: boolean) {
+  const heat = stove ? 0 : TREK.stoveHeat;
+  const care = nurse ? 0 : TREK.nurse;
+  if (heat >= lack && care >= lack) return 'Pomôžu kachle alebo Nina.';
+  if (heat >= lack) return 'Pomôžu kachle.';
+  if (care >= lack) return 'Pomôže Nina.';
+  if (heat + care >= lack && heat > 0 && care > 0) return 'Pomôžu len kachle spolu s Ninou.';
+  return 'Zachráni ich len teplý výver.';
+}
+
 /** Čo hráč vie o miestnosti vopred; s človekom na rukách sa zásoby neberú. */
 export const roomHint = (t: Trek, kind: RoomKind) => {
   if (kind === 'warm') return `zohreje o ${warmth(warmFound(t))}`;
@@ -751,7 +762,7 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Veriť Irene',
         effect: (s) =>
-          `${s.trust < below(s) ? 'z výpravy nám uverí ďalší človek' : 'výprava nám ohlási ďalší otras, bude slabší'}, Adam nám prestane odpovedať`,
+          `${s.trust < below(s) ? 'z výpravy nám uverí ďalší človek' : 'výprava nám ohlási ďalší otras, bude slabší'}, Adam nám prestane odpovedať a na konci dvere nepodrží`,
       },
       { label: 'Veriť Adamovi', effect: less((loss) => `${loss}, Adam bude pri dverách`) },
     ],
@@ -831,7 +842,7 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Zaklopať späť',
         effect: (s) =>
-          `${['', 'uverí nám ďalší človek', 'uveria nám ďalší dvaja ľudia', 'uveria nám ďalší traja ľudia', 'uveria nám ďalší štyria ľudia'][knockTrust(s)]}${s.perks.grudge ? ' (bolo by ich viac, keby sme neotvorili schránku)' : ''}, ale príde otras${s.choices.pod === 1 ? '; zavretú schránku už smieme otvoriť, +40 materiálu' : ''}`,
+          `${['', 'uverí nám ďalší človek', 'uveria nám ďalší dvaja ľudia', 'uveria nám ďalší traja ľudia', 'uveria nám ďalší štyria ľudia'][knockTrust(s)]}${s.perks.grudge ? ' (bolo by ich viac, keby sme neotvorili schránku)' : ''}, ale príde otras${s.choices.pod === 1 ? '; schránku teraz otvoríme so súhlasom výpravy, +40 materiálu' : ''}`,
       },
       { label: 'Neodpovedať', effect: 'nič sa nezmení' },
     ],
@@ -866,7 +877,10 @@ export const CARDS: Record<CardId, CardText> = {
   cable: {
     ...found('cable'),
     options: [
-      { label: 'Povedať im pravdu', effect: more((gain) => `teraz príde otras; ${gain}`) },
+      {
+        label: 'Povedať im pravdu',
+        effect: more((gain) => `teraz príde otras a poškodí budovy; ${gain}`),
+      },
       { label: 'Povedať len, že ideme', effect: 'nič sa nezmení' },
     ],
   },
@@ -906,7 +920,11 @@ export const CARDS: Record<CardId, CardText> = {
       return `Voda v pohároch dostáva ľadovú kôrku. Chýba energia: ${lacking(s)}. ${broken ? 'Generátor je pokazený, jeho oprava pomôže najviac.' : s.fuel <= 0 ? 'Generátory stoja bez paliva.' : 'Treba nový zdroj, alebo menej budov.'} Keď teplo klesne na nulu, musíme odísť.`;
     },
     options: [
-      { label: 'Kúriť naftou z nádrže', effect: '−40 paliva, +40 % tepla; energia chýba ďalej' },
+      {
+        label: 'Kúriť naftou z nádrže',
+        effect: (s) =>
+          `−40 paliva, +40 % tepla; energia chýba ďalej${s.fuel >= 40 ? `, v nádrži ostane ${Math.floor(s.fuel - 40)}` : ''}`,
+      },
       {
         label: 'Vypnúť, čo sa dá',
         effect: 'budovy sa vypínajú, kým energia nevystačí; vrt a tavič až nakoniec',
@@ -1002,7 +1020,18 @@ export function ending(s: Station): { title: string; text: string } {
   if (s.over === 'lost')
     return {
       title: 'Stanicu sme opustili',
-      text: 'Energia došla a v budovách zamrzla voda v pohároch. Vrtuľník odviezol všetkých do bezpečia. Dole niekto ďalej počíta do troch.',
+      text: [
+        s.fuel <= 0
+          ? 'Palivo došlo a v budovách zamrzla voda v pohároch.'
+          : 'Energia nestačila a v budovách zamrzla voda v pohároch.',
+        `Vrtuľník odviezol všetkých do bezpečia${s.asleep > 0 ? ', aj tých z výpravy, čo spali hore' : ''}.`,
+        contact(s)
+          ? `K dverám chýbalo ${Math.ceil((1 - s.drilled) * DEPTH)} metrov. Dole niekto ďalej počíta do troch${s.trust > 0 ? ' a verí, že sa vrátime' : ''}.`
+          : 'Čo hučí pod ľadom, sme sa nedozvedeli.',
+        abandoned(s),
+      ]
+        .filter(Boolean)
+        .join(' '),
     };
   if (s.over === 'stay')
     return {
@@ -1180,6 +1209,7 @@ export const relicText = (s: Station, one: Target, taken = false) => {
 };
 
 export const clock = (seconds: number) => {
+  if (!Number.isFinite(seconds)) return '–:––';
   const whole = Math.ceil(seconds);
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 };
@@ -1337,7 +1367,7 @@ function current(s: Station): Task {
       : {
           building: b,
           title: `${name} nebeží`,
-          text: `${s.layer === 1 ? 'V kove musí bežať vrtná veža aj tavič naraz. ' : ''}Zapni ju, bez nej to nepôjde.`,
+          text: `${s.layer === 1 ? 'V kove musí bežať vrtná veža aj tavič naraz. ' : ''}Klikni na budovu a zapni ${['melter', 'mast', 'lab'].includes(type) ? 'ho' : 'ju'}.`,
         };
   };
   /** Čo treba, aby budova stála a pracovala; null = všetko v poriadku. */
@@ -1411,7 +1441,7 @@ function current(s: Station): Task {
   }
   const { progress, left } = nextFind(s);
   return {
-    title: `${s.layer === 1 ? 'Tavíme' : 'Vŕtame'}, ${contact(s) && short(s) > 0 ? `chýba ľudí: ${short(s)}` : `nález o ${clock(left)}`}${s.time < s.shiftUntil ? ', dve zmeny' : ''}`,
+    title: `${s.layer === 1 ? 'Tavíme' : 'Vŕtame'}, ${contact(s) && short(s) > 0 ? `chýba ľudí: ${short(s)}` : left < Infinity ? `nález o ${clock(left)}` : 'ale vrt stojí'}${s.time < s.shiftUntil ? ', dve zmeny' : ''}`,
     text:
       contact(s) && s.trust > places(s)
         ? `Ďalší nález o ${clock(left)}. Každý zachránený potrebuje jedného voľného človeka. Pomôže ubytovňa.`

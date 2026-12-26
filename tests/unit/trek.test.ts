@@ -1,3 +1,4 @@
+import { help } from '@/ui/texts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   TREK,
@@ -214,4 +215,11 @@ it('ohlásená cesta k cieľu sedí s tým, čo naozaj čaká', () => {
     s.trek!.at = s.trek!.rooms.length - 1;
     expect(pathHome(s.trek!)).toHaveLength(steps);
   }
+});
+
+it('rada pri chýbajúcom teple nesľubuje viac, než pomôže', () => {
+  expect(help(2, false, false)).toContain('alebo');
+  expect(help(3, false, false)).toBe('Pomôžu kachle.');
+  expect(help(4, false, false)).toContain('spolu');
+  expect(help(4, true, false)).toContain('výver');
 });

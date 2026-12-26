@@ -1398,3 +1398,28 @@ dialog .options,
     padding: 0.3rem 0.4rem;
   }
 }
+
+/* Na nízkej obrazovke má pri poplachu prednosť poplach, inak denník zalezie pod stavebnú lištu. */
+@media (min-width: 761px) and (max-height: 800px) {
+  aside:has(> .urgent) > .task:not(.urgent) > p {
+    display: none;
+  }
+}
+
+/* Na telefóne sú akcie najviac dve vedľa seba, štyri v rade boli úzke stĺpce. */
+@media (max-width: 760px) {
+  footer > .quick {
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .quick button {
+    min-width: 0;
+    line-height: 1.15;
+  }
+  .quick button:only-child,
+  .quick button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
