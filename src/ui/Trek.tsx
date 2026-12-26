@@ -42,7 +42,7 @@ export function TrekSetup({ s, onStart, onClose }: SetupProps) {
   const crew = here(s);
   const goals = targets(s);
   const [team, setTeam] = useState<Explorer[]>([]);
-  const [target, setTarget] = useState<Target>(goals[0]!);
+  const [target, setTarget] = useState<Target>(goals.includes('people') ? 'people' : goals[0]!);
   const [stove, setStove] = useState(false);
   const cost = TREK.fuel + (stove ? TREK.stove : 0);
   const heat = TREK.heat + (stove ? TREK.stoveHeat : 0) + (team.includes('nina') ? TREK.nurse : 0);

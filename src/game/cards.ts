@@ -55,7 +55,7 @@ export const FITS: Partial<Record<(typeof EVENTS)[number], (s: Station) => boole
   voice: (s) => s.material < 110,
   tanker: (s) => s.fuel < 110,
   pilot: (s) => s.material < 110 || s.fuel < 110,
-  choir: (s) => s.diary.includes('knock') && s.trust < below(s),
+  choir: (s) => s.choices.choir === undefined && s.diary.includes('knock') && s.trust < below(s),
   silent: (s) => s.diary.includes('knock') && s.trust > 0,
   leak: (s) => s.fuel > 80,
   penguin: (s) =>

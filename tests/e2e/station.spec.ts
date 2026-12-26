@@ -397,6 +397,8 @@ test('spiaca dvojica sa dá zachrániť zostupom', async ({ page }) => {
   });
   await page.screenshot({ path: 'test-results/dvojica-karta.png' });
   await button(page, /Zostúpiť po nich/).click();
+  // Výber dvojice sa otvorí sám; zavrieť ho a vrátiť sa k nemu musí ísť tiež.
+  await button(page, /^Zrušiť/).click();
   await expect(page.getByRole('heading', { name: /Dvojica čaká v ľade/ })).toBeVisible();
   await page.screenshot({ path: 'test-results/dvojica-mapa.png' });
   await button(page, /Zostúpiť pod ľad/).click();

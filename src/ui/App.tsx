@@ -196,14 +196,15 @@ export function App() {
   const now = task(s);
   const building = s.buildings.find((b) => b.id === selected);
   /** Kým hráč nič nevylepšil, treba mu povedať, že sa to dá. */
+  const card = s.cards[0];
   const tip =
     !building &&
     !active &&
     s.material >= 25 &&
-    s.time < 300 &&
+    !card &&
+    s.time < 150 &&
     s.buildings.length > 5 &&
     s.buildings.every((b) => b.upgrades.length === 0);
-  const card = s.cards[0];
   const pages = s.diary.filter((id) => !s.cards.includes(id));
   const finale = card === 'final';
   useEffect(() => {
@@ -651,6 +652,8 @@ export function App() {
               id={card}
               onChoose={(index) => {
                 decide(s, index);
+                // Kto sa rozhodol zostúpiť, ide rovno vyberať dvojicu.
+                if (card === 'stray' && index === 0 && trekProblem(s) === null) setPlanning(true);
                 if (card === 'anomaly' || card === 'plan')
                   world.current?.focus(PLACES.anomaly.x, PLACES.anomaly.z);
                 refresh();

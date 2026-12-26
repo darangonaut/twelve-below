@@ -8,6 +8,9 @@
 - Každý ďalší teplý vývar počas jedného zostupu zohreje o niečo menej.
 - Kto nesie človeka, neberie zásoby, a hra to už hovorí správne.
 - Kov zapojený v sieti môžeš odpojiť, keď zistíš, na čo je. Stojí to 4 energie.
+- Keď sa rozhodneš zostúpiť po spiacu dvojicu, rovno vyberáš, kto pôjde.
+- Pokazená vrtná veža svieti načerveno a dá sa hneď opraviť.
+- Nastražená stopa je zrozumiteľnejšia a po omyle sa dozvieš, koho si poslal preč.
 - Aj tvrdá cesta má vlastný záver: dozvieš sa, kto prešiel dverami a ako dopadla posádka.
 - Menej okien: z deviatich nepríjemných príhod príde v jednej hre najviac päť, zakaždým iné.
 - Na záchranu spiacej dvojice máš vždy dosť času, aj keď ľudia práve oddychujú.

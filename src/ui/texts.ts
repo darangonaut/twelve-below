@@ -138,7 +138,7 @@ const TRACES: Record<Trait, { find: string; short: string; fake: string; doubt: 
   night: {
     find: 'Dvere si pamätajú každú kartu. O tretej ráno ich otvorila karta, ktorú má len nočná služba.',
     short: 'dvere o tretej otvorila karta nočnej služby',
-    fake: 'V zápisníku služieb je nočná smena podčiarknutá červeným. Služba bola pred týždňom, ale atrament sa ešte rozmazáva.',
+    fake: 'V zápisníku služieb je nočná smena podčiarknutá červeným. Služba bola pred týždňom, ale atrament sa ešte rozmazáva. Niekto to podčiarkol až dnes.',
     doubt: 'nočnú smenu v zápisníku niekto podčiarkol čerstvým atramentom',
   },
   smoke: {
@@ -211,7 +211,7 @@ export const NEWS: Record<TrekNews, (t: Trek) => string> = {
       : 'Trhlinu preskočili. Materiál za ňou nechali, ruky majú plné.',
   fell: (t) =>
     `Doska praskla. Vyliezli mokrí: −${TREK.fallHeat} teplo.${handsFree(t) ? ' Materiál za trhlinou však majú.' : ''}`,
-  voice: () => 'Eva priložila ucho k ľadu a dlho hovorila. Niekto prestal počítať.',
+  voice: () => 'Eva priložila ucho k ľadu a dlho hovorila. Hučanie na chvíľu stíchlo.',
   silence: () => 'V ľade niečo hučí. Bez Evy tomu nikto nerozumie.',
   collapse: () => 'Ľad sa pohol a chodba, ktorou prišli, sa zasypala. Domov musia inadiaľ.',
   full: () => 'Na zásoby už nemajú voľné ruky.',
@@ -614,7 +614,7 @@ export const CARDS: Record<CardId, CardText> = {
     ],
   },
   wrong: {
-    title: 'Nebol to on ani ona',
+    title: (s) => `${NAMES[s.left.at(-1)!]} za to nemôže`,
     text: 'Poslali sme preč nevinného človeka. V tú istú noc zmizla z dielne ďalšia sada klieští. Ten, koho hľadáme, sa na nás ďalej usmieva pri raňajkách.',
     options: [{ label: 'Pokračovať', effect: 'posádka má natrvalo o človeka menej' }],
   },
@@ -720,7 +720,7 @@ export const CARDS: Record<CardId, CardText> = {
         effect: (s) =>
           s.perks.ally
             ? `vyjde každý, kto nám verí a máme preň miesto, aj Adam; ${traitor(s)} ostane dole namiesto neho`
-            : 'nedá sa, nikto nemá dôvod tam ostať',
+            : 'nedá sa, z posádky dole nikto ostať nechce',
       },
       {
         label: 'Dvere podrží Adam',
@@ -850,7 +850,7 @@ export const CARDS: Record<CardId, CardText> = {
       `Dvaja ľudia majú horúčku. ${s.left.includes('nina') ? 'Mali by ostať v posteli' : 'Nina ich chce nechať v posteli'}, ale práce je veľa.`,
     options: [
       { label: 'Nechať ich vyležať', effect: 'na 45 sekúnd o 2 ľudí menej' },
-      { label: 'Kúriť naplno a pracovať', effect: '−30 % tepla' },
+      { label: 'Pracovať ďalej', effect: 'nemá kto kúriť, −30 % tepla' },
     ],
   },
   neighbour: {
@@ -1122,6 +1122,14 @@ export function threat(s: Station): Task | null {
     return {
       title: `Mrzneme, chýba energia ${lacking(s)}`,
       text: 'Pridaj zdroj, vylepši ten, čo máš, alebo niečo vypni.',
+      urgent,
+    };
+  const rig = s.buildings.find((b) => b.type === 'drill' && b.wear >= 1);
+  if (rig && s.drilled < 1)
+    return {
+      building: rig,
+      title: 'Vrtná veža je pokazená',
+      text: `Vrt stojí a výťah tiež. Cena opravy v materiáli: ${Math.ceil(repairCost(s, rig))}.`,
       urgent,
     };
   if (crew(s).free < 0)
