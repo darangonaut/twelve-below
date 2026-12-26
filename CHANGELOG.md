@@ -22,6 +22,7 @@
 - (príbeh) V poslednej kapitole treba výpravu hriať. Stojí to veľa energie, preto sa oplatí stavať aj na konci.
 - (príbeh) Namiesto postelí hra hovorí o voľných ľuďoch: na každého zachráneného treba jedného, ktorý sa oňho postará.
 - (príbeh) Keď vieš o kline do dverí, úloha ukazuje, koľko materiálu naň máš.
+- Zrozumiteľnejšie rady: čo robiť, keď chýbajú ľudia, a koľko času ostáva na vyrazenie.
 - Mapa chodieb je na telefóne prehľadnejšia, štítky menej zakrývajú miestnosti.
 - Neskoré zostupy sú ťažšie, pokojné chodby sa po šiestom už neobjavia.
 - Keď mrzneme, úloha povie, kde sa budova vypína a vylepšuje.

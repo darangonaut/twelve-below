@@ -107,7 +107,7 @@ export const UPGRADES: Record<UpgradeId, { name: string; effect: string }> = {
   engine: { name: 'Rýchlejšie motory', effect: 'vozidlá jazdia o 60 % rýchlejšie' },
   spares: { name: 'Sklad dielov', effect: 'všetky opravy stoja polovicu' },
   damper: { name: 'Tlmiče', effect: 'otrasy sú o 40 % slabšie' },
-  saver: { name: 'Rekuperácia tepla', effect: 'potrebuje o 2 energie menej' },
+  saver: { name: 'Úspora tepla', effect: 'potrebuje o 2 energie menej' },
 };
 
 export const MARKERS: Record<SiteId, string> = {
@@ -239,8 +239,8 @@ export const evidenceText = (s: Station) => {
       ),
     ].join(', ');
   return [
-    pairs(true) && `Prerezané lano: ${pairs(true)}.`,
-    pairs(false) && `Lano celé: ${pairs(false)}. Zradca však neškodí zakaždým.`,
+    pairs(true) && `Niekto prerezal lano, keď išli: ${pairs(true)}.`,
+    pairs(false) && `S celým lanom sa vrátili: ${pairs(false)}. Zradca však neškodí zakaždým.`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -259,7 +259,7 @@ const more =
   (s: Station) =>
     rest(
       s.trust >= below(s)
-        ? 'výprava nám ohlási ďalší otras a ten bude slabší (veria nám už všetci dole)'
+        ? 'ďalší otras bude slabší, lebo nás výprava varuje (veria nám už všetci)'
         : gain,
     );
 
@@ -887,7 +887,7 @@ export const CARDS: Record<CardId, CardText> = {
         effect: (s) =>
           less(
             (loss) =>
-              `vyraziť treba do ${clock(strayTime(s))}; ak to nestihneme, ostanú v ľade a ${loss}`,
+              `na vyrazenie máme ${clock(strayTime(s))} min; ak to nestihneme, ostanú v ľade a ${loss}`,
           )(s),
       },
       { label: 'Prevŕtať sa k nim', effect: '−60 materiálu, −40 paliva, obaja budú hneď hore' },
@@ -1302,7 +1302,8 @@ const CHAPTERS = [
 export function task(s: Station): Task {
   if (s.doorUntil !== null)
     return {
-      title: `Dvere sa zavrú o ${clock(s.doorUntil - s.time)}`,
+      title:
+        s.doorUntil > s.time ? `Dvere sa zavrú o ${clock(s.doorUntil - s.time)}` : 'Ideme po nich',
       text: `Teraz by sme zachránili ${rescued(s)} z ${EXPEDITION}. ${short(s) > 0 ? `Chýbajú voľní ľudia: ${short(s)}. Pomôže ubytovňa, automatizácia alebo vypnutá budova.` : 'Postarať sa vieme o každého, kto nám verí.'} ${s.perks.shard ? '' : `Na zaklinenie dverí treba ${RULES.wedge} materiálu.`}`,
       progress: 1 - (s.doorUntil - s.time) / RULES.doorWait,
     };
@@ -1349,7 +1350,7 @@ function current(s: Station): Task {
         title: 'Treba viac ľudí',
         text: habitat
           ? 'Ubytovňa sa už stavia.'
-          : `${BUILDINGS[type].name} potrebuje ľudí: ${staff}. Klikni na budovu a zautomatizuj ju, postav ubytovňu alebo niečo vypni.`,
+          : `${BUILDINGS[type].name} potrebuje ľudí: ${staff}. Postav ubytovňu, alebo klikni na inú hotovú budovu a vypni či zautomatizuj ju.`,
         progress: habitat?.built,
       };
     }
@@ -1390,7 +1391,7 @@ function current(s: Station): Task {
           text:
             s.layer === 0
               ? 'Zatiaľ môžeš stavať.'
-              : 'Cez kov sa nedostaneme, kým nepochopíme, čo to je. Vrt zatiaľ môžeš vypnúť.',
+              : 'Cez kov sa nedostaneme, kým nepochopíme, čo to je. Vrt zatiaľ stojí, výťah v ňom však funguje.',
           progress: searching(s) && !isDrop(searching(s)!) ? s.scan : undefined,
         };
   }

@@ -275,6 +275,10 @@ footer {
 .hint {
   padding: 0.5rem 1rem;
 }
+/* Nápoveda pri stavaní nesmie zobrať ťuknutie na mapu pod ňou. */
+footer > .hint {
+  pointer-events: none;
+}
 .detail {
   display: flex;
   flex-wrap: wrap;
@@ -1388,7 +1392,9 @@ dialog .options,
     line-height: 1.2;
   }
   .setup .go button {
+    flex: 1 1 0;
+    min-width: 0;
     min-height: 46px;
-    padding: 0.3rem 0.5rem;
+    padding: 0.3rem 0.4rem;
   }
 }

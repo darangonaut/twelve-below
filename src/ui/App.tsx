@@ -293,17 +293,13 @@ export function App() {
       </button>
     );
   const repairs = worn(s);
+  const waiting = !!s && s.doorUntil !== null && s.doorUntil > s.time;
   const canAir = !!s && s.choices.cold !== undefined && s.drilled < 1;
   const quick =
     !building &&
     !active &&
     !s.over &&
-    (s.doorUntil !== null ||
-      s.offer !== null ||
-      repairs.length > 1 ||
-      offerShift(s) ||
-      offerHands(s) ||
-      canAir);
+    (waiting || s.offer !== null || repairs.length > 1 || offerShift(s) || offerHands(s) || canAir);
   const bill = repairs.reduce((sum, b) => sum + repairCost(s, b), 0);
 
   return (
@@ -587,7 +583,7 @@ export function App() {
             )}
             {quick && (
               <div className="quick">
-                {s.doorUntil !== null && (
+                {waiting && (
                   <button
                     type="button"
                     className="main"
