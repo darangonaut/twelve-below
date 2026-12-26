@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
-  // Relatívne cesty: hra funguje z ľubovoľného podpriečinka (napr. GitHub Pages /dvanasty/).
+  // Relatívne cesty: hra funguje z ľubovoľného podpriečinka (napr. GitHub Pages /twelve-below/).
   base: './',
   plugins: [react()],
   resolve: {

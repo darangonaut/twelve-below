@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zostaví hru a nahrá ju do vetvy gh-pages (GitHub Pages: https://darangonaut.github.io/dvanasty/).
+# Zostaví hru a nahrá ju do vetvy gh-pages (GitHub Pages: https://darangonaut.github.io/twelve-below/).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

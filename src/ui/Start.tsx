@@ -1,27 +1,28 @@
 import { useState } from 'react';
 import type { BuildingType } from '@/game/data';
 import { News } from './News';
+import { LANGUAGES, language, setLanguage, t, type Language } from './lang';
 
 const STEPS: { image: BuildingType; title: string; text: string }[] = [
   {
     image: 'mast',
-    title: 'Pátraj',
-    text: 'Vysielač zachytí signál, vozidlo privezie nález a laboratórium ukáže, čo to je. Potom sa vŕta a zostupuje do chodieb pod ľadom.',
+    title: t`Pátraj`,
+    text: t`Vysielač zachytí signál, vozidlo privezie nález a laboratórium ukáže, čo to je. Potom sa vŕta a zostupuje do chodieb pod ľadom.`,
   },
   {
     image: 'habitat',
-    title: 'Stavaj',
-    text: 'Klikni dole na budovu a potom na mapu. Hotovú budovu vylepšíš jedným z dvoch spôsobov, vyber ten, čo sa ti hodí.',
+    title: t`Stavaj`,
+    text: t`Klikni dole na budovu a potom na mapu. Hotovú budovu vylepšíš jedným z dvoch spôsobov, vyber ten, čo sa ti hodí.`,
   },
   {
     image: 'generator',
-    title: 'Udrž teplo',
-    text: 'V zime vrtuľník nelieta a kúri sa viac. Keď teplo klesne na nulu, stanicu treba opustiť.',
+    title: t`Udrž teplo`,
+    text: t`V zime vrtuľník nelieta a kúri sa viac. Keď teplo klesne na nulu, stanicu treba opustiť.`,
   },
   {
     image: 'drill',
-    title: 'Rozhoduj',
-    text: 'Pri rozhodnutí čas stojí. Komu uveríš a komu pomôžeš, zmení, kto sa na konci vráti.',
+    title: t`Rozhoduj`,
+    text: t`Pri rozhodnutí čas stojí. Komu uveríš a komu pomôžeš, zmení, kto sa na konci vráti.`,
   },
 ];
 
@@ -38,32 +39,43 @@ export function Start({ images, saved, onContinue, onNew }: StartProps) {
   return (
     <main className="start">
       <div className="pitch">
-        <h1>Dvanásty</h1>
-        <p className="lead">V marci 1958 tu zmizlo jedenásť ľudí.</p>
+        <div className="languages" role="group" aria-label="Language">
+          {(Object.keys(LANGUAGES) as Language[]).map((one) => (
+            <button
+              key={one}
+              type="button"
+              lang={one}
+              aria-pressed={one === language}
+              onClick={() => one !== language && setLanguage(one)}
+            >
+              {LANGUAGES[one]}
+            </button>
+          ))}
+        </div>
+        <h1>Twelve Below</h1>
+        <p className="lead">{t`V marci 1958 tu zmizlo jedenásť ľudí.`}</p>
         <p>
-          Nikto nenašiel telá, tábor ani jedinú správu. Postav na tom mieste polárnu stanicu,
-          prevŕtaj sa ľadom a zisti, čo sa im stalo. Ak sa ešte dá, priveď ich domov.
+          {t`Nikto nenašiel telá, tábor ani jedinú správu. Postav na tom mieste polárnu stanicu, prevŕtaj sa ľadom a zisti, čo sa im stalo. Ak sa ešte dá, priveď ich domov.`}
         </p>
         <p>
-          Po boku máš Evu, jej dedo Anton bol medzi nimi. Lety ti platí ústav, ktorý výpravu kedysi
-          poslal a nerád o nej hovorí. A niekto z tvojej posádky nechce, aby sa ti to podarilo.
+          {t`Po boku máš Evu, jej dedo Anton bol medzi nimi. Lety ti platí ústav, ktorý výpravu kedysi poslal a nerád o nej hovorí. A niekto z tvojej posádky nechce, aby sa ti to podarilo.`}
         </p>
         <div className="go">
           {saved && (
             <button type="button" className="main" onClick={onContinue}>
-              Pokračovať
+              {t`Pokračovať`}
             </button>
           )}
           <button type="button" className={saved ? '' : 'main'} onClick={onNew}>
-            Nová hra
-            {saved && <small>rozohraná sa zmaže</small>}
+            {t`Nová hra`}
+            {saved && <small>{t`rozohraná sa zmaže`}</small>}
           </button>
           <button type="button" onClick={() => setNews(true)}>
-            Novinky
+            {t`Novinky`}
           </button>
         </div>
       </div>
-      <section className="how" aria-label="Ako sa hrá">
+      <section className="how" aria-label={t`Ako sa hrá`}>
         {STEPS.map(({ image, title, text }) => (
           <div key={title}>
             {images[image] ? <img src={images[image]} alt="" /> : <span className="blank" />}
@@ -72,8 +84,7 @@ export function Start({ images, saved, onContinue, onNew }: StartProps) {
           </div>
         ))}
         <p className="controls">
-          Mapu posúvaš ťahaním a približuješ kolieskom alebo dvoma prstami. Pauza je hore, na
-          klávesnici medzerník. Hra trvá asi pol hodiny a ukladá sa sama.
+          {t`Mapu posúvaš ťahaním a približuješ kolieskom alebo dvoma prstami. Pauza je hore, na klávesnici medzerník. Hra trvá asi pol hodiny a ukladá sa sama.`}
         </p>
       </section>
       {news && <News onClose={() => setNews(false)} />}

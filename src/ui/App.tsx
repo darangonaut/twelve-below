@@ -65,16 +65,18 @@ import {
   task,
   threat,
   contact,
-  trustShort,
+  trustNow,
+  doubt,
   CARDS,
   say,
   type Task,
 } from './texts';
+import { t } from './lang';
 
 const SPEEDS = [
-  { value: 0, label: 'Pauza', icon: 'M7 5h4v14H7zM13 5h4v14h-4z' },
-  { value: 1, label: 'Normálna rýchlosť', icon: 'M8 5l11 7l-11 7z' },
-  { value: 3, label: 'Trojnásobná rýchlosť', icon: 'M3 5l9 7l-9 7zM12 5l9 7l-9 7z' },
+  { value: 0, label: t`Pauza`, icon: 'M7 5h4v14H7zM13 5h4v14h-4z' },
+  { value: 1, label: t`Normálna rýchlosť`, icon: 'M8 5l11 7l-11 7z' },
+  { value: 3, label: t`Trojnásobná rýchlosť`, icon: 'M3 5l9 7l-9 7zM12 5l9 7l-9 7z' },
 ];
 
 /** Rozohraná a neskončená hra z minula. */
@@ -162,7 +164,8 @@ export function App() {
     world.current = one;
     // Obrázky budov vykreslí grafická karta, preto až po pripojení stránky.
     const timer = window.setTimeout(() => setImages(thumbnails(BUILDABLE)));
-    const store = () => save(station.current);
+    // Kým sa hra nezačala, niet čo ukladať a úvod nemá ponúkať pokračovanie.
+    const store = () => station.current.time > 0 && save(station.current);
     const saving = window.setInterval(store, 4000);
     window.addEventListener('pagehide', store);
     const keys = (event: KeyboardEvent) => {
@@ -238,11 +241,11 @@ export function App() {
     };
   const visit = (id: SiteId) => {
     if (id === 'anomaly') setNote('anomaly');
-    else if (!send(s, id)) setMessage('Všetky vozidlá sú na ceste. Pomohla by garáž.');
+    else if (!send(s, id)) setMessage(t`Všetky vozidlá sú na ceste. Pomohla by garáž.`);
     refresh();
   };
   const fix = (id: number) => {
-    if (!repair(s, id)) setMessage('Na opravu chýba materiál.');
+    if (!repair(s, id)) setMessage(t`Na opravu chýba materiál.`);
     refresh();
   };
   const enter = () => {
@@ -271,10 +274,10 @@ export function App() {
       type="button"
       className="more"
       aria-expanded={open === 'task'}
-      aria-label={open === 'task' ? 'Zbaliť úlohu' : 'Podrobnosti k úlohe'}
+      aria-label={open === 'task' ? t`Zbaliť úlohu` : t`Podrobnosti k úlohe`}
       onClick={() => setOpen(open === 'task' ? null : 'task')}
     >
-      {open === 'task' ? 'Menej' : 'Viac'}
+      {open === 'task' ? t`Menej` : t`Viac`}
     </button>
   );
   const show = ({ building: b }: Task) =>
@@ -289,7 +292,7 @@ export function App() {
           setOpen(null);
         }}
       >
-        Ukázať budovu
+        {t`Ukázať budovu`}
       </button>
     );
   const repairs = worn(s);
@@ -304,7 +307,10 @@ export function App() {
 
   return (
     <div className="game">
-      <canvas ref={canvas} aria-label="Mapa stanice. Ťahaním ju posúvaš, kolieskom približuješ." />
+      <canvas
+        ref={canvas}
+        aria-label={t`Mapa stanice. Ťahaním ju posúvaš, kolieskom približuješ.`}
+      />
       {!s.trek && <div className={storm(s) ? 'blizzard on' : 'blizzard'} aria-hidden="true" />}
       {!s.trek && <div className={s.warmth < 50 ? 'frost on' : 'frost'} aria-hidden="true" />}
 
@@ -349,10 +355,10 @@ export function App() {
                 // Pokazenú budovu treba vidieť aj mimo obrazu.
                 ref={marker(`repair-${b.id}`, b.x + w / 2, b.z + d / 2, 3, b.wear >= 1)}
                 onClick={() => fix(b.id)}
-                aria-label={`Opraviť: ${BUILDINGS[b.type].name}, ${repairCost(s, b)} materiálu`}
+                aria-label={t`Opraviť: ${BUILDINGS[b.type].name}, ${repairCost(s, b)} materiálu`}
               >
-                {b.wear >= 1 ? `Pokazené: ${BUILDINGS[b.type].name}` : 'Opraviť'}
-                <small>{repairCost(s, b)} mat.</small>
+                {b.wear >= 1 ? t`Pokazené: ${BUILDINGS[b.type].name}` : t`Opraviť`}
+                <small>{t`${repairCost(s, b)} mat.`}</small>
               </button>
             );
           })}
@@ -373,10 +379,10 @@ export function App() {
                 {MARKERS[id]}
                 <small>
                   {id === 'anomaly'
-                    ? 'čo o nej vieme'
+                    ? t`čo o nej vieme`
                     : isDrop(id)
-                      ? `+${PLACES[id].material + PLACES[id].fuel}, poslať vozidlo`
-                      : 'poslať vozidlo'}
+                      ? t`+${PLACES[id].material + PLACES[id].fuel}, poslať vozidlo`
+                      : t`poslať vozidlo`}
                 </small>
               </button>
             ))}
@@ -385,7 +391,7 @@ export function App() {
             <Stats s={s} />
             <div className="time">
               <Forecast s={s} />
-              <div className="speed" role="group" aria-label="Rýchlosť hry">
+              <div className="speed" role="group" aria-label={t`Rýchlosť hry`}>
                 {SPEEDS.map(({ value, label, icon }) => (
                   <button
                     key={value}
@@ -405,15 +411,20 @@ export function App() {
                 ))}
                 <button
                   type="button"
-                  aria-label="Ukázať stanicu"
-                  title="Ukázať stanicu"
+                  aria-label={t`Ukázať stanicu`}
+                  title={t`Ukázať stanicu`}
                   onClick={() => world.current?.focus(23, 23.5)}
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 4l9 8h-3v8h-4v-5h-4v5H6v-8H3z" fill="currentColor" />
                   </svg>
                 </button>
-                <button type="button" aria-label="Úvod a pomoc" title="Úvod a pomoc" onClick={menu}>
+                <button
+                  type="button"
+                  aria-label={t`Úvod a pomoc`}
+                  title={t`Úvod a pomoc`}
+                  onClick={menu}
+                >
                   <b aria-hidden="true">?</b>
                 </button>
               </div>
@@ -461,15 +472,15 @@ export function App() {
                   setPlanning(true);
                 }}
               >
-                Zostúpiť pod ľad
+                {t`Zostúpiť pod ľad`}
                 <small>
                   {trekProblem(s) === 'rest'
-                    ? `${thawing(s) > 0 ? 'výťah až o' : 'oddych ešte'} ${clock(nextPair(s))}`
+                    ? `${thawing(s) > 0 ? t`výťah až o` : t`oddych ešte`} ${clock(nextPair(s))}`
                     : trekProblem(s) === 'drill'
-                      ? 'vrtná veža nebeží'
+                      ? t`vrtná veža nebeží`
                       : trekProblem(s) === 'fuel'
-                        ? `treba ${TREK.fuel} paliva`
-                        : 'vyber dvojicu a cieľ'}
+                        ? t`treba ${TREK.fuel} paliva`
+                        : t`vyber dvojicu a cieľ`}
                 </small>
               </button>
             )}
@@ -491,15 +502,13 @@ export function App() {
                 disabled={pages.length === 0}
               >
                 {pages.length > 0 && <img src={picture(s, pages.at(-1)!)} alt="" />}
-                <b>Denník</b>
-                <span>
-                  {pages.length} z {NOTES_TOTAL} zápisov
-                </span>
+                <b>{t`Denník`}</b>
+                <span>{t`${pages.length} z ${NOTES_TOTAL} zápisov`}</span>
                 {contact(s) && (
                   <small>
-                    <i>Teraz </i>
-                    {trustShort(s).split(',')[0]!.replace('Teraz ', '')}
-                    <i>{trustShort(s).replace(/^[^,]*/, '')}</i>
+                    <i>{t`Teraz `}</i>
+                    {trustNow(s)}
+                    <i>{doubt(s)}</i>
                   </small>
                 )}
               </button>
@@ -539,7 +548,7 @@ export function App() {
                 onClose={() => setSelected(null)}
               />
             ) : (
-              <div className="build" role="group" aria-label="Stavanie">
+              <div className="build" role="group" aria-label={t`Stavanie`}>
                 {BUILDABLE.map((type) => {
                   const { cost, staff, power: watts } = SPECS[type];
                   const locked = !unlocked(s, type);
@@ -562,16 +571,18 @@ export function App() {
                       <b>{BUILDINGS[type].name}</b>
                       <small>
                         {locked ? (
-                          'zatiaľ netreba'
+                          t`zatiaľ netreba`
                         ) : (
                           <>
-                            <i className={s.material < cost ? 'lack' : ''}>{cost} mat.</i>{' '}
+                            <i className={s.material < cost ? 'lack' : ''}>{t`${cost} mat.`}</i>{' '}
                             <i>
                               {watts > 0 ? '+' : '−'}
-                              {Math.abs(watts)} en.
+                              {t`${Math.abs(watts)} en.`}
                             </i>{' '}
                             {staff > 0 && (
-                              <i className={!hasStaff(s, staff) ? 'lack' : ''}>{staff} ľud.</i>
+                              <i
+                                className={!hasStaff(s, staff) ? 'lack' : ''}
+                              >{t`${staff} ľud.`}</i>
                             )}
                           </>
                         )}
@@ -592,8 +603,8 @@ export function App() {
                       refresh();
                     }}
                   >
-                    Sme pripravení
-                    <small>ísť po nich hneď</small>
+                    {t`Sme pripravení`}
+                    <small>{t`ísť po nich hneď`}</small>
                   </button>
                 )}
                 {canAir && (
@@ -605,11 +616,11 @@ export function App() {
                       refresh();
                     }}
                   >
-                    {s.airing ? 'Hrejeme dutinu' : 'Dole mrznú'}
+                    {s.airing ? t`Hrejeme dutinu` : t`Dole mrznú`}
                     <small>
                       {s.airing
-                        ? `berie ${RULES.airing} energie, vypnúť`
-                        : `hriať ich za ${RULES.airing} energie`}
+                        ? t`berie ${RULES.airing} energie, vypnúť`
+                        : t`hriať ich za ${RULES.airing} energie`}
                     </small>
                   </button>
                 )}
@@ -621,10 +632,9 @@ export function App() {
                       refresh();
                     }}
                   >
-                    Poslať ľudí na vrt
+                    {t`Poslať ľudí na vrt`}
                     <small>
-                      {RULES.hands.people} voľných ľudí na {RULES.hands.seconds} sekúnd, vrt pôjde
-                      dvakrát rýchlejšie
+                      {t`${RULES.hands.people} voľných ľudí na ${RULES.hands.seconds} sekúnd, vrt pôjde dvakrát rýchlejšie`}
                     </small>
                   </button>
                 )}
@@ -636,10 +646,9 @@ export function App() {
                       refresh();
                     }}
                   >
-                    Druhá zmena
+                    {t`Druhá zmena`}
                     <small>
-                      −{RULES.shift.material} materiálu, vrt pôjde {RULES.shift.seconds} sekúnd
-                      dvakrát rýchlejšie
+                      {t`−${RULES.shift.material} materiálu, vrt pôjde ${RULES.shift.seconds} sekúnd dvakrát rýchlejšie`}
                     </small>
                   </button>
                 )}
@@ -653,7 +662,7 @@ export function App() {
                     }}
                   >
                     {say(s, CARDS[s.offer.id].title)}
-                    <small>pozrieť ponuku, ešte {clock(s.offer.until - s.time)}</small>
+                    <small>{t`pozrieť ponuku, ešte ${clock(s.offer.until - s.time)}`}</small>
                   </button>
                 )}
                 {repairs.length > 1 && (
@@ -666,11 +675,11 @@ export function App() {
                       refresh();
                     }}
                   >
-                    {s.material >= bill ? 'Opraviť všetko' : 'Opraviť, na čo je materiál'}
+                    {s.material >= bill ? t`Opraviť všetko` : t`Opraviť, na čo je materiál`}
                     <small>
                       {s.material >= bill
-                        ? `${Math.ceil(bill)} materiálu`
-                        : `treba ${Math.ceil(bill)}, máme ${Math.floor(s.material)}`}
+                        ? t`${Math.ceil(bill)} materiálu`
+                        : t`treba ${Math.ceil(bill)}, máme ${Math.floor(s.material)}`}
                     </small>
                   </button>
                 )}
@@ -678,14 +687,14 @@ export function App() {
             )}
             {tip && !quick && (
               <p className="hint">
-                Klikni na hotovú budovu a vylepši ju. Vždy si vyberieš jedno z dvoch.
+                {t`Klikni na hotovú budovu a vylepši ju. Vždy si vyberieš jedno z dvoch.`}
               </p>
             )}
             {active && !card && (
               <p className={blocked ? 'hint lack' : 'hint'} role={blocked ? 'alert' : undefined}>
                 {blocked
                   ? PLACE_PROBLEMS[blocked]
-                  : `${BUILDINGS[active].text} Klikni na mapu, kam má prísť.`}
+                  : t`${BUILDINGS[active].text} Klikni na mapu, kam má prísť.`}
               </p>
             )}
           </footer>

@@ -1,11 +1,14 @@
-import changelog from '../../CHANGELOG.md?raw';
+import sk from '../../CHANGELOG.md?raw';
+import cs from '../../CHANGELOG.cs.md?raw';
+import en from '../../CHANGELOG.en.md?raw';
 import { useState } from 'react';
 import { Dialog } from './Dialog';
+import { language, t } from './lang';
 
-/** Novinky sa píšu len do CHANGELOG.md: nadpis `## dátum: názov` a pod ním odrážky.
+/** Novinky sú v CHANGELOG.md, preklady v CHANGELOG.cs.md a CHANGELOG.en.md: nadpis `## dátum: názov` a pod ním odrážky.
  * Odrážka so značkou `(príbeh)` prezrádza dej a ukáže sa až na vyžiadanie. */
 const STORY = '(príbeh) ';
-const RELEASES = changelog
+const RELEASES = { sk, cs, en }[language]
   .split(/^## /m)
   .slice(1)
   .map((part) => {
@@ -22,12 +25,13 @@ export function News({ onClose }: { onClose: () => void }) {
     title,
     items: items.filter((one) => all || !one.startsWith(STORY)),
   })).filter(({ items }) => items.length > 0);
+  const hidden = RELEASES.some(({ items }) => items.some((one) => one.startsWith(STORY)));
   return (
-    <Dialog label="Novinky" className="news" onEscape={onClose}>
-      <h2>Novinky</h2>
-      {!all && (
+    <Dialog label={t`Novinky`} className="news" onEscape={onClose}>
+      <h2>{t`Novinky`}</h2>
+      {!all && hidden && (
         <button type="button" onClick={() => setAll(true)}>
-          Ukázať aj tie, čo prezrádzajú príbeh
+          {t`Ukázať aj tie, čo prezrádzajú príbeh`}
         </button>
       )}
       {releases.map(({ title, items }) => (
@@ -41,7 +45,7 @@ export function News({ onClose }: { onClose: () => void }) {
         </section>
       ))}
       <button type="button" className="main" onClick={onClose}>
-        Zavrieť
+        {t`Zavrieť`}
       </button>
     </Dialog>
   );

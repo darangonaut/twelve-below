@@ -1,6 +1,6 @@
-# Dvanásty
+# Twelve Below
 
-Predtým „90° South“; priečinok, balík a kľúč uloženia ostali `90-south`.
+Predtým „Dvanásty“ a „90° South“; priečinok, balík a kľúč uloženia ostali `90-south`.
 
 Budovateľská stratégia: moderná polárna stanica a záhada pod ľadom. Low-poly 3D, plynulý čas s pauzou.
 Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.html` patrí k prvej a už neplatí.
@@ -35,6 +35,7 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
   lebo hráčom sa v druhej polovici hromadili zásoby a voľby prestali niečo znamenať.
 - Úpravy, ktoré hráč spozná, zapíš do `CHANGELOG.md` (želanie autora). Hra ho ukazuje ako Novinky:
   nadpis `## dátum: názov`, pod ním odrážky v jednom riadku, civilne a z pohľadu hráča.
+  Preklady patria do `CHANGELOG.cs.md` a `CHANGELOG.en.md`.
   Čo prezrádza dej, začni značkou `(príbeh)`; hra to skryje. Hráčovi už novinky raz pokazili pátranie.
 - Ladenie: hru treba zahrať ako človek cez obrazovku, nielen botmi. Potom postrehy, úprava a znova.
 - `tests/unit/variety.test.ts` stráži, že vyhrá aj hráč s náhodným vkusom a že sa dá dôjsť k rôznym koncom.
@@ -51,8 +52,10 @@ Staršie verzie sú pod tagmi `simulator-v0.1` a `stolovka-v0.2`; `docs/zadanie.
 - Nikto nezomrie, prehra je evakuácia.
 - `src/world/` len kreslí stav, nič v ňom nemení. Modely sú z jednoduchých tvarov v `models.ts`, žiadne súbory s grafikou.
   Časti, ktoré sa hýbu, majú meno a neprechádzajú zlučovaním v `Kit.done()`.
-- Texty sú v `src/ui/texts.ts`, slovenčina.
+- Texty sú v `src/ui/texts.ts` po slovensky, vždy ako `` t`…` `` z `src/ui/lang.ts`. Slovenský text je kľúč do
+  `src/ui/translations.json` (`[česky, anglicky]`). Kto text zmení alebo pridá, doplní oba preklady; stráži to
+  `tests/unit/lang.test.ts`. Jazyk sa zisťuje raz pri načítaní, preto jeho zmena načíta stránku znova.
 - Zmena tvaru `Station`: zvýš `version`. Staré uloženie sa zahodí, alebo sa v `save.ts` doplní, keď pribudli len nové polia.
 - Overenie: `npm run typecheck && npm run lint && npm test`, pri zmene vzhľadu aj `npm run test:e2e`
   a pozri snímky v `test-results/`.
-- Verejné repo `darangonaut/dvanasty`, hra beží na https://darangonaut.github.io/dvanasty/ (`npm run deploy:pages`). Vetva `stolovka` a tagy starých prototypov sú len lokálne.
+- Verejné repo `darangonaut/twelve-below`, hra beží na https://darangonaut.github.io/twelve-below/ (`npm run deploy:pages`). Vetva `stolovka` a tagy starých prototypov sú len lokálne.

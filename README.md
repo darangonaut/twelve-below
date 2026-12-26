@@ -1,44 +1,41 @@
-# Dvanásty
+# Twelve Below
 
-Budovateľská stratégia o polárnej stanici. V marci 1958 tu zmizla výprava jedenástich ľudí.
-Nájdi ich, zisti, čo sa stalo pod ľadom, a priveď domov čo najviac z nich. Niekto z tvojej posádky
-ti v tom bráni. Jedna hra trvá 20 až 30 minút, hrá sa v prehliadači na počítači aj na mobile, po slovensky.
+A base-building strategy game about a polar station. In March 1958, an expedition of eleven people vanished here.
+Find them, learn what happened under the ice, and bring home as many as you can. Someone in your own crew is
+trying to stop you. One game takes 20 to 30 minutes and runs in the browser, on a computer or a phone,
+in English, Czech and Slovak.
 
 TypeScript · React · Vite · Three.js · Vitest · Playwright
 
-**Hrať online:** https://darangonaut.github.io/dvanasty/
+**Play online:** https://darangonaut.github.io/twelve-below/
 
-![Polárna stanica v lete](docs/screenshots/stanica.png)
+![Polar station in summer](docs/screenshots/station.png)
 
-| Zima bez paliva                                                | Zostup pod ľad                                   |
-| -------------------------------------------------------------- | ------------------------------------------------ |
-| ![Stanica v zime, generátory stoja](docs/screenshots/zima.png) | ![Chodby pod ľadom](docs/screenshots/zostup.png) |
+| Winter with no fuel                                                   | Under the ice                                          |
+| --------------------------------------------------------------------- | ------------------------------------------------------ |
+| ![Station in winter, generators stopped](docs/screenshots/winter.png) | ![Tunnels under the ice](docs/screenshots/descent.png) |
 
-## Ako hrať
+## How to play
 
-- **Pátraj.** Vysielač zachytí signál, vozidlo privezie nález a laboratórium ukáže, čo to je. Potom sa vŕta a zostupuje do chodieb pod ľadom.
-- **Stavaj.** Klikni dole na budovu a potom na mapu. Hotovú budovu vylepšíš jedným z dvoch spôsobov.
-- **Udrž teplo.** V zime vrtuľník nelieta a kúri sa viac. Keď teplo klesne na nulu, stanicu treba opustiť.
-- **Rozhoduj.** Pri rozhodnutí čas stojí. Komu uveríš a komu pomôžeš, zmení, kto sa na konci vráti.
+- **Search.** The radio mast picks up a signal, a vehicle brings back the find and the laboratory works out what it is. Then you drill, and go down into the tunnels.
+- **Build.** Click a building at the bottom, then click the map. Every finished building can be upgraded in one of two ways.
+- **Keep warm.** In winter the helicopter doesn't fly and heating takes more power. If warmth drops to zero, you have to abandon the station.
+- **Decide.** Time stops while you decide. Who you believe and who you help changes who comes back.
 
-Ťahanie posúva mapu, koliesko alebo dva prsty približujú, pravé tlačidlo otáča, medzerník je pauza,
-Esc zruší stavanie. Hra sa ukladá sama v prehliadači.
+Drag to move the map, zoom with the wheel or two fingers, rotate with the right button, space to pause, Esc to cancel
+building. The game saves itself in your browser.
 
-## Spustenie
+## Development
 
 ```sh
 npm install
 npm run dev            # http://localhost:5173
-npm run build          # statické súbory v dist/, žiadny backend
-npm run deploy:pages   # nasadenie na GitHub Pages (vetva gh-pages)
+npm run build          # static files in dist/, no backend
+npm test               # game rules and translations
+npm run test:e2e       # the game in a browser (macOS with a GPU)
+npm run balance        # how often the bots win
+npm run deploy:pages   # publish to GitHub Pages (gh-pages branch)
 ```
 
-## Testy
-
-```sh
-npm test               # pravidlá hry
-npm run test:e2e       # hra v prehliadači (macOS, s grafickou kartou)
-npm run balance        # úspešnosť botov
-```
-
-Novinky sú v [CHANGELOG.md](CHANGELOG.md).
+Code comments and commits are in Slovak. Texts are written in Slovak in `src/ui/texts.ts` and translated in
+`src/ui/translations.json`. What's new: [English](CHANGELOG.en.md), [Czech](CHANGELOG.cs.md), [Slovak](CHANGELOG.md).

@@ -4,6 +4,7 @@ import type { Station } from '@/game/station';
 import { picture } from '@/world/pictures';
 import { Dialog } from './Dialog';
 import { CARDS, NOTES, NOTES_TOTAL, say } from './texts';
+import { t } from './lang';
 
 interface DiaryProps {
   s: Station;
@@ -32,7 +33,7 @@ export function Diary({ s, pages, first, onClose }: DiaryProps) {
   const options = id && CARDS[id].options;
   const chosen = options && options.length > 1 && choice !== undefined ? options[choice] : null;
   return (
-    <Dialog label="Denník" className="book" onEscape={onClose}>
+    <Dialog label={t`Denník`} className="book" onEscape={onClose}>
       <div className="leaf" key={page}>
         <div className="plate">{id && <img src={picture(s, id)} alt="" />}</div>
         <article>
@@ -42,30 +43,30 @@ export function Diary({ s, pages, first, onClose }: DiaryProps) {
               <p>{say(s, NOTES[id].text)}</p>
               {chosen && (
                 <p className="chosen">
-                  Rozhodli sme sa: <b>{say(s, chosen.label)}</b>
+                  {t`Rozhodli sme sa:`} <b>{say(s, chosen.label)}</b>
                 </p>
               )}
             </>
           ) : (
             <>
-              <h2>Prázdna strana</h2>
-              <p>Ešte nevieme všetko. Zápisov, ktoré sa dajú nájsť: {missing}.</p>
+              <h2>{t`Prázdna strana`}</h2>
+              <p>{t`Ešte nevieme všetko. Zápisov, ktoré sa dajú nájsť: ${missing}.`}</p>
             </>
           )}
         </article>
       </div>
-      <nav aria-label="Listovanie">
+      <nav aria-label={t`Listovanie`}>
         <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>
-          Predošlá
+          {t`Predošlá`}
         </button>
         <span aria-live="polite">
-          {page < pages.length ? `${page + 1} / ${pages.length}` : 'Čo ešte chýba'}
+          {page < pages.length ? `${page + 1} / ${pages.length}` : t`Čo ešte chýba`}
         </span>
         <button type="button" disabled={page === last} onClick={() => setPage(page + 1)}>
-          Ďalšia
+          {t`Ďalšia`}
         </button>
         <button type="button" className="main" onClick={onClose}>
-          Zavrieť
+          {t`Zavrieť`}
         </button>
       </nav>
     </Dialog>

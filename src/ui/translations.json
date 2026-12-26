@@ -1,0 +1,1980 @@
+{
+  "Pátraj": ["Pátrej", "Search"],
+  "Vysielač zachytí signál, vozidlo privezie nález a laboratórium ukáže, čo to je. Potom sa vŕta a zostupuje do chodieb pod ľadom.": [
+    "Vysílač zachytí signál, vozidlo přiveze nález a laboratoř ukáže, co to je. Pak se vrtá a sestupuje do chodeb pod ledem.",
+    "The radio mast picks up a signal, a vehicle brings back the find and the laboratory works out what it is. Then you drill, and go down into the tunnels under the ice."
+  ],
+  "Stavaj": ["Stav", "Build"],
+  "Klikni dole na budovu a potom na mapu. Hotovú budovu vylepšíš jedným z dvoch spôsobov, vyber ten, čo sa ti hodí.": [
+    "Klikni dole na budovu a pak na mapu. Hotovou budovu vylepšíš jedním ze dvou způsobů, vyber ten, co se ti hodí.",
+    "Click a building at the bottom, then click the map. A finished building can be upgraded in one of two ways, so pick the one that suits you."
+  ],
+  "Udrž teplo": ["Udrž teplo", "Keep warm"],
+  "V zime vrtuľník nelieta a kúri sa viac. Keď teplo klesne na nulu, stanicu treba opustiť.": [
+    "V zimě vrtulník nelétá a topí se víc. Když teplo klesne na nulu, stanici je třeba opustit.",
+    "In winter the helicopter doesn't fly and heating takes more power. If warmth drops to zero, you have to abandon the station."
+  ],
+  "Rozhoduj": ["Rozhoduj", "Decide"],
+  "Pri rozhodnutí čas stojí. Komu uveríš a komu pomôžeš, zmení, kto sa na konci vráti.": [
+    "Při rozhodnutí čas stojí. Komu uvěříš a komu pomůžeš, změní, kdo se na konci vrátí.",
+    "Time stops while you decide. Who you believe and who you help changes who comes back in the end."
+  ],
+  "V marci 1958 tu zmizlo jedenásť ľudí.": [
+    "V březnu 1958 tu zmizelo jedenáct lidí.",
+    "In March 1958, eleven people vanished here."
+  ],
+  "Nikto nenašiel telá, tábor ani jedinú správu. Postav na tom mieste polárnu stanicu, prevŕtaj sa ľadom a zisti, čo sa im stalo. Ak sa ešte dá, priveď ich domov.": [
+    "Nikdo nenašel těla, tábor ani jedinou zprávu. Postav na tom místě polární stanici, provrtej se ledem a zjisti, co se jim stalo. Jestli to ještě jde, přiveď je domů.",
+    "No one ever found the bodies, the camp or a single message. Build a polar station on the spot, drill through the ice and find out what happened to them. If there is still time, bring them home."
+  ],
+  "Po boku máš Evu, jej dedo Anton bol medzi nimi. Lety ti platí ústav, ktorý výpravu kedysi poslal a nerád o nej hovorí. A niekto z tvojej posádky nechce, aby sa ti to podarilo.": [
+    "Po boku máš Evu, její děda Anton byl mezi nimi. Lety ti platí ústav, který výpravu kdysi poslal a nerad o ní mluví. A někdo z tvé posádky nechce, aby se ti to podařilo.",
+    "Eva is at your side. Her grandfather Anton was one of them. Your flights are paid for by the institute that once sent the expedition and doesn't like to talk about it. And someone in your crew doesn't want you to succeed."
+  ],
+  "Pokračovať": ["Pokračovat", "Continue"],
+  "Nová hra": ["Nová hra", "New game"],
+  "rozohraná sa zmaže": ["rozehraná se smaže", "your current game will be deleted"],
+  "Novinky": ["Novinky", "What's new"],
+  "Ako sa hrá": ["Jak se hraje", "How to play"],
+  "Mapu posúvaš ťahaním a približuješ kolieskom alebo dvoma prstami. Pauza je hore, na klávesnici medzerník. Hra trvá asi pol hodiny a ukladá sa sama.": [
+    "Mapu posouváš tažením a přibližuješ kolečkem nebo dvěma prsty. Pauza je nahoře, na klávesnici mezerník. Hra trvá asi půl hodiny a ukládá se sama.",
+    "Drag to move the map, zoom with the wheel or two fingers. Pause is at the top, or press the space bar. A game takes about half an hour and saves itself."
+  ],
+  "Pauza": ["Pauza", "Pause"],
+  "Normálna rýchlosť": ["Normální rychlost", "Normal speed"],
+  "Trojnásobná rýchlosť": ["Trojnásobná rychlost", "Triple speed"],
+  "Všetky vozidlá sú na ceste. Pomohla by garáž.": [
+    "Všechna vozidla jsou na cestě. Pomohla by garáž.",
+    "All vehicles are out. A garage would help."
+  ],
+  "Na opravu chýba materiál.": ["Na opravu chybí materiál.", "Not enough material for the repair."],
+  "Zbaliť úlohu": ["Sbalit úkol", "Collapse task"],
+  "Podrobnosti k úlohe": ["Podrobnosti k úkolu", "Task details"],
+  "Menej": ["Méně", "Less"],
+  "Viac": ["Více", "More"],
+  "Ukázať budovu": ["Ukázat budovu", "Show building"],
+  "Mapa stanice. Ťahaním ju posúvaš, kolieskom približuješ.": [
+    "Mapa stanice. Tažením ji posouváš, kolečkem přibližuješ.",
+    "Station map. Drag to move, scroll to zoom."
+  ],
+  "Opraviť: {0}, {1} materiálu": ["Opravit: {0}, {1} materiálu", "Repair: {0}, {1} material"],
+  "Pokazené: {0}": ["Porouchané: {0}", "Broken: {0}"],
+  "Opraviť": ["Opravit", "Repair"],
+  "{0} mat.": ["{0} mat.", "{0} mat."],
+  "čo o nej vieme": ["co o ní víme", "what we know about it"],
+  "+{0}, poslať vozidlo": ["+{0}, poslat vozidlo", "+{0}, send a vehicle"],
+  "poslať vozidlo": ["poslat vozidlo", "send a vehicle"],
+  "Rýchlosť hry": ["Rychlost hry", "Game speed"],
+  "Ukázať stanicu": ["Ukázat stanici", "Show station"],
+  "Úvod a pomoc": ["Úvod a nápověda", "Intro and help"],
+  "Zostúpiť pod ľad": ["Sestoupit pod led", "Go under the ice"],
+  "výťah až o": ["výtah až za", "lift ready in"],
+  "oddych ešte": ["odpočinek ještě", "resting for"],
+  "vrtná veža nebeží": ["vrtná věž neběží", "drill rig isn't running"],
+  "treba {0} paliva": ["potřeba {0} paliva", "needs {0} fuel"],
+  "vyber dvojicu a cieľ": ["vyber dvojici a cíl", "pick a pair and goal"],
+  "Denník": ["Deník", "Diary"],
+  "{0} z {1} zápisov": ["{0} z {1} zápisů", "{0} of {1} entries"],
+  "Teraz ": ["Teď ", "Now "],
+  "Stavanie": ["Stavění", "Building"],
+  "zatiaľ netreba": ["zatím netřeba", "not needed yet"],
+  "{0} en.": ["{0} en.", "{0} pwr"],
+  "{0} ľud.": ["{0} lid.", "{0} crew"],
+  "Sme pripravení": ["Jsme připraveni", "We are ready"],
+  "ísť po nich hneď": ["jít pro ně hned", "go and get them now"],
+  "Hrejeme dutinu": ["Hřejeme dutinu", "Heating the cavity"],
+  "Dole mrznú": ["Dole mrznou", "Freezing below"],
+  "berie {0} energie, vypnúť": ["bere {0} energie, vypnout", "uses {0} power, switch off"],
+  "hriať ich za {0} energie": ["hřát je za {0} energie", "heat them for {0} power"],
+  "Poslať ľudí na vrt": ["Poslat lidi na vrt", "Send people to the drill"],
+  "{0} voľných ľudí na {1} sekúnd, vrt pôjde dvakrát rýchlejšie": [
+    "{0} volných lidí na {1} sekund, vrt půjde dvakrát rychleji",
+    "{0} free crew for {1} seconds, drilling goes twice as fast"
+  ],
+  "Druhá zmena": ["Druhá směna", "Second shift"],
+  "−{0} materiálu, vrt pôjde {1} sekúnd dvakrát rýchlejšie": [
+    "−{0} materiálu, vrt půjde {1} sekund dvakrát rychleji",
+    "−{0} material, drilling goes twice as fast for {1} seconds"
+  ],
+  "pozrieť ponuku, ešte {0}": ["podívat se na nabídku, ještě {0}", "see the offer, {0} left"],
+  "Opraviť všetko": ["Opravit všechno", "Repair everything"],
+  "Opraviť, na čo je materiál": ["Opravit, na co je materiál", "Repair what we can afford"],
+  "{0} materiálu": ["{0} materiálu", "{0} material"],
+  "treba {0}, máme {1}": ["potřeba {0}, máme {1}", "needs {0}, we have {1}"],
+  "Klikni na hotovú budovu a vylepši ju. Vždy si vyberieš jedno z dvoch.": [
+    "Klikni na hotovou budovu a vylepši ji. Vždy si vybereš jedno ze dvou.",
+    "Click a finished building to upgrade it. You always choose one of two options."
+  ],
+  "{0} Klikni na mapu, kam má prísť.": [
+    "{0} Klikni na mapu, kam má přijít.",
+    "{0} Click the map where it should go."
+  ],
+  "Plný sklad": ["Plný sklad", "Storage full"],
+  "Materiál": ["Materiál", "Material"],
+  "Plná nádrž": ["Plná nádrž", "Tank full"],
+  "Palivo na {0}": ["Palivo na {0}", "Fuel for {0}"],
+  "Palivo": ["Palivo", "Fuel"],
+  "Chýba energia": ["Chybí energie", "Power short"],
+  "Voľná energia": ["Volná energie", "Free power"],
+  "Chýbajú ľudia": ["Chybějí lidé", "Crew short"],
+  "Voľní ľudia": ["Volní lidé", "Free crew"],
+  "Teplo": ["Teplo", "Warmth"],
+  "Zima ešte": ["Zima ještě", "Winter for"],
+  "Zima o": ["Zima za", "Winter in"],
+  "Búrka!": ["Bouře!", "Storm!"],
+  "Búrka o": ["Bouře za", "Storm in"],
+  "Vrtuľník {0}": ["Vrtulník {0}", "Helicopter {0}"],
+  "až po zime": ["až po zimě", "after winter"],
+  "Vrtuľník priletí až v lete": ["Vrtulník přiletí až v létě", "Helicopter returns in summer"],
+  "Vrtuľník priletí o {0} a privezie": [
+    "Vrtulník přiletí za {0} a přiveze",
+    "Helicopter in {0} brings"
+  ],
+  "Náklad vrtuľníka": ["Náklad vrtulníku", "Helicopter cargo"],
+  "{0} pal.": ["{0} pal.", "{0} fuel"],
+  "Rýchlosť vŕtania": ["Rychlost vrtání", "Drilling speed"],
+  "Opatrne": ["Opatrně", "Careful"],
+  "slabšie otrasy": ["slabší otřesy", "weaker tremors"],
+  "Naplno": ["Naplno", "Full power"],
+  "otrasy oberú o dôveru": ["otřesy uberou důvěru", "tremors cost trust"],
+  "rýchlejšie, silné otrasy": ["rychlejší, silné otřesy", "faster, strong tremors"],
+  "prestane dávať energiu": ["přestane dávat energii", "stops giving power"],
+  "začne dávať energiu": ["začne dávat energii", "starts giving power"],
+  "ľudí a energiu": ["lidi a energii", "crew and power"],
+  "energiu": ["energii", "power"],
+  "uvoľní {0}": ["uvolní {0}", "frees {0}"],
+  "potrebuje {0}": ["potřebuje {0}", "needs {0}"],
+  "Kým sa neopraví, nepracuje.": [
+    "Dokud se neopraví, nepracuje.",
+    "It won't work until it is repaired."
+  ],
+  "Opotrebenie {0} %. ": ["Opotřebení {0} %. ", "Wear {0}%. "],
+  "Vyber si jedno z dvoch vylepšení.": [
+    "Vyber si jedno ze dvou vylepšení.",
+    "Choose one of two upgrades."
+  ],
+  "Druhé vylepšenie stojí dvojnásobok.": [
+    "Druhé vylepšení stojí dvojnásobek.",
+    "The second upgrade costs double."
+  ],
+  "Druhé pôjde pridať po prvom náleze vo vrte.": [
+    "Druhé půjde přidat po prvním nálezu ve vrtu.",
+    "You can add the second one after the first find in the borehole."
+  ],
+  "Vylepšenie, vyber jedno": ["Vylepšení, vyber jedno", "Upgrades, choose one"],
+  "Vypnúť": ["Vypnout", "Switch off"],
+  "Zapnúť": ["Zapnout", "Switch on"],
+  "Naozaj zbúrať?": ["Opravdu zbourat?", "Really demolish?"],
+  "Zbúrať": ["Zbourat", "Demolish"],
+  "+{0} materiálu": ["+{0} materiálu", "+{0} material"],
+  "Naozaj zmazať stanicu?": ["Opravdu smazat stanici?", "Really delete the station?"],
+  "Začať odznova": ["Začít znovu", "Start over"],
+  "späť sa to vrátiť nedá": ["zpátky to vrátit nejde", "this can't be undone"],
+  "táto stanica sa zmaže": ["tato stanice se smaže", "this station will be deleted"],
+  "Zavrieť": ["Zavřít", "Close"],
+  "Otras pri vŕtaní naplno ich vystrašil, jeden nám prestal veriť. ": [
+    "Otřes při vrtání naplno je vyděsil, jeden nám přestal věřit. ",
+    "The tremor from drilling at full power scared them, and one of them stopped trusting us. "
+  ],
+  "Dole im je zima, jeden nám prestal veriť. ": [
+    "Dole je jim zima, jeden nám přestal věřit. ",
+    "They are cold down there, and one of them stopped trusting us. "
+  ],
+  "Máme {0} z {1} materiálu a {2} z {3} paliva. Voľní ľudia: {4}.": [
+    "Máme {0} z {1} materiálu a {2} z {3} paliva. Volní lidé: {4}.",
+    "We have {0} of {1} material and {2} of {3} fuel. Free crew: {4}."
+  ],
+  "(na to nemáme)": ["(na to nemáme)", "(we can't afford this)"],
+  "Trvanie": ["Trvání", "Time"],
+  "Zimy": ["Zimy", "Winters"],
+  "Zachránení": ["Zachránění", "Rescued"],
+  "Hĺbka": ["Hloubka", "Depth"],
+  "{0} z {1}": ["{0} z {1}", "{0} of {1}"],
+  "{0} m": ["{0} m", "{0} m"],
+  "Založiť novú stanicu": ["Založit novou stanici", "Start a new station"],
+  "Zostup pod ľad": ["Sestup pod led", "Descent under the ice"],
+  "Kto pôjde? Vyber dvoch.": ["Kdo půjde? Vyber dva.", "Who is going? Choose two."],
+  "oddychuje ešte {0}": ["odpočívá ještě {0}", "resting for {0}"],
+  "už tu nie je": ["už tu není", "no longer here"],
+  "Predošlé zostupy. {0}": ["Předchozí sestupy. {0}", "Earlier descents. {0}"],
+  "Po čo idú?": ["Pro co jdou?", "What are they after?"],
+  "Tam a späť aspoň {0} tepla,": [
+    "Tam a zpět aspoň {0} tepla,",
+    "There and back takes at least {0} warmth,"
+  ],
+  "chýba {0}. {1}": ["chybí {0}. {1}", "{0} short. {1}"],
+  "rezerva {0}.": ["rezerva {0}.", "{0} to spare."],
+  "Vziať kachle": ["Vzít kamna", "Take the stove"],
+  "+{0} tepla, −{1} paliva": ["+{0} tepla, −{1} paliva", "+{0} warmth, −{1} fuel"],
+  "Zostúpiť": ["Sestoupit", "Go down"],
+  "−{0} paliva, teplo {1}": ["−{0} paliva, teplo {1}", "−{0} fuel, warmth {1}"],
+  "Zrušiť": ["Zrušit", "Cancel"],
+  "{0} paliva": ["{0} paliva", "{0} fuel"],
+  "Späť": ["Zpět", "Back"],
+  "Tu sme boli": ["Tady jsme byli", "We were here"],
+  "Naozaj skončiť?": ["Opravdu skončit?", "Really finish?"],
+  "−{0} teplo": ["−{0} teplo", "−{0} warmth"],
+  "Cieľ: {0}": ["Cíl: {0}", "Goal: {0}"],
+  "Teplo {0}": ["Teplo {0}", "Warmth {0}"],
+  "Každý krok stojí teplo. Vráť sa k výťahu skôr, než dôjde.": [
+    "Každý krok stojí teplo. Vrať se k výtahu dřív, než dojde.",
+    "Every step costs warmth. Get back to the lift before it runs out."
+  ],
+  "Známa cesta späť je zasypaná, musia skúsiť iné chodby.": [
+    "Známá cesta zpět je zasypaná, musí zkusit jiné chodby.",
+    "The known way back is buried. They have to try other tunnels."
+  ],
+  "Známa cesta späť stojí {0}.{1}": [
+    "Známá cesta zpět stojí {0}.{1}",
+    "The known way back costs {0}.{1}"
+  ],
+  " Presne toľko tepla máte!": [" Přesně tolik tepla máte!", " That is exactly what you have!"],
+  " Toľko tepla už nemáte!": [" Tolik tepla už nemáte!", " You no longer have that much!"],
+  " Skratka cez neznáme chodby stojí {0} alebo viac.": [
+    " Zkratka přes neznámé chodby stojí {0} nebo víc.",
+    " A shortcut through unknown tunnels costs {0} or more."
+  ],
+  "Vzdať to": ["Vzdát to", "Give up"],
+  "Ukončiť zostup a vrátiť sa": ["Ukončit sestup a vrátit se", "End the descent and go back"],
+  "vytiahnu ich, náklad ostane dole": [
+    "vytáhnou je, náklad zůstane dole",
+    "they are pulled out, the load stays below"
+  ],
+  "{0} nesú:": ["{0} nesou:", "{0} are carrying:"],
+  " a ": [" a ", " and "],
+  "zatiaľ nič": ["zatím nic", "nothing yet"],
+  "Koniec zostupu": ["Konec sestupu", "End of the descent"],
+  "Sú späť": ["Jsou zpátky", "They are back"],
+  "Ťahali sme ich hore": ["Tahali jsme je nahoru", "We had to haul them up"],
+  "Na stanicu priniesli: {0}.{1}": ["Na stanici přinesli: {0}.{1}", "They brought back: {0}.{1}"],
+  "Vrátili sa s prázdnymi rukami, ale celí.": [
+    "Vrátili se s prázdnýma rukama, ale celí.",
+    "They came back empty-handed, but in one piece."
+  ],
+  "Došlo im teplo a náklad ostal dole. Budú v poriadku, no na {0} sekúnd bude chýbať posádka dvoch ľudí.": [
+    "Došlo jim teplo a náklad zůstal dole. Budou v pořádku, ale na {0} sekund bude posádka o dva lidi menší.",
+    "They ran out of warmth and the load stayed below. They will be fine, but the crew is two people short for {0} seconds."
+  ],
+  " Do skladu sa nezmestilo: {0}.": [
+    " Do skladu se nevešlo: {0}.",
+    " There was no room in storage for: {0}."
+  ],
+  " Eva rozprávala do ľadu a niekto ju počul. Neskôr sa to zíde.": [
+    " Eva mluvila do ledu a někdo ji slyšel. Později se to bude hodit.",
+    " Eva spoke into the ice and someone heard her. It will help later."
+  ],
+  " Lano bolo prerezané čistým rezom. Mohol to urobiť niekto z nich, no nikto sa nepriznal.": [
+    " Lano bylo přeříznuté čistým řezem. Mohl to udělat někdo z nich, ale nikdo se nepřiznal.",
+    " The rope had been cut clean through. One of them could have done it, but no one owned up."
+  ],
+  "Späť na stanicu": ["Zpět na stanici", "Back to the station"],
+  "Rozhodli sme sa:": ["Rozhodli jsme se:", "We decided:"],
+  "Prázdna strana": ["Prázdná strana", "Blank page"],
+  "Ešte nevieme všetko. Zápisov, ktoré sa dajú nájsť: {0}.": [
+    "Ještě nevíme všechno. Zápisů, které se dají najít: {0}.",
+    "We don't know everything yet. Entries still to be found: {0}."
+  ],
+  "Listovanie": ["Listování", "Pages"],
+  "Predošlá": ["Předchozí", "Previous"],
+  "Čo ešte chýba": ["Co ještě chybí", "Still missing"],
+  "Ďalšia": ["Další", "Next"],
+  "Ukázať aj tie, čo prezrádzajú príbeh": [
+    "Ukázat i ty, co prozrazují příběh",
+    "Show story spoilers too"
+  ],
+  "Veliteľstvo": ["Velitelství", "Headquarters"],
+  "Srdce stanice. Bývajú tu prví štyria ľudia.": [
+    "Srdce stanice. Bydlí tu první čtyři lidé.",
+    "The heart of the station. The first four people live here."
+  ],
+  "Heliport": ["Heliport", "Helipad"],
+  "Každých {0} sekúnd sem priletí vrtuľník. Pokazený heliport prijme len polovicu nákladu.": [
+    "Každých {0} sekund sem přiletí vrtulník. Porouchaný heliport přijme jen polovinu nákladu.",
+    "A helicopter lands here every {0} seconds. A broken helipad takes only half the cargo."
+  ],
+  "Generátor": ["Generátor", "Generator"],
+  "Vyrába najviac energie. Páli len toľko paliva, koľko nepokryjú turbíny.": [
+    "Vyrábí nejvíc energie. Pálí jen tolik paliva, kolik nepokryjí turbíny.",
+    "Makes the most power. It only burns fuel for what the turbines can't cover."
+  ],
+  "Veterná turbína": ["Větrná turbína", "Wind turbine"],
+  "Energia bez paliva a bez obsluhy. V búrke dá len polovicu.": [
+    "Energie bez paliva a bez obsluhy. V bouři dá jen polovinu.",
+    "Power with no fuel and no crew. Gives only half in a storm."
+  ],
+  "Dielňa": ["Dílna", "Workshop"],
+  "Priebežne opravuje opotrebenie všetkých budov.": [
+    "Průběžně opravuje opotřebení všech budov.",
+    "Steadily repairs wear on all buildings."
+  ],
+  "Vysielač": ["Vysílač", "Radio mast"],
+  "Hľadá signály a zhodené zásoby v okolí. Počas búrky nepočuje nič.": [
+    "Hledá signály a shozené zásoby v okolí. Během bouře neslyší nic.",
+    "Searches the area for signals and dropped supplies. Hears nothing during a storm."
+  ],
+  "Laboratórium": ["Laboratoř", "Laboratory"],
+  "Skúma všetko, čo vozidlá privezú.": [
+    "Zkoumá všechno, co vozidla přivezou.",
+    "Examines everything the vehicles bring back."
+  ],
+  "Ubytovňa": ["Ubytovna", "Quarters"],
+  "Miesto pre štyroch ďalších ľudí. V zime berie o niečo viac energie.": [
+    "Místo pro čtyři další lidi. V zimě bere o něco víc energie.",
+    "Room for four more people. Uses a little more power in winter."
+  ],
+  "Garáž": ["Garáž", "Garage"],
+  "Pridá ďalšie pásové vozidlo.": ["Přidá další pásové vozidlo.", "Adds another tracked vehicle."],
+  "Vrtná veža": ["Vrtná věž", "Drill rig"],
+  "Prevŕta sa ľadom. Musí stáť hneď vedľa anomálie.": [
+    "Provrtá se ledem. Musí stát hned vedle anomálie.",
+    "Drills through the ice. Must stand right next to the anomaly."
+  ],
+  "Tavič": ["Tavič", "Melter"],
+  "Roztaví to, na čo vrták nestačí. Stojí hneď vedľa anomálie a žerie veľa energie.": [
+    "Roztaví to, na co vrták nestačí. Stojí hned vedle anomálie a žere hodně energie.",
+    "Melts what the drill can't handle. Stands right next to the anomaly and eats a lot of power."
+  ],
+  "Chýba materiál. Ďalší privezie vrtuľník.": [
+    "Chybí materiál. Další přiveze vrtulník.",
+    "Not enough material. The helicopter will bring more."
+  ],
+  "Nemá tu kto pracovať. Postav ubytovňu.": [
+    "Nemá tu kdo pracovat. Postav ubytovnu.",
+    "There is no one to work here. Build quarters."
+  ],
+  "Tu už niečo stojí alebo tadiaľ vedie chodník.": [
+    "Tady už něco stojí nebo tudy vede chodník.",
+    "Something already stands here, or a path runs through."
+  ],
+  "Tu je svah, stavať sa dá len na rovine.": [
+    "Tady je svah, stavět se dá jen na rovině.",
+    "This is a slope. You can only build on flat ground."
+  ],
+  "Toto patrí hneď vedľa anomálie.": [
+    "Tohle patří hned vedle anomálie.",
+    "This belongs right next to the anomaly."
+  ],
+  "Lôžka navyše": ["Lůžka navíc", "Extra bunks"],
+  "posádka má o 2 ľudí viac": ["posádka má o 2 lidi víc", "2 more crew"],
+  "Hrubšie steny": ["Silnější stěny", "Thicker walls"],
+  "bez energie stanica chladne o polovicu pomalšie": [
+    "bez energie stanice chladne o polovinu pomaleji",
+    "without power the station cools half as fast"
+  ],
+  "Svetlá na pristátie": ["Světla na přistání", "Landing lights"],
+  "vrtuľník lieta aj v zime": ["vrtulník létá i v zimě", "the helicopter flies in winter too"],
+  "Väčší sklad": ["Větší sklad", "Bigger store"],
+  "každý let privezie o 40 % viac": [
+    "každý let přiveze o 40 % víc",
+    "every flight brings 40% more"
+  ],
+  "Úsporný motor": ["Úsporný motor", "Efficient engine"],
+  "spáli o polovicu menej paliva": ["spálí o polovinu méně paliva", "burns half as much fuel"],
+  "Silnejší motor": ["Silnější motor", "Stronger engine"],
+  "+3 energie, ale vie spáliť viac paliva": [
+    "+3 energie, ale umí spálit víc paliva",
+    "+3 power, but can burn more fuel"
+  ],
+  "Odolné lopatky": ["Odolné lopatky", "Tough blades"],
+  "v búrke dá plný výkon": ["v bouři dá plný výkon", "full output in a storm"],
+  "Dlhšie lopatky": ["Delší lopatky", "Longer blades"],
+  "+2 energie": ["+2 energie", "+2 power"],
+  "Automatika": ["Automatika", "Automation"],
+  "nepotrebuje žiadnych ľudí": ["nepotřebuje žádné lidi", "needs no crew"],
+  "Silnejší prijímač": ["Silnější přijímač", "Stronger receiver"],
+  "hľadá o 60 % rýchlejšie": ["hledá o 60 % rychleji", "searches 60% faster"],
+  "Lepší mikroskop": ["Lepší mikroskop", "Better microscope"],
+  "skúma o 60 % rýchlejšie": ["zkoumá o 60 % rychleji", "examines 60% faster"],
+  "Ďalšie poschodie": ["Další poschodí", "Extra floor"],
+  "miesto pre 2 ľudí navyše": ["místo pro 2 lidi navíc", "room for 2 more people"],
+  "Tepelná izolácia": ["Tepelná izolace", "Insulation"],
+  "nepotrebuje žiadnu energiu, ani v zime": [
+    "nepotřebuje žádnou energii, ani v zimě",
+    "needs no power, not even in winter"
+  ],
+  "Rýchlejšie motory": ["Rychlejší motory", "Faster engines"],
+  "vozidlá jazdia o 60 % rýchlejšie": [
+    "vozidla jezdí o 60 % rychleji",
+    "vehicles drive 60% faster"
+  ],
+  "Sklad dielov": ["Sklad dílů", "Spare parts"],
+  "všetky opravy stoja polovicu": ["všechny opravy stojí polovinu", "all repairs cost half"],
+  "Tlmiče": ["Tlumiče", "Dampers"],
+  "otrasy sú o 40 % slabšie": ["otřesy jsou o 40 % slabší", "tremors are 40% weaker"],
+  "Úspora tepla": ["Úspora tepla", "Heat saver"],
+  "potrebuje o 2 energie menej": ["potřebuje o 2 energie méně", "needs 2 less power"],
+  "Slabý signál": ["Slabý signál", "Faint signal"],
+  "Kovový odraz": ["Kovový odraz", "Metal echo"],
+  "Teplé miesto": ["Teplé místo", "Warm spot"],
+  "Zhasnuté svetlo": ["Zhasnuté světlo", "Light gone out"],
+  "Cudzie vysielanie": ["Cizí vysílání", "Strange broadcast"],
+  "Tlkot pod snehom": ["Tlukot pod sněhem", "Beating under the snow"],
+  "Anomália": ["Anomálie", "Anomaly"],
+  "Zhodený materiál": ["Shozený materiál", "Dropped material"],
+  "Zhodené palivo": ["Shozené palivo", "Dropped fuel"],
+  "Karol": ["Karol", "Karol"],
+  "Nina": ["Nina", "Nina"],
+  "Oskar": ["Oskar", "Oskar"],
+  "Káble sú prestrihnuté zľava a kliešte nechali odtlačok naopak. Takto ich drží len ľavák.": [
+    "Kabely jsou přestřižené zleva a kleště nechaly otisk obráceně. Takhle je drží jen levák.",
+    "The cables were cut from the left and the pliers left their mark the wrong way round. Only a left-hander holds them like that."
+  ],
+  "kliešte držal ľavák": ["kleště držel levák", "the pliers were held by a left-hander"],
+  "Uprostred chodby ležia kliešte pre ľaváka, úhľadne, rukoväťou ku dverám. Námraza pod nimi je neporušená. Neodhodil ich tam nikto v behu, niekto ich tam položil.": [
+    "Uprostřed chodby leží kleště pro leváka, úhledně, rukojetí ke dveřím. Námraza pod nimi je neporušená. Nikdo je tam neodhodil v běhu, někdo je tam položil.",
+    "Left-handed pliers lie in the middle of the corridor, neatly, handles towards the door. The frost beneath them is unbroken. No one dropped them on the run. Someone placed them there."
+  ],
+  "kliešte pre ľaváka ležali úhľadne uprostred chodby": [
+    "kleště pro leváka ležely úhledně uprostřed chodby",
+    "left-handed pliers lay neatly in the middle of the corridor"
+  ],
+  "Dvere si pamätajú každú kartu. O tretej ráno ich otvorila karta, ktorú má len nočná služba.": [
+    "Dveře si pamatují každou kartu. Ve tři ráno je otevřela karta, kterou má jen noční služba.",
+    "The door remembers every card. At three in the morning it was opened with a card that only the night shift has."
+  ],
+  "dvere o tretej otvorila karta nočnej služby": [
+    "dveře ve tři otevřela karta noční služby",
+    "the door was opened at three with a night shift card"
+  ],
+  "V zápisníku služieb je nočná smena podčiarknutá červeným. Služba bola pred týždňom, ale atrament sa ešte rozmazáva. Niekto to podčiarkol až dnes.": [
+    "V zápisníku služeb je noční směna podtržená červeně. Služba byla před týdnem, ale inkoust se ještě rozmazává. Někdo to podtrhl až dnes.",
+    "In the duty log, the night shift is underlined in red. That shift was a week ago, but the ink still smears. Someone underlined it today."
+  ],
+  "nočnú smenu v zápisníku niekto podčiarkol čerstvým atramentom": [
+    "noční směnu v zápisníku někdo podtrhl čerstvým inkoustem",
+    "someone underlined the night shift in the log with fresh ink"
+  ],
+  "Za stenou je v snehu čerstvý ohorok. Kto tam stál, stál tam dlho a fajčil.": [
+    "Za stěnou je ve sněhu čerstvý nedopalek. Kdo tam stál, stál tam dlouho a kouřil.",
+    "There is a fresh cigarette end in the snow behind the wall. Whoever stood there stood for a long time, smoking."
+  ],
+  "pri stene stál niekto, kto fajčí": [
+    "u stěny stál někdo, kdo kouří",
+    "a smoker stood by the wall"
+  ],
+  "Na poličke pri vysielači leží ohorok. Je celý, čistý a studený, popol nikde. Nikto ho tu nefajčil.": [
+    "Na poličce u vysílače leží nedopalek. Je celý, čistý a studený, popel nikde. Nikdo ho tu nekouřil.",
+    "A cigarette end lies on the shelf by the mast. It is whole, clean and cold, with no ash anywhere. No one smoked it here."
+  ],
+  "ohorok na poličke bol čistý a bez popola": [
+    "nedopalek na poličce byl čistý a bez popela",
+    "the cigarette end on the shelf was clean, with no ash"
+  ],
+  "mechanik, ľavák, nefajčí, slúžil v noci": [
+    "mechanik, levák, nekouří, sloužil v noci",
+    "mechanic, left-handed, doesn't smoke, worked nights"
+  ],
+  "lekárka, praváčka, fajčí, slúžila v noci": [
+    "lékařka, pravačka, kouří, sloužila v noci",
+    "doctor, right-handed, smokes, worked nights"
+  ],
+  "spojár, ľavák, fajčí, slúžil cez deň": [
+    "spojař, levák, kouří, sloužil přes den",
+    "radio operator, left-handed, smokes, worked days"
+  ],
+  "Eva": ["Eva", "Eva"],
+  "rozumie hlasom v ľade": ["rozumí hlasům v ledu", "understands the voices in the ice"],
+  "zával ho nestojí teplo navyše": ["zával ho nestojí teplo navíc", "rubble costs no extra warmth"],
+  "+2 teplo na začiatku": ["+2 teplo na začátku", "+2 warmth at the start"],
+  "zistí, čo je o miestnosť ďalej": ["zjistí, co je o místnost dál", "sees one room further"],
+  "Starý generátor": ["Starý generátor", "Old generator"],
+  "+4 energie natrvalo, bez paliva": [
+    "+4 energie natrvalo, bez paliva",
+    "+4 power for good, no fuel"
+  ],
+  "Teplý prameň": ["Teplý pramen", "Warm spring"],
+  "kúrenie v zime stojí oveľa menej energie": [
+    "topení v zimě stojí mnohem méně energie",
+    "winter heating takes far less power"
+  ],
+  "Kajuty výpravy": ["Kajuty výpravy", "Expedition cabins"],
+  "miesto pre 3 ľudí navyše": ["místo pro 3 lidi navíc", "room for 3 more people"],
+  "Údržbársky robot": ["Údržbářský robot", "Maintenance robot"],
+  "opravuje budovy ako ďalšia dielňa": [
+    "opravuje budovy jako další dílna",
+    "repairs buildings like another workshop"
+  ],
+  "Oceľové výstuhy": ["Ocelové výztuhy", "Steel braces"],
+  "otrasy sú o polovicu slabšie": ["otřesy jsou o polovinu slabší", "tremors are half as strong"],
+  "Nahrávka z tábora": ["Nahrávka z tábora", "Tape from the camp"],
+  "z výpravy nám uveria ďalší dvaja": [
+    "z výpravy nám uvěří další dva",
+    "two more of the expedition will trust us"
+  ],
+  "Spiaca dvojica": ["Spící dvojice", "Sleeping pair"],
+  "dvaja z výpravy budú v bezpečí na stanici": [
+    "dva z výpravy budou v bezpečí na stanici",
+    "two of the expedition will be safe at the station"
+  ],
+  "Zabudnutý sklad": ["Zapomenutý sklad", "Forgotten store"],
+  "zásoby, zakaždým polovica predošlých": [
+    "zásoby, pokaždé polovina předchozích",
+    "supplies, half as much each time"
+  ],
+  "Výťah hore": ["Výtah nahoru", "Lift up"],
+  "koniec zostupu": ["konec sestupu", "ends the descent"],
+  "Prázdna sieň": ["Prázdná síň", "Empty hall"],
+  "Debny": ["Bedny", "Crates"],
+  "+{0} mat.": ["+{0} mat.", "+{0} mat."],
+  "Sudy": ["Sudy", "Barrels"],
+  "+{0} pal.": ["+{0} pal.", "+{0} fuel"],
+  "Teplý výver": ["Teplý vývěr", "Warm vent"],
+  "Zával": ["Zával", "Rubble"],
+  "za ním +{0} mat.": ["za ním +{0} mat.", "+{0} mat. behind it"],
+  "Trhlina": ["Trhlina", "Crevasse"],
+  "+{0} mat., v {1} % pád o {2}": [
+    "+{0} mat., v {1} % pád o {2}",
+    "+{0} mat., {1}% chance to fall and lose {2}"
+  ],
+  "Hlas v ľade": ["Hlas v ledu", "Voice in the ice"],
+  "Cieľ": ["Cíl", "Goal"],
+  "cieľ zostupu": ["cíl sestupu", "the goal of the descent"],
+  "Pomôžu kachle alebo Nina.": ["Pomůžou kamna nebo Nina.", "The stove or Nina would help."],
+  "Pomôžu kachle.": ["Pomůžou kamna.", "The stove would help."],
+  "Pomôže Nina.": ["Pomůže Nina.", "Nina would help."],
+  "Pomôžu len kachle spolu s Ninou.": [
+    "Pomůžou jen kamna spolu s Ninou.",
+    "Only the stove and Nina together would help."
+  ],
+  "Zachráni ich len teplý výver.": [
+    "Zachrání je jen teplý vývěr.",
+    "Only a warm vent can save them."
+  ],
+  "zohreje o {0}": ["zahřeje o {0}", "gives {0} warmth"],
+  "v {0} % pád o {1}": ["v {0} % pád o {1}", "{0}% chance to fall and lose {1}"],
+  "Sonda hlási pokojné chodby.": ["Sonda hlásí klidné chodby.", "The probe reports quiet tunnels."],
+  "Sonda hlási chodby plné závalov. Zíde sa niekto, kto ich vie prejsť.": [
+    "Sonda hlásí chodby plné závalů. Bude se hodit někdo, kdo je umí přejít.",
+    "The probe reports tunnels full of rubble. Someone who can get through it would come in handy."
+  ],
+  "Sonda hlási samé trhliny. Zíde sa teplo navyše.": [
+    "Sonda hlásí samé trhliny. Bude se hodit teplo navíc.",
+    "The probe reports nothing but crevasses. Extra warmth would come in handy."
+  ],
+  "Výťah ich spustil do tmy. Svetlo dosiahne len do vedľajších miestností.": [
+    "Výtah je spustil do tmy. Světlo dosáhne jen do vedlejších místností.",
+    "The lift lowered them into the dark. Their light only reaches the next rooms."
+  ],
+  "Nič, len ich vlastné kroky.": [
+    "Nic, jen jejich vlastní kroky.",
+    "Nothing but their own footsteps."
+  ],
+  "Našli debny: +{0} materiálu.": [
+    "Našli bedny: +{0} materiálu.",
+    "They found crates: +{0} material."
+  ],
+  "Plné sudy: +{0} paliva.": ["Plné sudy: +{0} paliva.", "Full barrels: +{0} fuel."],
+  "Zo skaly ide para. Zohriali sa: +{0} teplo.": [
+    "Ze skály jde pára. Zahřáli se: +{0} teplo.",
+    "Steam rises from the rock. They warmed up: +{0} warmth."
+  ],
+  "Prekopali sa závalom. {0}": ["Prokopali se závalem. {0}", "They dug through the rubble. {0}"],
+  "Za ním bolo {0} materiálu.": ["Za ním bylo {0} materiálu.", "There was {0} material behind it."],
+  "Zásoby za ním nechali, ruky majú plné.": [
+    "Zásoby za ním nechali, ruce mají plné.",
+    "They left the supplies behind it, their hands are full."
+  ],
+  "Karol našiel cestu pomedzi balvany. {0}": [
+    "Karol našel cestu mezi balvany. {0}",
+    "Karol found a way between the boulders. {0}"
+  ],
+  "Za nimi bolo {0} materiálu.": [
+    "Za nimi bylo {0} materiálu.",
+    "There was {0} material behind them."
+  ],
+  "Zásoby za nimi nechali, ruky majú plné.": [
+    "Zásoby za nimi nechali, ruce mají plné.",
+    "They left the supplies there, their hands are full."
+  ],
+  "Trhlinu preskočili a na druhej strane našli {0} materiálu.": [
+    "Trhlinu přeskočili a na druhé straně našli {0} materiálu.",
+    "They jumped the crevasse and found {0} material on the other side."
+  ],
+  "Trhlinu preskočili. Materiál za ňou nechali, ruky majú plné.": [
+    "Trhlinu přeskočili. Materiál za ní nechali, ruce mají plné.",
+    "They jumped the crevasse. They left the material there, their hands are full."
+  ],
+  "Doska praskla. Vyliezli mokrí: −{0} teplo.{1}": [
+    "Deska praskla. Vylezli mokří: −{0} teplo.{1}",
+    "The slab cracked. They climbed out wet: −{0} warmth.{1}"
+  ],
+  " Materiál za trhlinou však majú.": [
+    " Materiál za trhlinou ale mají.",
+    " But they did get the material beyond it."
+  ],
+  "Eva priložila ucho k ľadu a dlho hovorila. Hučanie na chvíľu stíchlo.": [
+    "Eva přiložila ucho k ledu a dlouho mluvila. Hučení na chvíli ztichlo.",
+    "Eva put her ear to the ice and spoke for a long time. The humming fell silent for a moment."
+  ],
+  "V ľade niečo hučí. Bez Evy tomu nikto nerozumie.": [
+    "V ledu něco hučí. Bez Evy tomu nikdo nerozumí.",
+    "Something hums in the ice. Without Eva, no one can understand it."
+  ],
+  "Ľad sa pohol a chodba, ktorou prišli, sa zasypala. Domov musia inadiaľ.": [
+    "Led se pohnul a chodba, kterou přišli, se zasypala. Domů musí jinudy.",
+    "The ice shifted and buried the tunnel they came through. They need another way home."
+  ],
+  "Na zásoby už nemajú voľné ruky.": [
+    "Na zásoby už nemají volné ruce.",
+    "They have no free hands for supplies."
+  ],
+  "Našli ich. Sú studení, ale dýchajú. Teraz ich treba dostať hore.": [
+    "Našli je. Jsou studení, ale dýchají. Teď je třeba dostat je nahoru.",
+    "They found them. They are cold, but breathing. Now to get them up."
+  ],
+  "Majú to! {0}. Teraz už len naspäť.": [
+    "Mají to! {0}. Teď už jen zpátky.",
+    "They have it! {0}. Now they just need to get back."
+  ],
+  "Tu už boli.": ["Tady už byli.", "They have been here before."],
+  "Lano za nimi je prerezané. Museli liezť po ľade: −{0} teplo.": [
+    "Lano za nimi je přeříznuté. Museli lézt po ledu: −{0} teplo.",
+    "The rope behind them has been cut. They had to climb the ice: −{0} warmth."
+  ],
+  "Niekto prerezal lano, keď išli: {0}.": [
+    "Někdo přeřízl lano, když šli: {0}.",
+    "Someone cut the rope when these went down: {0}."
+  ],
+  "S celým lanom sa vrátili: {0}. Zradca však neškodí zakaždým.": [
+    "S celým lanem se vrátili: {0}. Zrádce ale neškodí pokaždé.",
+    "Came back with the rope intact: {0}. But the traitor doesn't strike every time."
+  ],
+  "jeden človek nám prestane veriť": [
+    "jeden člověk nám přestane věřit",
+    "one person will stop trusting us"
+  ],
+  "dole nám už neverí nikto a jeden z našich na 40 sekúnd odmietne pracovať": [
+    "dole nám už nevěří nikdo a jeden z našich na 40 sekund odmítne pracovat",
+    "no one below trusts us any more, and one of our own will refuse to work for 40 seconds"
+  ],
+  "uverí nám ďalší človek": ["uvěří nám další člověk", "one more person will trust us"],
+  "ďalší otras bude slabší, lebo nás výprava varuje (veria nám už všetci)": [
+    "další otřes bude slabší, protože nás výprava varuje (věří nám už všichni)",
+    "the next tremor will be weaker, because the expedition warns us (they all trust us already)"
+  ],
+  "Jozef a Ladislav": ["Josef a Ladislav", "Jozef and Ladislav"],
+  "Oľga a Emil": ["Olga a Emil", "Olga and Emil"],
+  "Nie všetci ostali pokope. Sonda našla dvoch v bočnej chodbe, spia opretí o seba. Chceli sa prekopať von sami, cesta k nim je samý zával.": [
+    "Ne všichni zůstali pohromadě. Sonda našla dva v boční chodbě, spí opření o sebe. Chtěli se prokopat ven sami, cesta k nim je samý zával.",
+    "Not all of them stayed together. The probe found two in a side tunnel, asleep, leaning on each other. They tried to dig their own way out, and the way to them is full of rubble."
+  ],
+  "Títo dvaja ostali kúsok od dverí. Pod chodbou sú trhliny, strop praská a len čo ich zdvihneme, cesta za nami sa zasype.": [
+    "Tihle dva zůstali kousek ode dveří. Pod chodbou jsou trhliny, strop praská a jakmile je zvedneme, cesta za námi se zasype.",
+    "These two stopped just short of the door. There are crevasses under the tunnel, the roof is cracking, and as soon as we lift them, the way behind us will collapse."
+  ],
+  "Pri zostupoch:\n{0}": ["Při sestupech:\n{0}", "On the descents:\n{0}"],
+  "Priamu stopu ešte nemáme.": ["Přímou stopu ještě nemáme.", "We have no direct clue yet."],
+  "Stopy: {0}.": ["Stopy: {0}.", "Clues: {0}."],
+  "Traja podozriví": ["Tři podezřelí", "Three suspects"],
+  "Von sa vtedy dostali len traja ľudia.\n{0}\nKto škodí tu hore, bude škodiť aj pri zostupoch pod ľad.{1}": [
+    "Ven se tehdy dostali jen tři lidé.\n{0}\nKdo škodí tady nahoře, bude škodit i při sestupech pod led.{1}",
+    "Only three people were able to get outside at the time.\n{0}\nWhoever does harm up here will also do harm on descents under the ice.{1}"
+  ],
+  "Prvá stopa": ["První stopa", "First clue"],
+  "Druhá stopa": ["Druhá stopa", "Second clue"],
+  "Priznanie": ["Přiznání", "Confession"],
+  "„Áno, robím to pre ústav,“ povie {0}. „O tých ľuďoch vedia od začiatku. V roku 2003 poslali dole môjho brata Adama, aby dvere zavrel. Sľúbili, že mi ho vrátia, ak vás zastavím.“": [
+    "„Ano, dělám to pro ústav,“ řekne {0}. „O těch lidech vědí od začátku. V roce 2003 poslali dolů mého bratra Adama, aby dveře zavřel. Slíbili, že mi ho vrátí, když vás zastavím.“",
+    "“Yes, I'm doing it for the institute,” says {0}. “They have known about those people from the start. In 2003 they sent my brother Adam down to close the door. They promised to give him back to me if I stopped you.”"
+  ],
+  "Debny z roku 1958": ["Bedny z roku 1958", "Crates from 1958"],
+  "Zásoby stratenej výpravy, nedotknuté. V denníku vedúcej Ireny je posledná veta: „Ľad pod táborom v noci hučí. Zajtra ideme dole.“": [
+    "Zásoby ztracené výpravy, nedotčené. V deníku vedoucí Ireny je poslední věta: „Led pod táborem v noci hučí. Zítra jdeme dolů.“",
+    "Supplies of the lost expedition, untouched. The last line in the diary of Irena, their leader, reads: “The ice under the camp hums at night. Tomorrow we go down.”"
+  ],
+  "Opustené vozidlo": ["Opuštěné vozidlo", "Abandoned vehicle"],
+  "Pásy sú zamrznuté, ale kľúč ostal v zapaľovaní. Jedenásť ľudí jednoducho vystúpilo a odišlo pešo. V kabíne je mapa s krížikom juhovýchodne od nás.": [
+    "Pásy jsou zamrzlé, ale klíč zůstal v zapalování. Jedenáct lidí prostě vystoupilo a odešlo pěšky. V kabině je mapa s křížkem jihovýchodně od nás.",
+    "The tracks are frozen, but the key is still in the ignition. Eleven people simply got out and walked away. In the cab there is a map with a cross to the south-east of us."
+  ],
+  "Kus kovu": ["Kus kovu", "Piece of metal"],
+  "Nemá zvary ani stopy po nástrojoch. A je o jedenásť stupňov teplejší než ľad, v ktorom ležal.": [
+    "Nemá sváry ani stopy po nástrojích. A je o jedenáct stupňů teplejší než led, ve kterém ležel.",
+    "It has no welds and no tool marks. And it is eleven degrees warmer than the ice it lay in."
+  ],
+  "Tábor bez ľudí": ["Tábor bez lidí", "Camp without people"],
+  "Stany stoja, akoby ich opustili pred hodinou, a kachle sú ešte vlažné. Na stole je rozohraná partia šachu. V kalendári je posledný preškrtnutý deň 2. marec 1958.": [
+    "Stany stojí, jako by je opustili před hodinou, a kamna jsou ještě vlažná. Na stole je rozehraná partie šachu. V kalendáři je poslední přeškrtnutý den 2. březen 1958.",
+    "The tents stand as if they had been left an hour ago, and the stove is still lukewarm. There is an unfinished game of chess on the table. The last day crossed off the calendar is 2 March 1958."
+  ],
+  "Hučanie je hlas": ["Hučení je hlas", "The humming is a voice"],
+  "Stará anténa mieri dole, do ľadu, a jej záznamník nahráva hučanie už desiatky rokov. Eva nahrávku pustila dvanásťtisíckrát rýchlejšie a všetci stíchli. Je to muž. Počíta do troch a znova od začiatku.": [
+    "Stará anténa míří dolů, do ledu, a její záznamník nahrává hučení už desítky let. Eva nahrávku pustila dvanácttisíckrát rychleji a všichni ztichli. Je to muž. Počítá do tří a znovu od začátku.",
+    "The old antenna points down into the ice, and its recorder has been taping the humming for decades. Eva played it twelve thousand times faster and everyone fell silent. It is a man. He counts to three, then starts again."
+  ],
+  "Zavretá schránka": ["Zavřená schránka", "Closed pod"],
+  "Je veľká ako auto a na veku má kriedou napísané: „Pre tých, čo prídu po nás. Neotvárať, kým nezaklopeme.“ Kov je ten istý, na akom sa zastavil náš vrták.": [
+    "Je velká jako auto a na víku má křídou napsáno: „Pro ty, co přijdou po nás. Neotvírat, dokud nezaklepeme.“ Kov je tentýž, na jakém se zastavil náš vrták.",
+    "It is the size of a car, and on the lid someone has written in chalk: “For those who come after us. Do not open until we knock.” It is the same metal that stopped our drill."
+  ],
+  "Rukavica v ľade": ["Rukavice v ledu", "A glove in the ice"],
+  "Uprostred ľadového jadra je zamrznutá rukavica. V podšívke sú vyšité písmená A. B. Eva ich spoznala hneď. Vyšívala ich jej babka.": [
+    "Uprostřed ledového jádra je zamrzlá rukavice. V podšívce jsou vyšitá písmena A. B. Eva je poznala hned. Vyšívala je její babička.",
+    "A glove is frozen in the middle of the ice core. The letters A. B. are stitched into the lining. Eva knew them at once. Her grandmother stitched them."
+  ],
+  "Schody": ["Schody", "Stairs"],
+  "Vedľa vrtu sú v ľade vysekané schody, široké akurát pre jedného. Stopy na nich vedú len dole. Jedenásť párov a jeden navyše, z topánok, aké sa v roku 1958 ešte nerobili.": [
+    "Vedle vrtu jsou v ledu vysekané schody, široké akorát pro jednoho. Stopy na nich vedou jen dolů. Jedenáct párů a jeden navíc, z bot, jaké se v roce 1958 ještě nedělaly.",
+    "Next to the borehole, stairs are cut into the ice, just wide enough for one person. The footprints on them only lead down. Eleven pairs and one more, from boots that didn't exist in 1958."
+  ],
+  "Lampa, ktorá svieti": ["Lampa, která svítí", "A lamp still burning"],
+  "V bočnej chodbe visí petrolejka a horí. Nikto z nás ju nezapálil. Podľa hladiny petroleja svieti asi dva dni.": [
+    "V boční chodbě visí petrolejka a hoří. Nikdo z nás ji nezapálil. Podle hladiny petroleje svítí asi dva dny.",
+    "An oil lamp hangs in a side tunnel, burning. None of us lit it. Judging by the oil, it has been burning for about two days."
+  ],
+  "Niekto klope": ["Někdo klepe", "Someone is knocking"],
+  "Tavič na chvíľu stíchol a vtedy sme to počuli. Tri údery do kovu, ticho, tri údery. Medzi prvým a druhým ubehlo dvadsať minút.": [
+    "Tavič na chvíli ztichl a vtom jsme to slyšeli. Tři údery do kovu, ticho, tři údery. Mezi prvním a druhým uběhlo dvacet minut.",
+    "The melter went quiet for a moment, and then we heard it. Three knocks on metal, silence, three knocks. Twenty minutes passed between the first and the second."
+  ],
+  "Hodiny dole meškajú": ["Hodiny dole se zpožďují", "Clocks run slow below"],
+  "Spustili sme do vrtu hodinky. Hore prešla hodina, na nich neprešla ani sekunda. Pre výpravu dole je stále marec 1958. Zišli tam predvčerom.": [
+    "Spustili jsme do vrtu hodinky. Nahoře uběhla hodina, na nich neuběhla ani sekunda. Pro výpravu dole je pořád březen 1958. Sešli tam předevčírem.",
+    "We lowered a watch into the borehole. An hour passed up here, and not even a second passed on the watch. For the expedition below it is still March 1958. They went down the day before yesterday."
+  ],
+  "Zoznam mien": ["Seznam jmen", "List of names"],
+  "V otvore bola plechovka s papierom. Jedenásť mien, jedlo na tri dni a dole veta: „Nevŕtajte naplno, všetko sa tu trasie.“ Odteraz ich každý otras pri vŕtaní naplno vystraší.": [
+    "V otvoru byla plechovka s papírem. Jedenáct jmen, jídlo na tři dny a dole věta: „Nevrtejte naplno, všechno se tu třese.“ Odteď je každý otřes při vrtání naplno vyděsí.",
+    "There was a tin with a sheet of paper in the hole. Eleven names, food for three days, and at the bottom one line: “Don't drill at full power, everything shakes down here.” From now on, every tremor from drilling at full power will scare them."
+  ],
+  "Kamera ich vidí": ["Kamera je vidí", "The camera sees them"],
+  "Stoja v kruhu a pozerajú hore do nášho svetla. Eva ich počíta tretíkrát a vždy jej vyjde o jedného viac, než by ich tam malo byť. Ten navyše stojí bokom a opiera sa o dvere.": [
+    "Stojí v kruhu a dívají se nahoru do našeho světla. Eva je počítá potřetí a vždycky jí vyjde o jednoho víc, než by jich tam mělo být. Ten navíc stojí stranou a opírá se o dveře.",
+    "They are standing in a circle, looking up into our light. Eva counts them for the third time and always gets one more than there should be. The extra one stands apart, leaning against the door."
+  ],
+  "Počujeme ich": ["Slyšíme je", "We can hear them"],
+  "Spustili sme dole mikrofón a dva dni skladali jednu vetu. Je od Antona, Evinho deda. „Ako dlho sme preč? Včera tu hore ešte nikto nebol.“": [
+    "Spustili jsme dolů mikrofon a dva dny skládali jednu větu. Je od Antona, Evina dědy. „Jak dlouho jsme pryč? Včera tu nahoře ještě nikdo nebyl.“",
+    "We lowered a microphone and spent two days piecing together one sentence. It is from Anton, Eva's grandfather. “How long have we been gone? Yesterday there was no one up there.”"
+  ],
+  "Dvere sa zatvárajú rýchlejšie": ["Dveře se zavírají rychleji", "The door is closing faster"],
+  "Hučanie sa zrýchľuje, lebo čas dole dobieha ten náš. Keď sa stretnú, dvere sa zavrú navždy. Tam dole im začína byť zima.": [
+    "Hučení se zrychluje, protože čas dole dohání ten náš. Až se setkají, dveře se zavřou navždy. Tam dole jim začíná být zima.",
+    "The humming is speeding up, because time below is catching up with ours. When they meet, the door will close forever. Down there, they are starting to feel the cold."
+  ],
+  "Všetko ukazuje na jedno miesto": [
+    "Všechno ukazuje na jedno místo",
+    "Everything points to one place"
+  ],
+  "Mapa, hučanie aj teplo smerujú do tej istej doliny na juhovýchode. Pod ľadom je niečo okrúhle a veľké ako celá naša základňa.": [
+    "Mapa, hučení i teplo směřují do téhož údolí na jihovýchodě. Pod ledem je něco kulatého a velkého jako celá naše základna.",
+    "The map, the humming and the heat all lead to the same valley in the south-east. Under the ice there is something round, as big as our whole base."
+  ],
+  "Oboje": ["Obojí", "Both"],
+  " (nemáme voľných ľudí)": [" (nemáme volné lidi)", " (we have no free crew)"],
+  "Rozobrať debny": ["Rozebrat bedny", "Break up the crates"],
+  "+25 materiálu": ["+25 materiálu", "+25 material"],
+  "Preštudovať denníky": ["Prostudovat deníky", "Study the diaries"],
+  "vysielač hľadá o 60 % rýchlejšie": [
+    "vysílač hledá o 60 % rychleji",
+    "the radio mast searches 60% faster"
+  ],
+  "Opraviť vozidlo": ["Opravit vozidlo", "Repair the vehicle"],
+  "−20 materiálu, budeme mať o vozidlo viac": [
+    "−20 materiálu, budeme mít o vozidlo víc",
+    "−20 material, we get one more vehicle"
+  ],
+  "Odčerpať nádrž": ["Odčerpat nádrž", "Drain the tank"],
+  "+30 paliva": ["+30 paliva", "+30 fuel"],
+  "Zapojiť ho do siete": ["Zapojit ho do sítě", "Connect it to the grid"],
+  "+4 energie natrvalo, ale otrasy budú o polovicu silnejšie": [
+    "+4 energie natrvalo, ale otřesy budou o polovinu silnější",
+    "+4 power for good, but tremors will be 50% stronger"
+  ],
+  "Zamknúť do olovenej skrine": ["Zamknout do olověné skříně", "Lock it in a lead case"],
+  "teraz nič, neskôr sa môže zísť": [
+    "teď nic, později se může hodit",
+    "nothing now, it may be useful later"
+  ],
+  "Pripraviť vrt": ["Připravit vrt", "Prepare to drill"],
+  "odomkne vrtnú vežu": ["odemkne vrtnou věž", "unlocks the drill rig"],
+  "veliteľstvo aj ubytovne potrebujú v zime o 1 energiu menej": [
+    "velitelství i ubytovny potřebují v zimě o 1 energii méně",
+    "headquarters and quarters each need 1 less power in winter"
+  ],
+  "Odčerpať nádrže": ["Odčerpat nádrže", "Drain the tanks"],
+  "+35 paliva": ["+35 paliva", "+35 fuel"],
+  "Nechať anténu stáť": ["Nechat anténu stát", "Leave the antenna standing"],
+  "začujeme aj počasie: búrky poškodia budovy o tretinu menej": [
+    "uslyšíme i počasí: bouře poškodí budovy o třetinu méně",
+    "we will hear the weather too: storms do a third less damage to buildings"
+  ],
+  "Rozobrať anténu": ["Rozebrat anténu", "Take the antenna apart"],
+  "+40 materiálu": ["+40 materiálu", "+40 material"],
+  "Otvoriť schránku": ["Otevřít schránku", "Open the pod"],
+  "+70 materiálu{0}, ale príde silný otras a niekto si to zapamätá": [
+    "+70 materiálu{0}, ale přijde silný otřes a někdo si to zapamatuje",
+    "+70 material{0}, but a strong tremor will follow and someone will remember it"
+  ],
+  " (sklad je plný, prepadne)": [
+    " (sklad je plný, propadne)",
+    " (storage is full, it will be lost)"
+  ],
+  " (do skladu sa zmestí len {0})": [
+    " (do skladu se vejde jen {0})",
+    " (there is only room for {0})"
+  ],
+  "Nechať ju zavretú": ["Nechat ji zavřenou", "Leave it closed"],
+  "nič sa nezmení": ["nic se nezmění", "nothing changes"],
+  "Vrták narazil na kov": ["Vrták narazil na kov", "The drill hit metal"],
+  "Pod prvou vrstvou ľadu je hladká platňa a vrták z nej odškrabol len malú vzorku. V tej istej chvíli sa v okolí ozvali tri nové signály.": [
+    "Pod první vrstvou ledu je hladká deska a vrták z ní odškrábl jen malý vzorek. Ve stejné chvíli se v okolí ozvaly tři nové signály.",
+    "Under the first layer of ice there is a smooth plate, and the drill only scraped off a small sample. At that very moment, three new signals came from the area."
+  ],
+  "Vzorku si nechať": ["Vzorek si nechat", "Keep the sample"],
+  "laboratórium skúma o štvrtinu rýchlejšie": [
+    "laboratoř zkoumá o čtvrtinu rychleji",
+    "the laboratory works 25% faster"
+  ],
+  "Predať ju ústavu": ["Prodat ho ústavu", "Sell it to the institute"],
+  "Vieme, ako cez kov": ["Víme, jak přes kov", "We know how to get through the metal"],
+  "Kov zmäkne, keď ho dlho zahrievame na teplotu ľudského tela. Presne takú teplotu má schránka. Potrebujeme tavič a veľa energie.": [
+    "Kov změkne, když ho dlouho zahříváme na teplotu lidského těla. Přesně takovou teplotu má schránka. Potřebujeme tavič a hodně energie.",
+    "The metal softens when it is kept at the temperature of a human body for a long time. The pod is exactly that warm. We need a melter and a lot of power."
+  ],
+  "Pripraviť tavič": ["Připravit tavič", "Prepare the melter"],
+  "odomkne novú budovu": ["odemkne novou budovu", "unlocks a new building"],
+  "Pod kovom je dutina": ["Pod kovem je dutina", "There is a cavity under the metal"],
+  "Kamera zišla do tmy a hlboko pod ňou svietia malé svetlá, je ich {0}. Strop nad dutinou praská. Posledná vrstva bude najhoršia.": [
+    "Kamera sjela do tmy a hluboko pod ní svítí malá světla, je jich {0}. Strop nad dutinou praská. Poslední vrstva bude nejhorší.",
+    "The camera went down into the dark, and far below it small lights are shining. We count {0}. The roof above the cavity is cracking. The last layer will be the worst."
+  ],
+  "Spevniť strop": ["Zpevnit strop", "Brace the roof"],
+  "−40 materiálu, otrasy ostanú rovnaké": [
+    "−40 materiálu, otřesy zůstanou stejné",
+    "−40 material, tremors stay the same"
+  ],
+  "Vŕtať hneď ďalej": ["Vrtat hned dál", "Keep drilling right away"],
+  "otrasy v poslednej vrstve budú o 40 % silnejšie": [
+    "otřesy v poslední vrstvě budou o 40 % silnější",
+    "tremors in the last layer will be 40% stronger"
+  ],
+  "Vrt pustil do dutiny náš vzduch a svetlá sa zhlukli k sebe. Hadicou by sa im dalo hnať dole teplo, ale zožerie toľko energie čo celá budova. Kým im bude zima, budú nám veriť čoraz menej.": [
+    "Vrt pustil do dutiny náš vzduch a světla se shlukla k sobě. Hadicí by se jim dalo hnát dolů teplo, ale sežere to tolik energie co celá budova. Dokud jim bude zima, budou nám věřit čím dál méně.",
+    "The borehole let our air into the cavity, and the lights have huddled together. We could push heat down to them through a hose, but it would use as much power as a whole building. As long as they are cold, they will trust us less and less."
+  ],
+  "Hriať ich": ["Hřát je", "Heat them"],
+  "−{0} energie až do konca vŕtania, dá sa kedykoľvek vypnúť": [
+    "−{0} energie až do konce vrtání, dá se kdykoli vypnout",
+    "−{0} power until the drilling ends, can be switched off at any time"
+  ],
+  "Zatiaľ nie": ["Zatím ne", "Not yet"],
+  "pri každom ďalšom náleze nám jeden človek prestane veriť, zapnúť sa to dá neskôr": [
+    "při každém dalším nálezu nám jeden člověk přestane věřit, zapnout se to dá později",
+    "one person will stop trusting us with every further find, you can switch it on later"
+  ],
+  "Kuchár má narodeniny": ["Kuchař má narozeniny", "It's the cook's birthday"],
+  "Navrhuje rozkúriť v jedálni a na jeden večer zabudnúť, kde sme.": [
+    "Navrhuje zatopit v jídelně a na jeden večer zapomenout, kde jsme.",
+    "He suggests heating up the canteen and forgetting where we are for one evening."
+  ],
+  "Oslavujeme": ["Oslavíme to", "Let's celebrate"],
+  "−8 paliva, +35 % tepla": ["−8 paliva, +35 % tepla", "−8 fuel, +35% warmth"],
+  "Teraz nie je čas": ["Teď není čas", "No time for that"],
+  "Návšteva z univerzity": ["Návštěva z univerzity", "Visitors from the university"],
+  "Traja profesori by sa radi pozreli na stanicu. Niekto sa im však bude musieť venovať.": [
+    "Tři profesoři by se rádi podívali na stanici. Někdo se jim ale bude muset věnovat.",
+    "Three professors would like to see the station. But someone will have to look after them."
+  ],
+  "Pozvať ich": ["Pozvat je", "Invite them"],
+  "+30 materiálu, na 60 sekúnd o 2 ľudí menej": [
+    "+30 materiálu, na 60 sekund o 2 lidi méně",
+    "+30 material, 2 fewer crew for 60 seconds"
+  ],
+  "Ospravedlniť sa": ["Omluvit se", "Decline politely"],
+  "Trhlina medzi budovami": ["Trhlina mezi budovami", "A crack between the buildings"],
+  "Ráno bola na prst, na obed sa do nej zmestí topánka.": [
+    "Ráno byla na prst, v poledne se do ní vejde bota.",
+    "In the morning it was a finger wide. By noon a boot fits in it."
+  ],
+  "Zasypať a spevniť": ["Zasypat a zpevnit", "Fill it in and brace it"],
+  "−20 materiálu": ["−20 materiálu", "−20 material"],
+  "Nechať tak": ["Nechat to být", "Leave it"],
+  "jedna náhodná budova sa pokazí": [
+    "jedna náhodná budova se porouchá",
+    "one random building will break down"
+  ],
+  "Skrat v rozvodoch": ["Zkrat v rozvodech", "Short circuit"],
+  "Elektrikárka chce vypnúť celú stanicu a nájsť chybu. Mechanik tvrdí, že to vydrží.": [
+    "Elektrikářka chce vypnout celou stanici a najít chybu. Mechanik tvrdí, že to vydrží.",
+    "The electrician wants to shut down the whole station and find the fault. The mechanic says it will hold."
+  ],
+  "Vypnúť a opraviť": ["Vypnout a opravit", "Shut down and fix it"],
+  "−20 % tepla": ["−20 % tepla", "−20% warmth"],
+  "Veriť mechanikovi": ["Věřit mechanikovi", "Trust the mechanic"],
+  "v polovici prípadov sa pokazia všetky generátory": [
+    "v polovině případů se porouchají všechny generátory",
+    "50% chance that all generators break down"
+  ],
+  "Uviaznutá cisterna": ["Uvízlá cisterna", "A stranded tanker"],
+  "Pár kilometrov od nás zapadla cisterna. Keď ju vytiahneme, vodič sa s nami podelí.": [
+    "Pár kilometrů od nás zapadla cisterna. Když ji vytáhneme, řidič se s námi rozdělí.",
+    "A fuel tanker is stuck a few kilometres away. If we pull it out, the driver will share with us."
+  ],
+  "Poslať ľudí": ["Poslat lidi", "Send people"],
+  "+40 paliva, na 45 sekúnd o 2 ľudí menej{0}": [
+    "+40 paliva, na 45 sekund o 2 lidi méně{0}",
+    "+40 fuel, 2 fewer crew for 45 seconds{0}"
+  ],
+  "Nemáme koho": ["Nemáme koho", "We have no one to send"],
+  "Hlas vo vysielačke": ["Hlas ve vysílačce", "A voice on the radio"],
+  "Niekto číta čísla. Naše súradnice. Hlas nepoznáme.": [
+    "Někdo čte čísla. Naše souřadnice. Hlas neznáme.",
+    "Someone is reading numbers. Our coordinates. We don't know the voice."
+  ],
+  "Odpovedať": ["Odpovědět", "Answer"],
+  "príde 45 materiálu, alebo búrka": [
+    "přijde 45 materiálu, nebo bouře",
+    "either 45 material or a storm will come"
+  ],
+  "Mlčať": ["Mlčet", "Stay silent"],
+  "Karol a starý motor": ["Karol a starý motor", "Karol and the old engine"],
+  "Karol v noci rozobral motor z pásového vozidla, lebo vraj zle dýchal. Nad ponkom má pripnutú rodinnú fotku. {0} „Dajte mi súčiastky a prejdem celú stanicu.“": [
+    "Karol v noci rozebral motor z pásového vozidla, prý špatně dýchal. Nad ponkem má připnutou rodinnou fotku. {0} „Dejte mi součástky a projdu celou stanici.“",
+    "During the night Karol took apart the engine of a tracked vehicle because, he says, it wasn't breathing right. A family photo is pinned above his workbench. {0} “Give me some parts and I'll go over the whole station.”"
+  ],
+  "Pýtaš sa na ňu a Karol vymenuje všetkých aj s prezývkami.": [
+    "Ptáš se na ni a Karol vyjmenuje všechny i s přezdívkami.",
+    "You ask about it and Karol names everyone in it, nicknames included."
+  ],
+  "Pýtaš sa na ňu a Karol ju otočí k stene.": [
+    "Ptáš se na ni a Karol ji otočí ke zdi.",
+    "You ask about it and Karol turns it to the wall."
+  ],
+  "Dať mu ich": ["Dát mu je", "Give him the parts"],
+  "−15 materiálu, opraví štvrtinu opotrebenia všade": [
+    "−15 materiálu, opraví čtvrtinu opotřebení všude",
+    "−15 material, he repairs a quarter of the wear everywhere"
+  ],
+  "Poslať ho spať": ["Poslat ho spát", "Send him to bed"],
+  "Nina má čaj": ["Nina má čaj", "Nina has tea"],
+  "Nina nosí po večeri čaj každému, kto má službu. Dnes si k tebe prisadla. {0} Susedom vraj môže požičať lieky a oni nám niečo dajú.": [
+    "Nina nosí po večeři čaj každému, kdo má službu. Dnes si k tobě přisedla. {0} Sousedům prý může půjčit léky a oni nám něco dají.",
+    "After dinner Nina brings tea to everyone on duty. Today she sat down next to you. {0} She says she could lend the neighbours some medicine and they would give us something in return."
+  ],
+  "Rozpráva o bratoch, ktorí jej do batoha tajne pribalili dvoje teplých ponožiek.": [
+    "Vypráví o bratrech, kteří jí do batohu tajně přibalili dvoje teplé ponožky.",
+    "She talks about her brothers, who secretly packed two pairs of warm socks in her rucksack."
+  ],
+  "Keď sa spýtaš na rodinu, dlho mieša čaj, hoci si doň cukor nedala.": [
+    "Když se zeptáš na rodinu, dlouho míchá čaj, i když si do něj cukr nedala.",
+    "When you ask about her family, she stirs her tea for a long time, though she put no sugar in it."
+  ],
+  "Vypýtať materiál": ["Vyžádat si materiál", "Ask for material"],
+  "+25 materiálu{0}": ["+25 materiálu{0}", "+25 material{0}"],
+  "Vypýtať palivo": ["Vyžádat si palivo", "Ask for fuel"],
+  "+20 paliva{0}": ["+20 paliva{0}", "+20 fuel{0}"],
+  " (nádrž je plná, prepadne)": [
+    " (nádrž je plná, propadne)",
+    " (the tank is full, it will be lost)"
+  ],
+  "Oskar nespí": ["Oskar nespí", "Oskar can't sleep"],
+  "Oskar sedí pri vysielačke so slúchadlami na jednom uchu. {0} „Keď ma tu necháte, vyčítam z praskania, kadiaľ búrka pôjde, a získame čas.“": [
+    "Oskar sedí u vysílačky se sluchátky na jednom uchu. {0} „Když mě tu necháte, vyčtu z praskání, kudy bouře půjde, a získáme čas.“",
+    "Oskar is sitting at the radio with headphones over one ear. {0} “If you leave me here, I can tell from the crackling which way the storm is heading, and that will buy us time.”"
+  ],
+  "Práve dovolal domov a celá rodina mu naraz kričala do telefónu.": [
+    "Právě dovolal domů a celá rodina na něj najednou křičela do telefonu.",
+    "He has just called home, and his whole family shouted into the phone at once."
+  ],
+  "Domov nevolá. Vraj tam už nemá kto zdvihnúť, a hneď zmení tému.": [
+    "Domů nevolá. Prý už tam nemá kdo zvednout telefon, a hned změní téma.",
+    "He doesn't call home. He says there is no one left to pick up, and quickly changes the subject."
+  ],
+  "Nechať ho počúvať": ["Nechat ho poslouchat", "Let him listen"],
+  "o minútu viac času do búrky, na 40 sekúnd o človeka menej": [
+    "o minutu víc času do bouře, na 40 sekund o člověka méně",
+    "one more minute before the storm, 1 fewer crew for 40 seconds"
+  ],
+  "Ľudia sú na dne": ["Lidé jsou na dně", "People are worn out"],
+  "Niekoľko nocí nikto poriadne nespal. Hučanie počuť aj cez vankúš.": [
+    "Několik nocí nikdo pořádně nespal. Hučení je slyšet i přes polštář.",
+    "No one has slept properly for several nights. You can hear the humming even through a pillow."
+  ],
+  "Dať im voľno": ["Dát jim volno", "Give them time off"],
+  "na 40 sekúnd o 3 ľudí menej": ["na 40 sekund o 3 lidi méně", "3 fewer crew for 40 seconds"],
+  "Zlepšiť ubytovanie": ["Zlepšit ubytování", "Improve the quarters"],
+  "−25 materiálu": ["−25 materiálu", "−25 material"],
+  "Tučniak v garáži": ["Tučňák v garáži", "A penguin in the garage"],
+  "Prišiel sám, sadol si k ohrievaču a odmieta odísť. Mechanici mu už dali meno.": [
+    "Přišel sám, sedl si k ohřívači a odmítá odejít. Mechanici už mu dali jméno.",
+    "It came on its own, sat down by the heater and refuses to leave. The mechanics have already named it."
+  ],
+  "Nech ostane": ["Ať zůstane", "Let it stay"],
+  "−10 paliva, ľudia ožijú a opravia štvrtinu opotrebenia všade": [
+    "−10 paliva, lidé ožijí a opraví čtvrtinu opotřebení všude",
+    "−10 fuel, people cheer up and repair a quarter of the wear everywhere"
+  ],
+  "Odniesť ho k moru": ["Odnést ho k moři", "Carry it to the sea"],
+  "Hlásia sa dobrovoľníci": ["Hlásí se dobrovolníci", "Volunteers"],
+  "Dvaja ľudia zo susednej stanice počuli, čo tu robíme. Prídu, ak im zaplatíme výstroj.": [
+    "Dva lidé ze sousední stanice slyšeli, co tu děláme. Přijdou, když jim zaplatíme výstroj.",
+    "Two people from a neighbouring station have heard what we are doing here. They will come if we pay for their gear."
+  ],
+  "Prijať ich": ["Přijmout je", "Take them on"],
+  "−60 materiálu, natrvalo o 2 ľudí viac": [
+    "−60 materiálu, natrvalo o 2 lidi víc",
+    "−60 material, 2 more crew for good"
+  ],
+  "Poďakovať": ["Poděkovat", "Thank them and decline"],
+  "Dole spievajú": ["Dole zpívají", "They are singing below"],
+  "Hučanie má dnes melódiu. Eva ju spoznala, stará mama jej ju spievala pred spaním.": [
+    "Hučení má dnes melodii. Eva ji poznala, babička jí ji zpívala před spaním.",
+    "Today the humming has a melody. Eva knows it. Her grandmother used to sing it to her at bedtime."
+  ],
+  "Spievať s nimi": ["Zpívat s nimi", "Sing with them"],
+  "na 40 sekúnd o 3 ľudí menej, {0}{1}": [
+    "na 40 sekund o 3 lidi méně, {0}{1}",
+    "3 fewer crew for 40 seconds, {0}{1}"
+  ],
+  "Nahrať to a predať rádiu": [
+    "Nahrát to a prodat rádiu",
+    "Record it and sell it to a radio station"
+  ],
+  "+30 materiálu": ["+30 materiálu", "+30 material"],
+  "Len počúvať": ["Jen poslouchat", "Just listen"],
+  "Listy do prázdna": ["Dopisy do prázdna", "Letters to no one"],
+  "Rodiny písali výprave ešte roky po tom, čo zmizla. Eva má tie listy v krabici a chce ich prečítať do ľadu. Treba ich nahrať a spomaliť, je to práca na celú zmenu.": [
+    "Rodiny psaly výpravě ještě roky poté, co zmizela. Eva má ty dopisy v krabici a chce je přečíst do ledu. Je třeba je nahrát a zpomalit, je to práce na celou směnu.",
+    "The families kept writing to the expedition for years after it vanished. Eva has the letters in a box and wants to read them into the ice. They have to be recorded and slowed down, which is a full shift's work."
+  ],
+  "Prečítať ich": ["Přečíst je", "Read them"],
+  "na 60 sekúnd o 4 ľudí menej, {0}{1}": [
+    "na 60 sekund o 4 lidi méně, {0}{1}",
+    "4 fewer crew for 60 seconds, {0}{1}"
+  ],
+  "Teraz nie": ["Teď ne", "Not now"],
+  "Dole prestali počítať": ["Dole přestali počítat", "They stopped counting"],
+  "Hučanie stíchlo, prvý raz, odkedy sme tu. Možno im je zima, možno si myslia, že sme odišli.": [
+    "Hučení ztichlo, poprvé, co jsme tady. Možná je jim zima, možná si myslí, že jsme odešli.",
+    "The humming has gone silent for the first time since we came. Maybe they are cold. Maybe they think we have left."
+  ],
+  "Hnať im dole teplý vzduch": ["Hnát jim dolů teplý vzduch", "Pump warm air down to them"],
+  "−30 paliva, začnú znova počítať": [
+    "−30 paliva, začnou znovu počítat",
+    "−30 fuel, they start counting again"
+  ],
+  "Počkať": ["Počkat", "Wait"],
+  "Nádrž sa nakláňa": ["Nádrž se naklání", "The tank is tilting"],
+  "Ľad pod nádržou povolil. Do rána sa prevráti.": [
+    "Led pod nádrží povolil. Do rána se převrátí.",
+    "The ice under the tank has given way. It will tip over by morning."
+  ],
+  "Podoprieť ju": ["Podepřít ji", "Prop it up"],
+  "−35 materiálu": ["−35 materiálu", "−35 material"],
+  "Zachrániť, čo sa dá": ["Zachránit, co se dá", "Save what we can"],
+  "prídeme o dve pätiny paliva": ["přijdeme o dvě pětiny paliva", "we lose two fifths of our fuel"],
+  "Zapamätať si to": ["Zapamatovat si to", "Remember this"],
+  "nájdeš to v denníku": ["najdeš to v deníku", "you will find it in the diary"],
+  "Zapísať": ["Zapsat", "Write it down"],
+  "Niekto prestrihol káble": ["Někdo přestřihl kabely", "Someone cut the cables"],
+  "Vysielač v noci stíchol. Búrka to nebola, káble sú prestrihnuté a nahrávky zmazané. Cudzie vozidlo tu nebolo. Urobil to niekto z nás.": [
+    "Vysílač v noci ztichl. Bouře to nebyla, kabely jsou přestřižené a nahrávky smazané. Cizí vozidlo tu nebylo. Udělal to někdo z nás.",
+    "The radio mast went silent in the night. It wasn't the storm. The cables were cut and the recordings erased. No other vehicle has been here. It was one of us."
+  ],
+  "Pátrať potichu": ["Pátrat potichu", "Investigate quietly"],
+  "vysielač treba opraviť": ["vysílač je třeba opravit", "the radio mast needs repair"],
+  "Povedať to všetkým": ["Říct to všem", "Tell everyone"],
+  "vysielač treba opraviť, na 40 sekúnd o 2 ľudí menej, ale ďalšia veľká sabotáž bude slabšia": [
+    "vysílač je třeba opravit, na 40 sekund o 2 lidi méně, ale další velká sabotáž bude slabší",
+    "the radio mast needs repair, 2 fewer crew for 40 seconds, but the next big sabotage will be weaker"
+  ],
+  "Kto to robí?": ["Kdo to dělá?", "Who is doing this?"],
+  "Eva navrhuje prehľadať okolie vysielača skôr, než stopy zafúka.": [
+    "Eva navrhuje prohledat okolí vysílače dřív, než stopy zavane.",
+    "Eva suggests searching around the mast before the wind covers the tracks."
+  ],
+  "V noci pri vysielači zasa niekto bol. Sneh okolo je ešte mäkký, dá sa tam niečo nájsť.": [
+    "V noci u vysílače zase někdo byl. Sníh okolo je ještě měkký, dá se tam něco najít.",
+    "Someone was at the mast again last night. The snow around it is still soft, so there may be something to find."
+  ],
+  "Hľadať stopy": ["Hledat stopy", "Look for clues"],
+  "na 40 sekúnd o 2 ľudí menej, nájdeme stopu": [
+    "na 40 sekund o 2 lidi méně, najdeme stopu",
+    "2 fewer crew for 40 seconds, we will find a clue"
+  ],
+  "Nemáme na to ľudí": ["Nemáme na to lidi", "We can't spare anyone"],
+  "Stalo sa to znova": ["Stalo se to znovu", "It happened again"],
+  "V generátoroch je piesok. Kto to urobil, vie presne, čo robí, a začína sa ponáhľať.": [
+    "V generátorech je písek. Kdo to udělal, ví přesně, co dělá, a začíná spěchat.",
+    "There is sand in the generators. Whoever did it knows exactly what they are doing, and they are starting to hurry."
+  ],
+  "generátory treba opraviť, na 40 sekúnd o 2 ľudí menej, nájdeme stopu": [
+    "generátory je třeba opravit, na 40 sekund o 2 lidi méně, najdeme stopu",
+    "the generators need repair, 2 fewer crew for 40 seconds, we will find a clue"
+  ],
+  "Dať to do poriadku": ["Dát to do pořádku", "Put it right"],
+  "generátory treba opraviť": ["generátory je třeba opravit", "the generators need repair"],
+  "Kto z nás to je?": ["Kdo z nás to je?", "Which one of us is it?"],
+  "Všetci sedia v jedálni a mlčia. Ak sa pomýlime, odíde nevinný človek a zradca ostane.\n{0}": [
+    "Všichni sedí v jídelně a mlčí. Když se spleteme, odejde nevinný člověk a zrádce zůstane.\n{0}",
+    "Everyone sits in the canteen in silence. If we get it wrong, an innocent person leaves and the traitor stays.\n{0}"
+  ],
+  "Neobviniť nikoho": ["Neobvinit nikoho", "Accuse no one"],
+  "zradca ostane medzi nami": ["zrádce zůstane mezi námi", "the traitor stays among us"],
+  "{0} za to nemôže": ["{0} za to nemůže", "{0} is innocent"],
+  "Poslali sme preč nevinného človeka. V tú istú noc zmizli z dielne kliešte. Ten, koho hľadáme, sa na nás ďalej usmieva pri raňajkách.": [
+    "Poslali jsme pryč nevinného člověka. Tu samou noc zmizely z dílny kleště. Ten, koho hledáme, se na nás dál usmívá u snídaně.",
+    "We sent an innocent person away. That same night a pair of pliers went missing from the workshop. The one we are looking for keeps smiling at us over breakfast."
+  ],
+  "posádka má natrvalo o človeka menej": [
+    "posádka má natrvalo o člověka méně",
+    "1 fewer crew for good"
+  ],
+  "Odpustiť": ["Odpustit", "Forgive"],
+  "{0} ostane a bude nám pomáhať": ["{0} zůstane a bude nám pomáhat", "{0} stays and will help us"],
+  "Poslať preč": ["Poslat pryč", "Send away"],
+  "+30 materiálu z ukrytých zásob, natrvalo o človeka menej, na konci sa preto postaráme o jedného z výpravy menej": [
+    "+30 materiálu z ukrytých zásob, natrvalo o člověka méně, na konci se proto postaráme o jednoho z výpravy méně",
+    "+30 material from a hidden stash, 1 fewer crew for good, so in the end we can care for one less of the expedition"
+  ],
+  "Rozkaz z ústavu": ["Rozkaz z ústavu", "Orders from the institute"],
+  "Volá riaditeľ ústavu, ktorý nám platí lety. „Okamžite prestaňte vŕtať a dieru zasypte. Tí ľudia sú oficiálne mŕtvi a tak to ostane.“": [
+    "Volá ředitel ústavu, který nám platí lety. „Okamžitě přestaňte vrtat a díru zasypte. Ti lidé jsou oficiálně mrtví a tak to zůstane.“",
+    "The director of the institute that pays for our flights is calling. “Stop drilling at once and fill in the hole. Those people are officially dead, and that is how it will stay.”"
+  ],
+  "Odmietnuť": ["Odmítnout", "Refuse"],
+  "vrtuľník bude voziť polovicu, {0}": [
+    "vrtulník bude vozit polovinu, {0}",
+    "the helicopter will bring half as much, {0}"
+  ],
+  "Sľúbiť to a vŕtať ďalej": ["Slíbit to a vrtat dál", "Promise it and keep drilling"],
+  "+40 materiálu, {0}, {1}": ["+40 materiálu, {0}, {1}", "+40 material, {0}, {1}"],
+  "ústav sa pravdu nedozvie": ["ústav se pravdu nedozví", "the institute won't learn the truth"],
+  "zradca to môže ústavu prezradiť": [
+    "zrádce to může ústavu prozradit",
+    "the traitor may tell the institute"
+  ],
+  "Zverejniť nahrávku": ["Zveřejnit nahrávku", "Publish the recording"],
+  "vrtuľník bude voziť polovicu, okolité stanice o chvíľu pošlú 60 materiálu a 40 paliva": [
+    "vrtulník bude vozit polovinu, okolní stanice za chvíli pošlou 60 materiálu a 40 paliva",
+    "the helicopter will bring half as much, nearby stations will soon send 60 material and 40 fuel"
+  ],
+  "Ticho v dielni": ["Ticho v dílně", "Quiet in the workshop"],
+  "Zradca udrel naplno": ["Zrádce udeřil naplno", "The traitor strikes hard"],
+  "{0} celú noc nespí a ráno je na stanici opravená každá skrutka. „Dlžím vám to. A Adamovi tiež.“": [
+    "{0} celou noc nespí a ráno je na stanici opravený každý šroubek. „Dlužím vám to. A Adamovi taky.“",
+    "{0} stays up all night, and by morning every last screw in the station has been fixed. “I owe you that. And Adam too.”"
+  ],
+  "Prvá noc bez strachu. Nikto nič neprestrihol a kuchár upiekol koláč.": [
+    "První noc beze strachu. Nikdo nic nepřestřihl a kuchař upekl koláč.",
+    "The first night without fear. No one cut anything, and the cook baked a cake."
+  ],
+  "Ústav vie, že vŕtame ďalej. Niekto im to povedal a potom rozbil vrtnú vežu.": [
+    "Ústav ví, že vrtáme dál. Někdo jim to řekl a pak rozbil vrtnou věž.",
+    "The institute knows we are still drilling. Someone told them, and then smashed the drill rig."
+  ],
+  "Niekto v noci rozbil vrtnú vežu. Na stene je kriedou napísané: „Prestaňte, kým sa dá.“": [
+    "Někdo v noci rozbil vrtnou věž. Na stěně je křídou napsáno: „Přestaňte, dokud to jde.“",
+    "Someone smashed the drill rig in the night. On the wall, in chalk, it says: “Stop while you still can.”"
+  ],
+  "Do práce": ["Do práce", "Back to work"],
+  "všetky budovy sú opravené": ["všechny budovy jsou opravené", "all buildings are repaired"],
+  "nič sa nepokazilo": ["nic se neporouchalo", "nothing broke down"],
+  "vrtnú vežu{0} treba opraviť{1}": [
+    "vrtnou věž{0} je třeba opravit{1}",
+    "the drill rig{0} must be repaired{1}"
+  ],
+  " aj generátory": [" i generátory", " and the generators"],
+  ", vrtuľník bude voziť polovicu": [
+    ", vrtulník bude vozit polovinu",
+    ", the helicopter will bring half as much"
+  ],
+  "Komu veriť?": ["Komu věřit?", "Who do we believe?"],
+  "Irena píše: „Je tu cudzí muž. Zavrel nás tu, nepočúvajte ho.“ Potom príde druhá správa: „Som Adam. Mal som tie dvere zavrieť, ale boli za nimi ľudia. Držím ich.“{0}": [
+    "Irena píše: „Je tu cizí muž. Zavřel nás tu, neposlouchejte ho.“ Pak přijde druhá zpráva: „Jsem Adam. Měl jsem ty dveře zavřít, ale byli za nimi lidé. Držím je.“{0}",
+    "Irena writes: “There is a strange man here. He locked us in, don't listen to him.” Then a second message comes: “I'm Adam. I was supposed to close the door, but there were people behind it. I'm holding it open.”{0}"
+  ],
+  " To meno už poznáme od niekoho iného.": [
+    " To jméno už známe od někoho jiného.",
+    " We have heard that name before, from someone else."
+  ],
+  "Veriť Irene": ["Věřit Ireně", "Believe Irena"],
+  "{0}, Adam nám prestane odpovedať a na konci dvere nepodrží": [
+    "{0}, Adam nám přestane odpovídat a na konci dveře nepodrží",
+    "{0}, Adam will stop answering us and won't hold the door at the end"
+  ],
+  "z výpravy nám uverí ďalší človek": [
+    "z výpravy nám uvěří další člověk",
+    "one more of the expedition will trust us"
+  ],
+  "výprava nám ohlási ďalší otras, bude slabší": [
+    "výprava nám ohlásí další otřes, bude slabší",
+    "the expedition will warn us of the next tremor, it will be weaker"
+  ],
+  "Veriť Adamovi": ["Věřit Adamovi", "Believe Adam"],
+  "{0}, Adam bude pri dverách": ["{0}, Adam bude u dveří", "{0}, Adam will be at the door"],
+  "Dvere niekto drží": ["Dveře někdo drží", "Someone is holding the door"],
+  "Teraz je to jasné. Dvere sa od roku 1958 kúsok po kúsku zatvárajú. Keď dole zišiel dvanásty muž, oprel sa do nich ramenom a odvtedy ich drží. Keď pustí, zavrú sa. V závese chýba kus kovu, asi taký veľký ako ten, čo sme našli na začiatku.": [
+    "Teď je to jasné. Dveře se od roku 1958 kousek po kousku zavírají. Když dolů sešel dvanáctý muž, opřel se do nich ramenem a od té doby je drží. Když pustí, zavřou se. V závěsu chybí kus kovu, asi tak velký jako ten, co jsme našli na začátku.",
+    "Now it is clear. The door has been closing bit by bit since 1958. When the twelfth man came down, he put his shoulder against it, and he has been holding it ever since. If he lets go, it shuts. A piece of metal is missing from the hinge, about the size of the one we found at the beginning."
+  ],
+  "Nechať ho v sieti": ["Nechat ho v síti", "Leave it in the grid"],
+  "Rozumieme": ["Rozumíme", "Understood"],
+  "energia ostane, ale dvere bude musieť podržať niekto iný{0}": [
+    "energie zůstane, ale dveře bude muset podržet někdo jiný{0}",
+    "the power stays, but someone else will have to hold the door{0}"
+  ],
+  " a zatiaľ nemáme koho": [" a zatím nemáme koho", " and so far we have no one"],
+  "ten kus máme v olovenej skrini, zakliniť ním dvere bude stáť {0} materiálu": [
+    "ten kus máme v olověné skříni, zaklínit jím dveře bude stát {0} materiálu",
+    "we have that piece in the lead case, wedging the door with it will cost {0} material"
+  ],
+  "Odpojiť ho zo siete": ["Odpojit ho ze sítě", "Take it out of the grid"],
+  "−4 energie natrvalo, otrasy zoslabnú a dvere sa budú dať zakliniť za {0} materiálu": [
+    "−4 energie natrvalo, otřesy zeslábnou a dveře půjde zaklínit za {0} materiálu",
+    "−4 power for good, tremors get weaker and the door can be wedged for {0} material"
+  ],
+  "Kto podrží dvere?": ["Kdo podrží dveře?", "Who will hold the door?"],
+  "Výprava sa rozbehla k svetlu, no krídlo dverí sa hýbe. Niekto alebo niečo musí dvere udržať, kým všetci prejdú.": [
+    "Výprava se rozběhla ke světlu, ale křídlo dveří se hýbe. Někdo nebo něco musí dveře udržet, dokud všichni neprojdou.",
+    "The expedition is running towards the light, but the door is moving. Someone or something has to hold it until everyone is through."
+  ],
+  "Zakliniť ich kusom kovu": ["Zaklínit je kusem kovu", "Wedge it with the piece of metal"],
+  "nedá sa, kus kovu je zapojený v sieti": [
+    "nejde to, kus kovu je zapojený v síti",
+    "not possible, the metal is connected to the grid"
+  ],
+  "−{0} materiálu, vyjde každý, kto nám verí a máme preň miesto, aj Adam": [
+    "−{0} materiálu, vyjde každý, kdo nám věří a máme pro něj místo, i Adam",
+    "−{0} material, everyone who trusts us and whom we can care for gets out, Adam too"
+  ],
+  "Dvere podrží {0}": ["Dveře podrží {0}", "{0} holds the door"],
+  "Dvere podrží niekto z nás": ["Dveře podrží někdo z nás", "One of us holds the door"],
+  "vyjde každý, kto nám verí a máme preň miesto, aj Adam; {0} ostane dole namiesto neho": [
+    "vyjde každý, kdo nám věří a máme pro něj místo, i Adam; {0} zůstane dole místo něj",
+    "everyone who trusts us and whom we can care for gets out, Adam too; {0} stays below in his place"
+  ],
+  "nedá sa, z posádky dole nikto ostať nechce": [
+    "nejde to, z posádky dole nikdo zůstat nechce",
+    "not possible, no one in the crew wants to stay below"
+  ],
+  "Dvere podrží Adam": ["Dveře podrží Adam", "Adam holds the door"],
+  "vyjde každý, kto nám verí a máme preň miesto, Adam ostane dole": [
+    "vyjde každý, kdo nám věří a máme pro něj místo, Adam zůstane dole",
+    "everyone who trusts us and whom we can care for gets out, Adam stays below"
+  ],
+  "nedá sa, Adamovi sme neverili": [
+    "nejde to, Adamovi jsme nevěřili",
+    "not possible, we didn't believe Adam"
+  ],
+  "Len utekať": ["Prostě utíkat", "Just run"],
+  "vyjde polovica z tých, čo nám veria, ak máme pre nich miesto": [
+    "vyjde polovina z těch, co nám věří, pokud pro ně máme místo",
+    "half of those who trust us get out, if we can care for them"
+  ],
+  "Nechať ju Eve": ["Nechat ji Evě", "Let Eva keep it"],
+  "Eva sa začne učiť dedovu morzeovku, neskôr sa zíde": [
+    "Eva se začne učit dědovu morseovku, později se to bude hodit",
+    "Eva starts learning her grandfather's Morse code, it will help later"
+  ],
+  "Poslať ju ústavu": ["Poslat ji ústavu", "Send it to the institute"],
+  "Obísť ich": ["Obejít je", "Go around them"],
+  "schody ostanú celé, neskôr sa zídu": [
+    "schody zůstanou celé, později se budou hodit",
+    "the stairs stay intact, they will help later"
+  ],
+  "Rozobrať výstuhy": ["Rozebrat výztuhy", "Take the braces"],
+  "Doliať petrolej": ["Dolít petrolej", "Top up the oil"],
+  "−10 paliva, niekomu tam dole ostane svetlo": [
+    "−10 paliva, někomu tam dole zůstane světlo",
+    "−10 fuel, someone down there will still have light"
+  ],
+  "Nechať ju tak": ["Nechat ji být", "Leave it alone"],
+  "Zaklopať späť": ["Zaklepat zpátky", "Knock back"],
+  "{0}{1}, ale príde otras{2}": [
+    "{0}{1}, ale přijde otřes{2}",
+    "{0}{1}, but a tremor will come{2}"
+  ],
+  "uveria nám ďalší dvaja ľudia": ["uvěří nám další dva lidé", "two more people will trust us"],
+  "uveria nám ďalší traja ľudia": ["uvěří nám další tři lidé", "three more people will trust us"],
+  "uveria nám ďalší štyria ľudia": ["uvěří nám další čtyři lidé", "four more people will trust us"],
+  " (bolo by ich viac, keby sme neotvorili schránku)": [
+    " (bylo by jich víc, kdybychom neotevřeli schránku)",
+    " (there would be more if we hadn't opened the pod)"
+  ],
+  "; schránku teraz otvoríme so súhlasom výpravy, +40 materiálu": [
+    "; schránku teď otevřeme se souhlasem výpravy, +40 materiálu",
+    "; we now open the pod with the expedition's consent, +40 material"
+  ],
+  "Neodpovedať": ["Neodpovídat", "Don't answer"],
+  "Poslať im dnešné noviny": ["Poslat jim dnešní noviny", "Send them today's paper"],
+  "−15 materiálu na puzdro, {0}": [
+    "−15 materiálu na pouzdro, {0}",
+    "−15 material for the case, {0}"
+  ],
+  "Zatiaľ im to nehovoriť": ["Zatím jim to neříkat", "Don't tell them yet"],
+  "Spustiť im jedlo": ["Spustit jim jídlo", "Lower some food to them"],
+  "−20 materiálu, {0}": ["−20 materiálu, {0}", "−20 material, {0}"],
+  "Vŕtať ďalej": ["Vrtat dál", "Keep drilling"],
+  "nič nestojí ani nepridá": ["nic nestojí ani nepřidá", "costs nothing, gains nothing"],
+  "Zhasnúť reflektor": ["Zhasnout reflektor", "Turn off the spotlight"],
+  "Svietiť a predať zábery": ["Svítit a prodat záběry", "Keep it on and sell the footage"],
+  "+40 materiálu, {0}": ["+40 materiálu, {0}", "+40 material, {0}"],
+  "Povedať im pravdu": ["Říct jim pravdu", "Tell them the truth"],
+  "teraz príde otras a poškodí budovy; {0}": [
+    "teď přijde otřes a poškodí budovy; {0}",
+    "a tremor will come now and damage buildings; {0}"
+  ],
+  "Povedať len, že ideme": ["Říct jen, že jdeme", "Just say we are coming"],
+  "Spustiť im kachle": ["Spustit jim kamna", "Lower a stove to them"],
+  "−25 paliva, {0}": ["−25 paliva, {0}", "−25 fuel, {0}"],
+  "Len vŕtať": ["Jen vrtat", "Just drill"],
+  "Zaspali v ľade: {0}": ["Usnuli v ledu: {0}", "Asleep in the ice: {0}"],
+  "{0}{1} Chodba zamŕza. Hore budú spať až do konca a niekto sa o nich musí starať, na každého jeden voľný človek.": [
+    "{0}{1} Chodba zamrzá. Nahoře budou spát až do konce a někdo se o ně musí starat, na každého jeden volný člověk.",
+    "{0}{1} The tunnel is freezing over. Up here they will sleep until the end, and someone has to care for them, one free crew member for each."
+  ],
+  "Eva sa s nikým nerozpráva, odkedy sme tých predošlých nechali v ľade. ": [
+    "Eva s nikým nemluví od chvíle, co jsme ty předchozí nechali v ledu. ",
+    "Eva hasn't spoken to anyone since we left the others in the ice. "
+  ],
+  "Zostúpiť po nich": ["Sestoupit pro ně", "Go down for them"],
+  "vyraziť musíme do {0} min{1}; ak to nestihneme, ostanú v ľade a {2}": [
+    "vyrazit musíme do {0} min{1}; když to nestihneme, zůstanou v ledu a {2}",
+    "we must set out within {0} min{1}; if we are too late, they stay in the ice and {2}"
+  ],
+  " {0} s": [" {0} s", " {0} s"],
+  "Prevŕtať sa k nim": ["Provrtat se k nim", "Drill through to them"],
+  "−60 materiálu, −40 paliva, obaja budú hneď hore": [
+    "−60 materiálu, −40 paliva, oba budou hned nahoře",
+    "−60 material, −40 fuel, both are brought up right away"
+  ],
+  "Nechať ich tam": ["Nechat je tam", "Leave them there"],
+  "týchto dvoch už nezachránime, {0}": [
+    "tyhle dva už nezachráníme, {0}",
+    "we can no longer save these two, {0}"
+  ],
+  "Chodba zamrzla": ["Chodba zamrzla", "The tunnel froze over"],
+  "Prišli sme neskoro. Dvojica ostala za stenou ľadu. Dýcha a spí ďalej, ale von ju už nedostaneme.": [
+    "Přišli jsme pozdě. Dvojice zůstala za stěnou ledu. Dýchá a spí dál, ale ven ji už nedostaneme.",
+    "We came too late. The pair is behind a wall of ice. They are breathing and still asleep, but we can no longer get them out."
+  ],
+  "zachránime o dvoch menej, {0}": ["zachráníme o dva méně, {0}", "we will save two fewer, {0}"],
+  "Stanica mrzne": ["Stanice mrzne", "The station is freezing"],
+  "Voda v pohároch dostáva ľadovú kôrku. Chýba energia: {0}. {1} Keď teplo klesne na nulu, musíme odísť.": [
+    "Voda ve sklenicích dostává ledovou krustu. Chybí energie: {0}. {1} Když teplo klesne na nulu, musíme odejít.",
+    "A crust of ice is forming on the water glasses. Power short by {0}. {1} If warmth drops to zero, we have to leave."
+  ],
+  "Generátor je pokazený, jeho oprava pomôže najviac.": [
+    "Generátor je porouchaný, jeho oprava pomůže nejvíc.",
+    "A generator is broken, and repairing it will help the most."
+  ],
+  "Generátory stoja bez paliva.": [
+    "Generátory stojí bez paliva.",
+    "The generators have stopped, there is no fuel."
+  ],
+  "Treba nový zdroj, alebo menej budov.": [
+    "Je třeba nový zdroj, nebo méně budov.",
+    "We need a new source of power, or fewer buildings."
+  ],
+  "Kúriť naftou z nádrže": ["Topit naftou z nádrže", "Burn diesel from the tank for heat"],
+  "−40 paliva, +40 % tepla; energia chýba ďalej{0}": [
+    "−40 paliva, +40 % tepla; energie chybí dál{0}",
+    "−40 fuel, +40% warmth; power is still short{0}"
+  ],
+  ", v nádrži ostane {0}": [", v nádrži zůstane {0}", ", {0} left in the tank"],
+  "Vypnúť, čo sa dá": ["Vypnout, co se dá", "Switch off what we can"],
+  "budovy sa vypínajú, kým energia nevystačí; vrt a tavič až nakoniec": [
+    "budovy se vypínají, dokud energie nevystačí; vrt a tavič až nakonec",
+    "buildings are switched off until there is enough power; the drill and the melter go last"
+  ],
+  "Vyriešim to inak": ["Vyřeším to jinak", "I'll solve it another way"],
+  "Chrípka na stanici": ["Chřipka na stanici", "Flu at the station"],
+  "Dvaja ľudia majú horúčku. {0}, ale práce je veľa.": [
+    "Dva lidé mají horečku. {0}, ale práce je hodně.",
+    "Two people have a fever. {0}, but there is a lot of work."
+  ],
+  "Mali by ostať v posteli": ["Měli by zůstat v posteli", "They should stay in bed"],
+  "Nina ich chce nechať v posteli": [
+    "Nina je chce nechat v posteli",
+    "Nina wants to keep them in bed"
+  ],
+  "Nechať ich vyležať": ["Nechat je vyležet", "Let them rest"],
+  "na 45 sekúnd o 2 ľudí menej": ["na 45 sekund o 2 lidi méně", "2 fewer crew for 45 seconds"],
+  "Pracovať ďalej": ["Pracovat dál", "Keep working"],
+  "v kotolni to nestíhajú, −30 % tepla": [
+    "v kotelně to nestíhají, −30 % tepla",
+    "the boiler room can't keep up, −30% warmth"
+  ],
+  "Volanie z ruskej stanice": ["Volání z ruské stanice", "A call from the Russian station"],
+  "Susedom dochádza palivo a prosia o pomoc. Sľubujú, že sa odvďačia dielmi, keď ich dovezie traktor.": [
+    "Sousedům dochází palivo a prosí o pomoc. Slibují, že se odvděčí díly, až je doveze traktor.",
+    "Our neighbours are running out of fuel and are asking for help. They promise to repay us in parts once a tractor brings them."
+  ],
+  "Poslať palivo": ["Poslat palivo", "Send fuel"],
+  "−15 paliva, o minútu +45 materiálu": [
+    "−15 paliva, za minutu +45 materiálu",
+    "−15 fuel, +45 material in a minute"
+  ],
+  "Prasklo potrubie": ["Prasklo potrubí", "A burst pipe"],
+  "Z nádrže kvapká nafta rovno do snehu.": [
+    "Z nádrže kape nafta rovnou do sněhu.",
+    "Diesel is dripping from the tank straight into the snow."
+  ],
+  "Vymeniť celý úsek": ["Vyměnit celý úsek", "Replace the whole section"],
+  "−15 materiálu": ["−15 materiálu", "−15 material"],
+  "Zalepiť páskou": ["Zalepit páskou", "Tape it up"],
+  "vytečie 18 paliva": ["vyteče 18 paliva", "18 fuel leaks out"],
+  "Ministerstvo ponúka výmenu": ["Ministerstvo nabízí výměnu", "The ministry offers a trade"],
+  "Pošlú zásoby navyše, ak im hneď odovzdáme lietadlo, ktoré malo na jeseň voziť posledné náklady.": [
+    "Pošlou zásoby navíc, když jim hned předáme letadlo, které mělo na podzim vozit poslední náklady.",
+    "They will send extra supplies if we hand over, right away, the plane that was meant to bring the last loads in autumn."
+  ],
+  "Prijať": ["Přijmout", "Accept"],
+  "+35 materiálu, ale zima príde o 45 sekúnd skôr": [
+    "+35 materiálu, ale zima přijde o 45 sekund dřív",
+    "+35 material, but winter comes 45 seconds sooner"
+  ],
+  "Nechať si lietadlo": ["Nechat si letadlo", "Keep the plane"],
+  "Hučanie pod podlahou": ["Hučení pod podlahou", "Humming under the floor"],
+  "V noci sa v pohároch chvela voda. Ľudia sa boja, že sa ľad pod nami pohne.": [
+    "V noci se ve sklenicích chvěla voda. Lidé se bojí, že se led pod námi pohne.",
+    "Last night the water trembled in the glasses. People are afraid the ice will shift beneath us."
+  ],
+  "Presunúť ich do bezpečia": ["Přesunout je do bezpečí", "Move them to safety"],
+  "na 30 sekúnd o 3 ľudí menej": ["na 30 sekund o 3 lidi méně", "3 fewer crew for 30 seconds"],
+  "možno príde otras a poškodí budovy": [
+    "možná přijde otřes a poškodí budovy",
+    "a tremor may come and damage buildings"
+  ],
+  "Loď pri pobreží": ["Loď u pobřeží", "A ship off the coast"],
+  "Zásobovacia loď má miesto a kapitán rád vymieňa.": [
+    "Zásobovací loď má místo a kapitán rád vyměňuje.",
+    "A supply ship has room to spare, and the captain likes to trade."
+  ],
+  "Kúpiť palivo": ["Koupit palivo", "Buy fuel"],
+  "−20 materiálu, +35 paliva": ["−20 materiálu, +35 paliva", "−20 material, +35 fuel"],
+  "Kúpiť materiál": ["Koupit materiál", "Buy material"],
+  "−20 paliva, +30 materiálu": ["−20 paliva, +30 materiálu", "−20 fuel, +30 material"],
+  "Nič nepotrebujeme": ["Nic nepotřebujeme", "We need nothing"],
+  "Pilot by vzal ešte jeden let": [
+    "Pilot by vzal ještě jeden let",
+    "The pilot would make one more run"
+  ],
+  "Fúka, pristátie bude tvrdé. Ale náklad by sme mali hneď.": [
+    "Fouká, přistání bude tvrdé. Ale náklad bychom měli hned.",
+    "It is windy and the landing will be rough. But we would have the cargo right away."
+  ],
+  "Nech priletí": ["Ať přiletí", "Let them land"],
+  "jeden náklad hneď, heliport sa poškodí": [
+    "jeden náklad hned, heliport se poškodí",
+    "one load right away, the helipad gets damaged"
+  ],
+  "Radšej nie": ["Radši ne", "Better not"],
+  "Toto nepostavili ľudia": ["Tohle nepostavili lidé", "People didn't build this"],
+  "Z ľadu sa vynoril trup bez jediného zvaru. V strede má dvere a za nimi stojí výprava z roku 1958. Čoskoro sa zavrú a znova sa už neotvoria.": [
+    "Z ledu se vynořil trup bez jediného sváru. Uprostřed má dveře a za nimi stojí výprava z roku 1958. Brzy se zavřou a znovu se už neotevřou.",
+    "A hull without a single weld has risen from the ice. There is a door in the middle, and behind it stands the expedition of 1958. Soon it will close and never open again."
+  ],
+  "Priviesť ich domov": ["Přivést je domů", "Bring them home"],
+  "{0}{1}; teraz by sme zachránili {2} z {3}{4}": [
+    "{0}{1}; teď bychom zachránili {2} z {3}{4}",
+    "{0}{1}; right now we would save {2} of {3}{4}"
+  ],
+  "dvere nemá kto podržať, musia utekať": [
+    "dveře nemá kdo podržet, musí utíkat",
+    "there is no one to hold the door, they have to run"
+  ],
+  "treba podržať dvere": ["je třeba podržet dveře", "someone or something has to hold the door"],
+  ", na klin treba ešte {0} materiálu": [
+    ", na klín je třeba ještě {0} materiálu",
+    ", the wedge needs {0} more material"
+  ],
+  ", voľných ľudí chýba {0}": [", volných lidí chybí {0}", ", we are {0} free crew short"],
+  "Zísť za nimi": ["Sejít za nimi", "Go down and join them"],
+  "dvere sa zavrú a my ostaneme s nimi": [
+    "dveře se zavřou a my zůstaneme s nimi",
+    "the door closes and we stay with them"
+  ],
+  "Zavrieť dvere": ["Zavřít dveře", "Close the door"],
+  "ostanú dole, hoci o nich svet vie": [
+    "zůstanou dole, i když o nich svět ví",
+    "they stay below, though the world knows about them"
+  ],
+  "ostanú dole a svet sa o nich nedozvie": [
+    "zůstanou dole a svět se o nich nedozví",
+    "they stay below and the world never learns about them"
+  ],
+  "Ešte sa pripraviť": ["Ještě se připravit", "Prepare first"],
+  "dvere vydržia otvorené {0}, stihneme uvoľniť ľudí alebo zbúrať, čo už netreba, a získať materiál": [
+    "dveře vydrží otevřené {0}, stihneme uvolnit lidi nebo zbourat, co už není třeba, a získat materiál",
+    "the door will stay open for {0}, time to free up crew, or to demolish what we no longer need for material"
+  ],
+  "nedá sa, dvere sa už zatvárajú": [
+    "nejde to, dveře se už zavírají",
+    "not possible, the door is already closing"
+  ],
+  "Stanicu sme opustili": ["Stanici jsme opustili", "We abandoned the station"],
+  "Palivo došlo a v budovách zamrzla voda v pohároch.": [
+    "Palivo došlo a v budovách zamrzla voda ve sklenicích.",
+    "The fuel ran out and the water froze in the glasses."
+  ],
+  "Energia nestačila a v budovách zamrzla voda v pohároch.": [
+    "Energie nestačila a v budovách zamrzla voda ve sklenicích.",
+    "There wasn't enough power and the water froze in the glasses."
+  ],
+  "Vrtuľník odviezol všetkých do bezpečia{0}.": [
+    "Vrtulník odvezl všechny do bezpečí{0}.",
+    "The helicopter took everyone to safety{0}."
+  ],
+  ", aj tých z výpravy, čo spali hore": [
+    ", i ty z výpravy, co spali nahoře",
+    ", including those of the expedition who were asleep up here"
+  ],
+  "K dverám chýbalo {0} metrov. Dole niekto ďalej počíta do troch{1}.": [
+    "Ke dveřím chybělo {0} metrů. Dole někdo dál počítá do tří{1}.",
+    "We were {0} metres from the door. Down below, someone is still counting to three{1}."
+  ],
+  " a verí, že sa vrátime": [" a věří, že se vrátíme", " and believes we will come back"],
+  "Čo hučí pod ľadom, sme sa nedozvedeli.": [
+    "Co hučí pod ledem, jsme se nedozvěděli.",
+    "We never learned what hums under the ice."
+  ],
+  "Zišli sme za nimi": ["Sešli jsme za nimi", "We went down to join them"],
+  "Dvere sa za nami zavreli. Irena nám naliala čaj a Anton dlho držal Evu za ruky.": [
+    "Dveře se za námi zavřely. Irena nám nalila čaj a Anton dlouho držel Evu za ruce.",
+    "The door closed behind us. Irena poured us tea, and Anton held Eva's hands for a long time."
+  ],
+  "Adam konečne pustil krídlo a sadol si k ostatným.": [
+    "Adam konečně pustil křídlo a posadil se k ostatním.",
+    "Adam finally let go of the door and sat down with the others."
+  ],
+  "Tí, čo spali hore, sa zobudili bez nás a zohriali si raňajky v prázdnej jedálni.": [
+    "Ti, co spali nahoře, se probudili bez nás a ohřáli si snídani v prázdné jídelně.",
+    "Those who had been asleep above woke without us and warmed up their breakfast in an empty canteen."
+  ],
+  "{0} ostáva hore a každé ráno zapíše do denníka, že ešte čaká.": [
+    "{0} zůstává nahoře a každé ráno zapíše do deníku, že ještě čeká.",
+    "{0} stays above and writes in the diary every morning: still waiting."
+  ],
+  "Kto nám strihal káble, sme sa už nedozvedeli.": [
+    "Kdo nám stříhal kabely, jsme se už nedozvěděli.",
+    "We never found out who had been cutting our cables."
+  ],
+  "Kus kovu ďalej svieti v sieti prázdnej stanice.": [
+    "Kus kovu dál svítí v síti prázdné stanice.",
+    "The piece of metal still glows in the grid of the empty station."
+  ],
+  "Na druhý deň sa spoza dverí ozvalo klopanie. Hore medzitým prešlo tridsať zím.": [
+    "Druhý den se zpoza dveří ozvalo klepání. Nahoře mezitím uběhlo třicet zim.",
+    "The next day there was a knock from behind the door. Up above, thirty winters had passed."
+  ],
+  "Dvere ostali zavreté": ["Dveře zůstaly zavřené", "The door stayed closed"],
+  "Ústav vyhlásil zábery aj nahrávky za podvrh a my sme mlčali.": [
+    "Ústav prohlásil záběry i nahrávky za podvrh a my jsme mlčeli.",
+    "The institute declared the footage and recordings fake, and we said nothing."
+  ],
+  "Do hlásenia sme napísali, že je tam len skala.": [
+    "Do hlášení jsme napsali, že je tam jen skála.",
+    "In our report we wrote that there is nothing but rock."
+  ],
+  "Hučanie prestalo v tú istú noc.": [
+    "Hučení přestalo tu samou noc.",
+    "The humming stopped that same night."
+  ],
+  "Tí, čo spali hore, sa zobudili a pýtali sa na ostatných.": [
+    "Ti, co spali nahoře, se probudili a ptali se na ostatní.",
+    "Those who had been asleep up here woke and asked about the others."
+  ],
+  "{0} chodí každé ráno k ľadu a volá brata.": [
+    "{0} chodí každé ráno k ledu a volá bratra.",
+    "Every morning {0} walks out to the ice and calls out for Adam."
+  ],
+  "{0} nám poslal{1} pohľadnicu. Bolo na nej len jedno slovo: Adam.": [
+    "{0} nám poslal{1} pohlednici. Bylo na ní jen jedno slovo: Adam.",
+    "{0} sent us a postcard. There was only one word on it: Adam."
+  ],
+  "a": ["a", ""],
+  "Eva si zbalila dedovu rukavicu a s nami odvtedy neprehovorila.": [
+    "Eva si sbalila dědovu rukavici a od té doby s námi nepromluvila.",
+    "Eva packed her grandfather's glove and has not spoken to us since."
+  ],
+  "Eva s nami odvtedy neprehovorila.": [
+    "Eva s námi od té doby nepromluvila.",
+    "Eva has not spoken to us since."
+  ],
+  "Kus kovu v závese vydržal presne tak dlho, ako bolo treba.": [
+    "Kus kovu v závěsu vydržel přesně tak dlouho, jak bylo třeba.",
+    "The piece of metal in the hinge held for exactly as long as it had to."
+  ],
+  "{0} dostane od nás list s ospravedlnením.": [
+    "Od nás dostane omluvný dopis: {0}.",
+    "A letter of apology is on its way to {0}."
+  ],
+  "{0}, čo zaspali v bočných chodbách, sme nechali v ľade.": [
+    "{0}, kteří usnuli v bočních chodbách, jsme nechali v ledu.",
+    "{0} who fell asleep in the side tunnels were left in the ice."
+  ],
+  "Dvoch": ["Dva", "Two"],
+  "Štyroch": ["Čtyři", "Four"],
+  "Šiestich": ["Šest", "Six"],
+  "Ôsmich": ["Osm", "Eight"],
+  "Jeden": ["jeden", "One"],
+  "Dvaja": ["dva", "Two"],
+  "Traja": ["tři", "Three"],
+  "Štyria": ["čtyři", "Four"],
+  "Piati": ["pět", "Five"],
+  "Šiesti": ["šest", "Six"],
+  "Siedmi": ["sedm", "Seven"],
+  "Ôsmi": ["osm", "Eight"],
+  "Deviati": ["devět", "Nine"],
+  "Desiati": ["deset", "Ten"],
+  "Všetci": ["všichni", "All of them"],
+  "že sme im otvorili schránku": ["že jsme jim otevřeli schránku", "that we opened their pod"],
+  "že sme ústavu sľúbili dieru zasypať": [
+    "že jsme ústavu slíbili díru zasypat",
+    "that we promised the institute to fill in the hole"
+  ],
+  " {0} nám {1} a {2} dole.{3}": [
+    " Dole zůstali ti, kdo nám nevěřili: {0}.{3}",
+    " {0} did not trust us and stayed below.{3}"
+  ],
+  "neveril": ["nevěřil", "did not trust"],
+  "neverili": ["nevěřili", "did not trust"],
+  "ostal": ["zůstal", "stayed"],
+  "ostali": ["zůstali", "stayed"],
+  " Nezabudli, {0}.": [" Nezapomněli, {0}.", " They had not forgotten {0}."],
+  " Naša posádka sa vrátila domov celá.": [
+    " Naše posádka se vrátila domů celá.",
+    " Our whole crew made it home."
+  ],
+  "Všetci sú doma": ["Všichni jsou doma", "Everyone is home"],
+  "{0} Anton sa Evy spýtal, či nevidela jeho dcéru. Má šesť rokov. „Čaká ťa,“ povedala Eva. „Má sedemdesiatštyri.“": [
+    "{0} Anton se Evy zeptal, jestli neviděla jeho dceru. Je jí šest let. „Čeká na tebe,“ řekla Eva. „Je jí sedmdesát čtyři.“",
+    "{0} Anton asked Eva if she had seen his daughter. She is six years old. “She is waiting for you,” said Eva. “She is seventy-four.”"
+  ],
+  "Hore sa zobudili tí, čo spali, a vybehli ostatným oproti. Všetci jedenásti žmurkali do slnka.": [
+    "Nahoře se probudili ti, co spali, a vyběhli ostatním naproti. Všech jedenáct mžouralo do slunce.",
+    "Those asleep up here woke and ran out to meet the others. All eleven stood squinting into the sun."
+  ],
+  "Vyšli všetci jedenásti a žmurkali do slnka.": [
+    "Vyšlo všech jedenáct a mžourali do slunce.",
+    "All eleven came out, squinting into the sun."
+  ],
+  "Jeden ostal vo dverách": ["Jeden zůstal ve dveřích", "One stayed in the doorway"],
+  "Vyšli desiati. Anton si Evu pomýlil s jej babkou. Irena pustila všetkých pred seba a na prahu sa zastavila. {0}": [
+    "Vyšlo jich deset. Anton si Evu spletl s její babičkou. Irena pustila všechny před sebe a na prahu se zastavila. {0}",
+    "Ten came out. Anton mistook Eva for her grandmother. Irena let everyone go ahead of her and stopped on the threshold. {0}"
+  ],
+  "Videla, že o jedného by sa už nemal kto postarať.": [
+    "Viděla, že o jednoho by se už neměl kdo postarat.",
+    "She saw that there would be no one to care for one more."
+  ],
+  "Pokrútila hlavou. Neverila nám.": [
+    "Zavrtěla hlavou. Nevěřila nám.",
+    "She shook her head. She didn't trust us."
+  ],
+  "Väčšina je doma": ["Většina je doma", "Most of them are home"],
+  "Dverami nevyšiel nikto. Tí, čo spali hore, sa zobudili a Eva im musela povedať, že Anton ostal dole.{0}": [
+    "Dveřmi nevyšel nikdo. Ti, co spali nahoře, se probudili a Eva jim musela říct, že Anton zůstal dole.{0}",
+    "No one came through the door. Those asleep up here woke, and Eva had to tell them that Anton had stayed below.{0}"
+  ],
+  "Anton vyšiel prvý a Evu si pomýlil s jej babkou. {0}": [
+    "Anton vyšel první a Evu si spletl s její babičkou. {0}",
+    "Anton came out first and mistook Eva for her grandmother. {0}"
+  ],
+  "Ostatní bežali za ním, ale dvere už nikto nedržal.": [
+    "Ostatní běželi za ním, ale dveře už nikdo nedržel.",
+    "The others ran after him, but no one was holding the door."
+  ],
+  "Za ním prišli všetci, čo sa k dverám dostali.": [
+    "Za ním přišli všichni, co se ke dveřím dostali.",
+    "Everyone who had reached the door followed him."
+  ],
+  "Ostatní sa vo dverách zastavili. {0}": [
+    "Ostatní se ve dveřích zastavili. {0}",
+    "The others stopped in the doorway. {0}"
+  ],
+  "Videli, že pre všetkých nemáme dosť rúk, a pustili pred seba tých, čo mali silu.": [
+    "Viděli, že pro všechny nemáme dost rukou, a pustili před sebe ty, co měli sílu.",
+    "They saw that we didn't have enough hands for everyone, and let those with strength go first."
+  ],
+  "Neverili nám dosť, aby urobili posledný krok.": [
+    "Nevěřili nám dost, aby udělali poslední krok.",
+    "They didn't trust us enough to take the last step."
+  ],
+  "Vyšlo ich len pár": ["Vyšlo jich jen pár", "Only a few came out"],
+  "Dverami nevyšiel nikto. Tí, čo spali hore, sa zobudili a Eva im musela povedať, že Anton ostal dole.": [
+    "Dveřmi nevyšel nikdo. Ti, co spali nahoře, se probudili a Eva jim musela říct, že Anton zůstal dole.",
+    "No one came through the door. Those asleep up here woke, and Eva had to tell them that Anton had stayed below."
+  ],
+  "Dverami stihol prejsť len Anton. Evu si pomýlil s jej babkou a potom sa dlho díval späť, či nejde ešte niekto.": [
+    "Dveřmi stihl projít jen Anton. Evu si spletl s její babičkou a pak se dlouho díval zpátky, jestli nejde ještě někdo.",
+    "Only Anton made it through the door. He mistook Eva for her grandmother, then looked back for a long time to see if anyone else was coming."
+  ],
+  "Anton prebehol dverami medzi poslednými. Evu si pomýlil s jej babkou a potom sa obzeral za tými, čo ostali.": [
+    "Anton proběhl dveřmi mezi posledními. Evu si spletl s její babičkou a pak se ohlížel za těmi, co zůstali.",
+    "Anton was among the last to run through the door. He mistook Eva for her grandmother, then kept looking back at those who had stayed."
+  ],
+  "Z výpravy nevyšiel nikto": ["Z výpravy nevyšel nikdo", "No one from the expedition came out"],
+  "Volali sme na nich, kým sa dvere nezavreli. Pozerali na nás ako na cudzích. Eva Antonovi nestihla povedať, kto je.{0}": [
+    "Volali jsme na ně, dokud se dveře nezavřely. Dívali se na nás jako na cizí. Eva Antonovi nestihla říct, kdo je.{0}",
+    "We called to them until the door closed. They looked at us as strangers. Eva never got to tell Anton who she was.{0}"
+  ],
+  "Adam vyšiel posledný. {0}": ["Adam vyšel poslední. {0}", "Adam came out last. {0}"],
+  "Má stále dvadsaťpäť rokov, {0} už sivé vlasy.": [
+    "Je mu pořád dvacet pět let, {0} už má šedivé vlasy.",
+    "He is still twenty-five. {0} already has grey hair."
+  ],
+  "Prvé, čo chcel vedieť, bolo, kde je jeho rodina. Museli sme mu povedať, koho sme poslali preč.": [
+    "První, co chtěl vědět, bylo, kde je jeho rodina. Museli jsme mu říct, koho jsme poslali pryč.",
+    "The first thing he wanted to know was where his family was. We had to tell him who we had sent away."
+  ],
+  "Adam vyšiel posledný a v dave hľadal známu tvár. Našiel ju. {0} je z jeho rodiny. Až vtedy sme pochopili, kto strihal káble a prečo.": [
+    "Adam vyšel poslední a v davu hledal známou tvář. Našel ji. {0} je z jeho rodiny. Až tehdy jsme pochopili, kdo stříhal kabely a proč.",
+    "Adam came out last and searched the crowd for a familiar face. He found it. {0} is his family. Only then did we understand who had been cutting the cables, and why."
+  ],
+  "Na druhej strane dverí ostáva {0}. Adam chodí každé ráno k ľadu a klope.": [
+    "Na druhé straně dveří zůstává {0}. Adam chodí každé ráno k ledu a klepe.",
+    "{0} remains on the other side of the door. Every morning Adam walks out to the ice and knocks."
+  ],
+  "Adam držal dvere do poslednej chvíle a ostal dole sám.": [
+    "Adam držel dveře do poslední chvíle a zůstal dole sám.",
+    "Adam held the door until the last moment and stayed below alone."
+  ],
+  "Dvere sa zavreli uprostred behu. Kto nestihol, ostal dole aj s Adamom.": [
+    "Dveře se zavřely uprostřed běhu. Kdo to nestihl, zůstal dole i s Adamem.",
+    "The door closed while they were still running. Those who didn't make it stayed below with Adam."
+  ],
+  "Celý svet to počúval naživo a ústav už nemal čo zatajiť.": [
+    "Celý svět to poslouchal živě a ústav už neměl co zatajit.",
+    "The whole world was listening live, and the institute had nothing left to hide."
+  ],
+  "Ústav dostal hlásenie, že vrt je zasypaný. Zatiaľ nám to verí.": [
+    "Ústav dostal hlášení, že vrt je zasypaný. Zatím nám to věří.",
+    "The institute was told the borehole has been filled in. So far they believe us."
+  ],
+  "Vrtuľníky ústavu prileteli na druhý deň. Prišli neskoro.": [
+    "Vrtulníky ústavu přiletěly druhý den. Přišly pozdě.",
+    "The institute's helicopters arrived the next day. They were too late."
+  ],
+  "zachránime {0} z {1}": ["zachráníme {0} z {1}", "we can save {0} of {1}"],
+  ", dvere nemá kto podržať": [", dveře nemá kdo podržet", ", no one to hold the door"],
+  ", chýbajú voľní ľudia: {0}": [", chybějí volní lidé: {0}", ", free crew short by {0}"],
+  ", ostatní nám neveria": [", ostatní nám nevěří", ", the others don't trust us"],
+  ", ostatní ostali v ľade": [", ostatní zůstali v ledu", ", the others stayed in the ice"],
+  "postarať sa vieme o každého": ["postarat se umíme o každého", "we can care for everyone"],
+  "voľných ľudí máme {0}pre {1}": ["volné lidi máme {0}pro {1}", "we have free crew {0}for {1}"],
+  "len ": ["jen ", "only "],
+  "{0} nám {1} z {2}, {3}": ["{0} nám {1} z {2}, {3}", "{1} of {2} trust us, {3}"],
+  "Teraz zachránime {0} z {1}: {2} už spia hore, dole nám {3} {4} z {5}; {6}": [
+    "Teď zachráníme {0} z {1}: {2} už spí nahoře, dole nám {3} {4} z {5}; {6}",
+    "Right now we can save {0} of {1}: {2} already asleep up here, {4} of {5} below trust us; {6}"
+  ],
+  "Veria": ["Věří", "Trust"],
+  "Verí": ["Věří", "Trusts"],
+  "+{0} materiálu a +{1} paliva{2}": [
+    "+{0} materiálu a +{1} paliva{2}",
+    "+{0} material and +{1} fuel{2}"
+  ],
+  ", nabudúce polovica": [", příště polovina", ", half as much next time"],
+  "Došlo palivo": ["Došlo palivo", "Out of fuel"],
+  "Generátory stoja. Vypni, čo netreba, a drž sa turbín.": [
+    "Generátory stojí. Vypni, co není třeba, a drž se turbín.",
+    "The generators have stopped. Switch off what you don't need and rely on turbines."
+  ],
+  "Generátory stoja. Vypni, čo netreba, a objednaj palivo.": [
+    "Generátory stojí. Vypni, co není třeba, a objednej palivo.",
+    "The generators have stopped. Switch off what you don't need and order fuel."
+  ],
+  "Dochádza palivo": ["Dochází palivo", "Fuel is running low"],
+  "Pošli vozidlo po zhodené palivo, na mape má zelenú značku.": [
+    "Pošli vozidlo pro shozené palivo, na mapě má zelenou značku.",
+    "Send a vehicle for the dropped fuel, it has a green marker on the map."
+  ],
+  "Vypni, čo netreba, postav turbínu alebo vylepši generátor. Vysielač hľadá zhodené palivo v okolí.": [
+    "Vypni, co není třeba, postav turbínu nebo vylepši generátor. Vysílač hledá shozené palivo v okolí.",
+    "Switch off what you don't need, build a turbine or upgrade a generator. The radio mast is looking for dropped fuel nearby."
+  ],
+  "Objednaj ho vrtuľníkom. Každá turbína navyše palivo šetrí.": [
+    "Objednej ho vrtulníkem. Každá turbína navíc palivo šetří.",
+    "Order some by helicopter. Every extra turbine saves fuel."
+  ],
+  "{0}, chýba energia {1}": ["{0}, chybí energie {1}", "{0}, {1} power short"],
+  "Pokazené generátory: {0}": ["Porouchané generátory: {0}", "Broken generators: {0}"],
+  "Pokazený generátor": ["Porouchaný generátor", "Broken generator"],
+  "Stanica chladne. Oprava {0}stojí {1} materiálu.": [
+    "Stanice chladne. Oprava {0}stojí {1} materiálu.",
+    "The station is getting cold. Repairing {0}costs {1} material."
+  ],
+  "jedného ": ["jednoho ", "one "],
+  "Mrzneme, chýba energia {0}": ["Mrzneme, chybí energie {0}", "We are freezing, {0} power short"],
+  "Klikni na budovu: tam ju vypneš alebo vylepšíš. Pomôže aj nový zdroj energie.": [
+    "Klikni na budovu: tam ji vypneš nebo vylepšíš. Pomůže i nový zdroj energie.",
+    "Click a building to switch it off or upgrade it. A new source of power helps too."
+  ],
+  "Vrtná veža je pokazená": ["Vrtná věž je porouchaná", "The drill rig is broken"],
+  "Vrt stojí a výťah tiež. Cena opravy v materiáli: {0}.": [
+    "Vrt stojí a výtah taky. Cena opravy v materiálu: {0}.",
+    "Drilling has stopped, and so has the lift. The repair costs {0} material."
+  ],
+  "Všetko ide pomalšie. Zautomatizuj niektorú budovu, vypni ju alebo postav ubytovňu.": [
+    "Všechno jde pomaleji. Zautomatizuj některou budovu, vypni ji nebo postav ubytovnu.",
+    "Everything goes slower. Automate a building, switch one off or build quarters."
+  ],
+  "Došli náhradné vrtáky": ["Došly náhradní vrtáky", "Out of spare drill bits"],
+  "Bez materiálu ide vrt o polovicu pomalšie. {0}": [
+    "Bez materiálu jde vrt o polovinu pomaleji. {0}",
+    "Without material, drilling is half as fast. {0}"
+  ],
+  "Vrtuľník v zime nelieta, zásoby sú pod ľadom alebo ich nájde vysielač.": [
+    "Vrtulník v zimě nelétá, zásoby jsou pod ledem nebo je najde vysílač.",
+    "The helicopter doesn't fly in winter. There are supplies under the ice, or the radio mast may find some."
+  ],
+  "Objednaj ho vrtuľníkom, alebo choď po zásoby pod ľad.": [
+    "Objednej ho vrtulníkem, nebo jdi pro zásoby pod led.",
+    "Order some by helicopter, or go under the ice for supplies."
+  ],
+  "Dvojica čaká v ľade, ešte {0}": [
+    "Dvojice čeká v ledu, ještě {0}",
+    "A pair is waiting in the ice, {0} left"
+  ],
+  "Ľudia ešte oddychujú a skôr to nestihnú. Dvojica ostane v ľade.": [
+    "Lidé ještě odpočívají a dřív to nestihnou. Dvojice zůstane v ledu.",
+    "Your people are still resting and can't make it in time. The pair will stay in the ice."
+  ],
+  "Zostúp pod ľad a vyber si za cieľ spiacu dvojicu.": [
+    "Sestup pod led a vyber si za cíl spící dvojici.",
+    "Go under the ice and choose the sleeping pair as your goal."
+  ],
+  "energia +{0} aj s kúrením (nový zdroj, vylepšenie alebo niečo vypni)": [
+    "energie +{0} i s topením (nový zdroj, vylepšení nebo něco vypni)",
+    "+{0} power including heating (a new source, an upgrade, or switch something off)"
+  ],
+  "palivo +{0}": ["palivo +{0}", "+{0} fuel"],
+  "Blíži sa krutejšia zima": ["Blíží se krutější zima", "A harsher winter is coming"],
+  "Blíži sa zima": ["Blíží se zima", "Winter is coming"],
+  "{0} Ešte treba: {1}.{2}": ["{0} Ještě je třeba: {1}.{2}", "{0} Still needed: {1}.{2}"],
+  "Vrtuľník bude lietať aj v zime.": [
+    "Vrtulník bude létat i v zimě.",
+    "The helicopter will fly in winter too."
+  ],
+  "Vrtuľník v zime nelieta.": ["Vrtulník v zimě nelétá.", "The helicopter doesn't fly in winter."],
+  " Búrka teraz brzdí turbíny.": [
+    " Bouře teď brzdí turbíny.",
+    " The storm is slowing the turbines right now."
+  ],
+  "Kam zmizlo jedenásť ľudí?": ["Kam zmizelo jedenáct lidí?", "Where did eleven people go?"],
+  "Čo je pod ľadom?": ["Co je pod ledem?", "What is under the ice?"],
+  "Čo to dole hučí?": ["Co to dole hučí?", "What is humming below?"],
+  "Je tam niekto?": ["Je tam někdo?", "Is anyone there?"],
+  "Dostaneme ich domov?": ["Dostaneme je domů?", "Can we get them home?"],
+  "Dvere sa zavrú o {0}": ["Dveře se zavřou za {0}", "The door closes in {0}"],
+  "Ideme po nich": ["Jdeme pro ně", "We are going for them"],
+  "Teraz by sme zachránili {0} z {1}. {2} {3}": [
+    "Teď bychom zachránili {0} z {1}. {2} {3}",
+    "Right now we would save {0} of {1}. {2} {3}"
+  ],
+  "Chýbajú voľní ľudia: {0}. Pomôže ubytovňa, automatizácia alebo vypnutá budova.": [
+    "Chybějí volní lidé: {0}. Pomůže ubytovna, automatizace nebo vypnutá budova.",
+    "Free crew short by {0}. Quarters, automation or switching a building off will help."
+  ],
+  "Postarať sa vieme o každého, kto nám verí.": [
+    "Postarat se umíme o každého, kdo nám věří.",
+    "We can care for everyone who trusts us."
+  ],
+  "Na zaklinenie dverí treba {0} materiálu.": [
+    "Na zaklínění dveří je třeba {0} materiálu.",
+    "Wedging the door takes {0} material."
+  ],
+  "Stavia sa {0}": ["Staví se {0}", "Building: {0}"],
+  "O chvíľu to bude hotové.": ["Za chvíli to bude hotové.", "It will be ready soon."],
+  "{0}: porucha": ["{0}: porucha", "{0}: broken down"],
+  "Bez opravy to ďalej nepôjde.": [
+    "Bez opravy to dál nepůjde.",
+    "We can't go on without a repair."
+  ],
+  "{0} nebeží": ["{0} neběží", "{0}: not running"],
+  "{0}Klikni na budovu a zapni {1}.": [
+    "{0}Klikni na budovu a zapni {1}.",
+    "{0}Click the building and switch {1} on."
+  ],
+  "V kove musí bežať vrtná veža aj tavič naraz. ": [
+    "V kovu musí běžet vrtná věž i tavič najednou. ",
+    "To get through metal, the drill rig and the melter must run at the same time. "
+  ],
+  "ho": ["ho", "it"],
+  "ju": ["ji", "it"],
+  "Treba viac ľudí": ["Je třeba víc lidí", "We need more people"],
+  "Ubytovňa sa už stavia.": ["Ubytovna se už staví.", "Quarters are being built."],
+  "{0} potrebuje ľudí: {1}. Postav ubytovňu, alebo klikni na inú hotovú budovu a vypni či zautomatizuj ju.": [
+    "{0} potřebuje lidi: {1}. Postav ubytovnu, nebo klikni na jinou hotovou budovu a vypni či zautomatizuj ji.",
+    "{0} needs {1} crew. Build quarters, or click another finished building and switch it off or automate it."
+  ],
+  "Našli sme to": ["Našli jsme to", "We found it"],
+  "Vrt je hotový.": ["Vrt je hotový.", "The borehole is finished."],
+  "Postav vysielač": ["Postav vysílač", "Build a radio mast"],
+  "V okolí sa ozýva niečo, čo tu nemá byť. Vysielač to nájde.": [
+    "V okolí se ozývá něco, co tu nemá být. Vysílač to najde.",
+    "Something out there is making a sound that shouldn't be here. A radio mast will find it."
+  ],
+  "Máme signál": ["Máme signál", "We have a signal"],
+  "Klikni na značku na mape a pošli tam vozidlo.": [
+    "Klikni na značku na mapě a pošli tam vozidlo.",
+    "Click the marker on the map and send a vehicle there."
+  ],
+  "Vozidlo je na ceste": ["Vozidlo je na cestě", "The vehicle is on its way"],
+  "Ďalší signál počká, kým sa vráti.": [
+    "Další signál počká, dokud se nevrátí.",
+    "The next signal can wait until it returns."
+  ],
+  "Vzorky čakajú": ["Vzorky čekají", "Samples are waiting"],
+  "Postav laboratórium, aby ich mal kto preskúmať.": [
+    "Postav laboratoř, aby je měl kdo prozkoumat.",
+    "Build a laboratory so that someone can examine them."
+  ],
+  "Laboratórium pracuje": ["Laboratoř pracuje", "The laboratory is working"],
+  "Skúma, čo vozidlo priviezlo.": [
+    "Zkoumá, co vozidlo přivezlo.",
+    "It is examining what the vehicle brought back."
+  ],
+  "Naloží nález a privezie ho na stanicu.": [
+    "Naloží nález a přiveze ho na stanici.",
+    "It will load the find and bring it to the station."
+  ],
+  "Búrka ruší príjem": ["Bouře ruší příjem", "The storm is jamming reception"],
+  "Vysielač bude hľadať ďalej, keď prejde.": [
+    "Vysílač bude hledat dál, až přejde.",
+    "The radio mast will go on searching once it passes."
+  ],
+  "Vysielač hľadá": ["Vysílač hledá", "The radio mast is searching"],
+  "Zatiaľ môžeš stavať.": ["Zatím můžeš stavět.", "You can build in the meantime."],
+  "Cez kov sa nedostaneme, kým nepochopíme, čo to je. Vrt zatiaľ stojí, výťah v ňom však funguje.": [
+    "Přes kov se nedostaneme, dokud nepochopíme, co to je. Vrt zatím stojí, výtah v něm ale funguje.",
+    "We can't get through the metal until we understand what it is. Drilling is on hold, but the lift still works."
+  ],
+  "Prevŕtaj sa dole": ["Provrtej se dolů", "Drill down"],
+  "Postav vrtnú vežu vedľa tmavého kruhu na juhovýchode.": [
+    "Postav vrtnou věž vedle tmavého kruhu na jihovýchodě.",
+    "Build a drill rig next to the dark circle in the south-east."
+  ],
+  "Roztav kov": ["Roztav kov", "Melt the metal"],
+  "Postav tavič vedľa tmavého kruhu. Priprav si na to energiu, vrtná veža musí bežať spolu s ním.": [
+    "Postav tavič vedle tmavého kruhu. Připrav si na to energii, vrtná věž musí běžet spolu s ním.",
+    "Build a melter next to the dark circle. Have enough power ready, the drill rig must run along with it."
+  ],
+  "Tavíme": ["Tavíme", "Melting"],
+  "Vŕtame": ["Vrtáme", "Drilling"],
+  "chýba ľudí: {0}": ["chybí lidí: {0}", "{0} crew short"],
+  "nález o {0}": ["nález za {0}", "next find in {0}"],
+  "ale vrt stojí": ["ale vrt stojí", "but the drill is idle"],
+  ", dve zmeny": [", dvě směny", ", two shifts"],
+  "Ďalší nález o {0}. Každý zachránený potrebuje jedného voľného človeka. Pomôže ubytovňa.": [
+    "Další nález za {0}. Každý zachráněný potřebuje jednoho volného člověka. Pomůže ubytovna.",
+    "Next find in {0}. Everyone we rescue needs one free crew member. Quarters will help."
+  ],
+  "Sme v hĺbke {0} m.{1}{2}": ["Jsme v hloubce {0} m.{1}{2}", "We are {0} m deep.{1}{2}"],
+  " Vrtáky sa o kov lámu a tavič páli naftu.": [
+    " Vrtáky se o kov lámou a tavič pálí naftu.",
+    " Drill bits break on the metal and the melter burns diesel."
+  ],
+  " Vrtáky sa lámu, berú materiál.": [
+    " Vrtáky se lámou, berou materiál.",
+    " Drill bits keep breaking, which uses material."
+  ],
+  " Na klin do dverí treba {0} materiálu, máme {1}.": [
+    " Na klín do dveří je třeba {0} materiálu, máme {1}.",
+    " The door wedge takes {0} material, we have {1}."
+  ]
+}

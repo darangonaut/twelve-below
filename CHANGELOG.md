@@ -1,5 +1,10 @@
 # Novinky
 
+## 26. december 2026: Twelve Below
+
+- Hra sa odteraz volá Twelve Below. Predtým to bol Dvanásty.
+- Na úvodnej obrazovke si vyberieš jazyk: slovenčinu, češtinu alebo angličtinu. Rozohraná hra pri tom ostane.
+
 ## 26. december 2026: Každá zima je krutejšia
 
 - Druhá a tretia zima berú viac energie na kúrenie. Teplý prameň pomôže, ale už nevyrieši všetko.

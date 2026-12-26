@@ -48,7 +48,7 @@ const grown = (s: Station) => {
 
 test('úvodná obrazovka vysvetlí hru, spustí ju a dá sa k nej vrátiť', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Dvanásty' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Twelve Below' })).toBeVisible();
   await expect(button(page, /Pokračovať/)).toHaveCount(0);
   await expect(page.locator('.how img')).toHaveCount(4);
   await page.screenshot({ path: 'test-results/uvod.png' });
@@ -641,4 +641,41 @@ test('keď v zostupe dochádza teplo, texty ostanú viditeľné', async ({ page 
     await page.locator('.marker.room').last().click();
   await expect(page.locator('aside.trek .urgent')).toBeVisible();
   await expect(page.getByText(/Eva a Oskar nesú/)).toBeVisible();
+});
+
+test('jazyk sa vyberá na úvode, vydrží a rozohraná hra ostane', async ({ page }) => {
+  await resume(page, (s) => {
+    grown(s);
+    s.material = 77;
+  });
+  await button(page, /Úvod a pomoc/).click();
+  await button(page, /English/).click();
+  await expect(page.getByText('In March 1958, eleven people vanished here.')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.screenshot({ path: 'test-results/uvod-en.png' });
+  await button(page, /What's new/).click();
+  await expect(page.getByRole('heading', { name: /The game in English/ })).toBeVisible();
+  await button(page, /Close/).click();
+  await button(page, /Continue/).click();
+  await expect(page.locator('.stat', { hasText: 'Material' })).toContainText('77');
+  await expect(page.locator('.build')).toContainText('Radio mast');
+  await expect(page.locator('.game')).not.toContainText(/[áäčďéíľňóôšťúýž]/i);
+  await page.screenshot({ path: 'test-results/stanica-en.png' });
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.screenshot({ path: 'test-results/mobil-en.png' });
+  await page.goto('/');
+  await button(page, /Čeština/).click();
+  await expect(page.getByText('V březnu 1958 tu zmizelo jedenáct lidí.')).toBeVisible();
+  await page.screenshot({ path: 'test-results/uvod-cs-mobil.png' });
+});
+
+test.describe('nový hráč z cudziny', () => {
+  test.use({ locale: 'de-DE' });
+  test('začne po anglicky a bez hry nemá čo pokračovať', async ({ page }) => {
+    await page.goto('/');
+    await expect(button(page, /New game/)).toBeVisible();
+    await button(page, /Slovenčina/).click();
+    await expect(button(page, /Nová hra/)).toBeVisible();
+    await expect(button(page, /Pokračovať/)).toHaveCount(0);
+  });
 });

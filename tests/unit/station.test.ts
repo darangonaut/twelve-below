@@ -1,4 +1,4 @@
-import { CARDS as CARD_TEXTS, clock, ending, say, threat, trustShort } from '@/ui/texts';
+import { CARDS as CARD_TEXTS, clock, ending, say, threat, trustNow, doubt } from '@/ui/texts';
 import { describe, expect, it } from 'vitest';
 import {
   CARDS,
@@ -900,7 +900,7 @@ it('kov zo siete sa dá odpojiť a predpoveď záchrany vie, či má dvere kto p
   s.perks.shard = true;
   decide(s, 0);
   expect(doorless(s)).toBe(true);
-  expect(trustShort(s)).toContain('Teraz zachránime 3 z 11, dvere nemá kto podržať');
+  expect(trustNow(s) + doubt(s)).toContain('zachránime 3 z 11, dvere nemá kto podržať');
   s.cards = ['hinge'];
   const before = power(s).made;
   expect(decide(s, 1)).toBe(true);
@@ -1091,8 +1091,8 @@ it('pri otvorených dverách bez klina aj bez pomocníka predpoveď nesľubuje v
   });
   s.gone = 0;
   s.gone = crew(s).free - 8;
-  expect(trustShort(s)).toContain('zachránime 2 z');
-  expect(trustShort({ ...s, material: RULES.wedge })).toContain('zachránime 4 z');
+  expect(trustNow(s)).toContain('zachránime 2 z');
+  expect(trustNow({ ...s, material: RULES.wedge })).toContain('zachránime 4 z');
   s.perks.adam = true;
-  expect(trustShort(s)).toContain('zachránime 4 z');
+  expect(trustNow(s)).toContain('zachránime 4 z');
 });
