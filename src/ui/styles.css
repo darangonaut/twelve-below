@@ -983,6 +983,10 @@ dialog.news {
     line-height: 1.15;
     white-space: normal;
   }
+  /* Prejdené miestnosti stačí naznačiť, inak menovky zakryjú dvojicu. */
+  .marker.room.known small {
+    display: none;
+  }
 }
 
 .setup [aria-pressed='true'] {

@@ -4,6 +4,10 @@ import {
   TREK,
   type Explorer,
   stockLeft,
+  handsFree,
+  warmFound,
+  warmth,
+  type Passage,
   type Target,
   type RoomKind,
   type Trek,
@@ -170,7 +174,7 @@ export const ROOMS: Record<RoomKind, { name: string; hint: string }> = {
   hall: { name: 'Prázdna sieň', hint: '' },
   crates: { name: 'Debny', hint: `+${TREK.crates} materiálu` },
   barrels: { name: 'Sudy', hint: `+${TREK.barrels} paliva` },
-  warm: { name: 'Teplý vývar', hint: `zohreje o ${TREK.warm}` },
+  warm: { name: 'Teplý vývar', hint: '' },
   rubble: { name: 'Zával', hint: `za ním +${TREK.behindRubble} materiálu` },
   gap: {
     name: 'Trhlina',
@@ -179,17 +183,34 @@ export const ROOMS: Record<RoomKind, { name: string; hint: string }> = {
   voice: { name: 'Hlas v ľade', hint: '' },
   relic: { name: 'Cieľ', hint: 'cieľ zostupu' },
 };
+/** Čo hráč vie o miestnosti vopred; s človekom na rukách sa zásoby neberú. */
+export const roomHint = (t: Trek, kind: RoomKind) => {
+  if (kind === 'warm') return `zohreje o ${warmth(warmFound(t))}`;
+  if (handsFree(t)) return ROOMS[kind].hint;
+  if (kind === 'gap') return `riziko pádu ${TREK.fall * 100} %`;
+  return ['crates', 'barrels', 'rubble'].includes(kind) ? '' : ROOMS[kind].hint;
+};
+export const PASSAGES: Record<Passage, string> = {
+  calm: 'Sonda hlási pokojné chodby.',
+  rubble: 'Sonda hlási chodby plné závalov. Zíde sa niekto, kto ich vie prejsť.',
+  gaps: 'Sonda hlási samé trhliny. Zíde sa teplo navyše.',
+};
 export const NEWS: Record<TrekNews, (t: Trek) => string> = {
   start: () => 'Výťah ich spustil do tmy. Svetlo dosiahne len do vedľajších miestností.',
   hall: () => 'Nič, len ich vlastné kroky.',
   crates: () => `Našli debny: +${TREK.crates} materiálu.`,
   barrels: () => `Plné sudy: +${TREK.barrels} paliva.`,
-  warm: () => `Zo skaly ide para. Zohriali sa: +${TREK.warm} teplo.`,
-  rubble: () => `Prekopali sa závalom. Za ním bolo ${TREK.behindRubble} materiálu.`,
-  cleared: () => `Karol našiel cestu pomedzi balvany. Za nimi bolo ${TREK.behindRubble} materiálu.`,
-  gap: () => `Trhlinu preskočili a na druhej strane našli ${TREK.behindGap} materiálu.`,
-  fell: () =>
-    `Doska praskla. Vyliezli mokrí: −${TREK.fallHeat} teplo. Materiál za trhlinou však majú.`,
+  warm: (t) => `Zo skaly ide para. Zohriali sa: +${warmth(warmFound(t) - 1)} teplo.`,
+  rubble: (t) =>
+    `Prekopali sa závalom. ${handsFree(t) ? `Za ním bolo ${TREK.behindRubble} materiálu.` : 'Zásoby za ním nechali, ruky majú plné.'}`,
+  cleared: (t) =>
+    `Karol našiel cestu pomedzi balvany. ${handsFree(t) ? `Za nimi bolo ${TREK.behindRubble} materiálu.` : 'Zásoby za nimi nechali, ruky majú plné.'}`,
+  gap: (t) =>
+    handsFree(t)
+      ? `Trhlinu preskočili a na druhej strane našli ${TREK.behindGap} materiálu.`
+      : 'Trhlinu preskočili. Materiál za ňou nechali, ruky majú plné.',
+  fell: (t) =>
+    `Doska praskla. Vyliezli mokrí: −${TREK.fallHeat} teplo.${handsFree(t) ? ' Materiál za trhlinou však majú.' : ''}`,
   voice: () => 'Eva priložila ucho k ľadu a dlho hovorila. Niekto prestal počítať.',
   silence: () => 'V ľade niečo hučí. Bez Evy tomu nikto nerozumie.',
   collapse: () => 'Ľad sa pohol a chodba, ktorou prišli, sa zasypala. Domov musia inadiaľ.',
@@ -470,7 +491,7 @@ export const CARDS: Record<CardId, CardText> = {
   },
   tanker: {
     title: 'Uviaznutá cisterna',
-    text: 'Pár kilometrov od nás zapadla cisterna. Keď ho vytiahneme, vodič sa s nami podelí.',
+    text: 'Pár kilometrov od nás zapadla cisterna. Keď ju vytiahneme, vodič sa s nami podelí.',
     options: [
       { label: 'Poslať ľudí', effect: '+40 paliva, na 45 sekúnd o 2 ľudí menej' },
       { label: 'Nemáme koho', effect: 'nič sa nezmení' },

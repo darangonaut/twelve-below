@@ -4,6 +4,7 @@ import {
   TREK,
   available,
   here,
+  passage,
   pathHome,
   resting,
   shortcut,
@@ -17,7 +18,17 @@ import type { Station } from '@/game/station';
 import { Cave } from '@/world/Cave';
 import type { World } from '@/world/World';
 import { Dialog } from './Dialog';
-import { EXPLORER, NEWS, RELICS, ROOMS, relicText, clock, evidenceText } from './texts';
+import {
+  EXPLORER,
+  NEWS,
+  PASSAGES,
+  RELICS,
+  ROOMS,
+  roomHint,
+  relicText,
+  clock,
+  evidenceText,
+} from './texts';
 
 interface SetupProps {
   s: Station;
@@ -80,6 +91,7 @@ export function TrekSetup({ s, onStart, onClose }: SetupProps) {
           </button>
         ))}
       </div>
+      {target !== 'people' && <p>{PASSAGES[passage(s)]}</p>}
       <div className="go">
         <button
           type="button"
@@ -159,7 +171,7 @@ export function TrekView({ s, world, onStep, onHome, onClose }: ViewProps) {
                   : ROOMS[room.kind].name}
               <small>
                 −{cost} teplo
-                {!room.visited && ROOMS[room.kind].hint && `, ${ROOMS[room.kind].hint}`}
+                {!room.visited && roomHint(t, room.kind) && `, ${roomHint(t, room.kind)}`}
               </small>
             </button>
           );

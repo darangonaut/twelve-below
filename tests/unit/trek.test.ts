@@ -3,6 +3,8 @@ import {
   TREK,
   nextPair,
   stockLeft,
+  passage,
+  warmth,
   available,
   pathHome,
   closeTrek,
@@ -14,6 +16,7 @@ import {
   type Explorer,
   type RoomKind,
 } from '@/game/trek';
+import { NEWS } from '@/ui/texts';
 import { newStation, tick, type Station } from '@/game/station';
 
 let s: Station;
@@ -170,4 +173,32 @@ it('zabudnutý sklad sa každou návštevou míňa', () => {
   const s = newStation(5);
   const yields = [0, 1, 2].map((stocks) => stockLeft({ ...s, stocks }).material);
   expect(yields).toEqual([TREK.stock.material, 25, 13]);
+});
+
+it('s človekom na rukách neberú zásoby a hra to ani netvrdí', () => {
+  s.fuel = 100;
+  expect(startTrek(s, ['eva', 'nina'], 'stock', false)).toBe(true);
+  const t = s.trek!;
+  t.target = 'people';
+  t.hasRelic = true;
+  const next = t.rooms[0]!.links[0]!;
+  for (const kind of ['rubble', 'gap', 'crates', 'barrels'] as const) {
+    Object.assign(t.rooms[next]!, { kind, visited: false });
+    Object.assign(t, { at: 0, heat: 20 });
+    step(s, next);
+    expect([t.material, t.fuel]).toEqual([0, 0]);
+    expect(t.news.map((one) => NEWS[one](t)).join(' ')).not.toMatch(/\d+ (materiálu|paliva)/);
+  }
+});
+
+it('každý ďalší vývar zohreje menej a neskoré chodby sa striedajú', () => {
+  expect([0, 1, 2, 3].map(warmth)).toEqual([3, 2, 1, 1]);
+  const s = newStation(5);
+  expect([0, 2, 3, 4, 5].map((treks) => passage({ ...s, treks }))).toEqual([
+    'calm',
+    'calm',
+    'rubble',
+    'gaps',
+    'calm',
+  ]);
 });

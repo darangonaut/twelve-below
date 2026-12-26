@@ -4,6 +4,9 @@
 
 - Druhá a tretia zima berú viac energie na kúrenie. Teplý prameň pomôže, ale už nevyrieši všetko.
 - Po každom zostupe sa výťah minútu rozmŕza, potom môže ísť ďalšia dvojica.
+- Neskoršie zostupy vedú inými chodbami: raz cez závaly, raz cez trhliny. Dozvieš sa to pred výberom dvojice.
+- Každý ďalší teplý vývar počas jedného zostupu zohreje o niečo menej.
+- Kto nesie človeka, neberie zásoby, a hra to už hovorí správne.
 - Pri zostupoch je jasne napísané, či lano ostalo celé.
 - Panel s denníkom už nezalieza pod stavebnú lištu.
 

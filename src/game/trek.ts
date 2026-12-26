@@ -113,11 +113,42 @@ const STRAY_KINDS: RoomKind[][] = [
   ['gap', 'gap', 'gap', 'gap', 'warm', 'warm', 'warm', 'hall', 'voice'],
 ];
 
+/** Neskoršie zostupy vedú inými chodbami, aby sa neopakovali; povaha je známa pred výberom dvojice. */
+const LATE_KINDS: Record<Passage, RoomKind[]> = {
+  calm: KINDS,
+  rubble: [
+    ...Array<RoomKind>(7).fill('rubble'),
+    'warm',
+    'warm',
+    'crates',
+    'barrels',
+    'voice',
+    'hall',
+  ],
+  gaps: [
+    ...Array<RoomKind>(6).fill('gap'),
+    'warm',
+    'warm',
+    'crates',
+    'barrels',
+    'barrels',
+    'voice',
+    'hall',
+  ],
+};
+export type Passage = 'calm' | 'rubble' | 'gaps';
+/** Aké chodby čakajú pri najbližšom zostupe po vec. */
+export const passage = (s: Station): Passage =>
+  s.treks < 3 ? 'calm' : (['rubble', 'gaps', 'calm'] as const)[s.treks % 3]!;
+
 /** Chodby: vchod vľavo, cieľ vpravo, medzi nimi stĺpce po troch miestnostiach. */
 function rooms(s: Station, target: Target): Room[] {
   // Každý ďalší zostup ide o kus ďalej, ľudia sú bližšie.
   const columns = target === 'people' ? 3 : Math.min(5, 3 + Math.floor(s.treks / 2));
-  const kinds = ((target === 'people' && STRAY_KINDS[s.strays - 1]) || KINDS).slice();
+  const kinds = (
+    (target === 'people' && STRAY_KINDS[s.strays - 1]) ||
+    LATE_KINDS[passage(s)]
+  ).slice();
   const list: Room[] = [{ col: 0, row: 1, kind: 'entrance', seen: true, visited: true, links: [] }];
   for (let col = 1; col <= columns; col++)
     for (let row = 0; row < ROWS; row++) {
@@ -279,10 +310,17 @@ export function step(s: Station, id: number): boolean {
   return true;
 }
 
+/** Kto nesie človeka, neunesie už zásoby. */
+export const handsFree = (t: Trek) => !(t.target === 'people' && t.hasRelic);
+/** Koľko zohreje ďalší vývar, ak ich už `found` našli; každý ďalší menej. */
+export const warmth = (found: number) => Math.max(1, TREK.warm - found);
+export const warmFound = (t: Trek) =>
+  t.rooms.filter((room) => room.kind === 'warm' && room.visited).length;
+
 function enter(s: Station, t: Trek, room: Room) {
+  const warm = warmth(warmFound(t));
   room.visited = true;
-  // Kto nesie človeka, neunesie už debny.
-  const hands = !(t.target === 'people' && t.hasRelic);
+  const hands = handsFree(t);
   switch (room.kind) {
     case 'crates':
       if (hands) t.material += TREK.crates;
@@ -291,7 +329,7 @@ function enter(s: Station, t: Trek, room: Room) {
       if (hands) t.fuel += TREK.barrels;
       break;
     case 'warm':
-      t.heat += TREK.warm;
+      t.heat += warm;
       break;
     case 'rubble':
       if (hands) t.material += TREK.behindRubble;
