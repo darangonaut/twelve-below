@@ -192,7 +192,7 @@ it('s človekom na rukách neberú zásoby a hra to ani netvrdí', () => {
   }
 });
 
-it('každý ďalší vývar zohreje menej a neskoré chodby sa striedajú', () => {
+it('každý ďalší výver zohreje menej a neskoré chodby sa striedajú', () => {
   expect([0, 1, 2, 3].map(warmth)).toEqual([3, 2, 1, 1]);
   const s = newStation(5);
   expect([0, 2, 3, 4, 5].map((treks) => passage({ ...s, treks }))).toEqual([

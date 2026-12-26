@@ -174,7 +174,7 @@ export const ROOMS: Record<RoomKind, { name: string; hint: string }> = {
   hall: { name: 'Prázdna sieň', hint: '' },
   crates: { name: 'Debny', hint: `+${TREK.crates} materiálu` },
   barrels: { name: 'Sudy', hint: `+${TREK.barrels} paliva` },
-  warm: { name: 'Teplý vývar', hint: '' },
+  warm: { name: 'Teplý výver', hint: '' },
   rubble: { name: 'Zával', hint: `za ním +${TREK.behindRubble} materiálu` },
   gap: {
     name: 'Trhlina',
@@ -680,7 +680,7 @@ export const CARDS: Record<CardId, CardText> = {
       {
         label: 'Poslať preč',
         effect:
-          '+30 materiálu z ukrytých zásob, natrvalo o človeka menej, takže aj o posteľ pre výpravu',
+          '+30 materiálu z ukrytých zásob, natrvalo o človeka menej, na konci sa preto postaráme o jedného z výpravy menej',
       },
     ],
   },
@@ -1083,7 +1083,7 @@ function home(s: Station) {
   if (saved === EXPEDITION)
     return {
       title: 'Všetci sú doma',
-      text: `${s.asleep > 0 ? 'Hore sa zobudili tí, čo spali, a vybehli ostatným oproti. Všetci jedenásti žmurkali do slnka.' : 'Vyšli všetci jedenásti a žmurkali do slnka.'} Anton sa Evy spýtal, či nevidela jeho dcéru, vraj má šesť rokov. „Čaká ťa,“ povedala Eva. „Má sedemdesiatštyri.“`,
+      text: `${s.asleep > 0 ? 'Hore sa zobudili tí, čo spali, a vybehli ostatným oproti. Všetci jedenásti žmurkali do slnka.' : 'Vyšli všetci jedenásti a žmurkali do slnka.'} Anton sa Evy spýtal, či nevidela jeho dcéru. Má šesť rokov. „Čaká ťa,“ povedala Eva. „Má sedemdesiatštyri.“`,
     };
   if (saved === EXPEDITION - 1)
     return {
@@ -1213,11 +1213,12 @@ export function threat(s: Station): Task | null {
       urgent,
     };
   const dead = s.buildings.find((b) => b.type === 'generator' && b.wear >= 1);
+  const deadCount = s.buildings.filter((b) => b.type === 'generator' && b.wear >= 1).length;
   if (used > made && dead)
     return {
       building: dead,
-      title: `Pokazený generátor, chýba energia ${lacking(s)}`,
-      text: `Stanica chladne. Cena opravy v materiáli: ${Math.ceil(repairCost(s, dead))}.`,
+      title: `${deadCount > 1 ? `Pokazené generátory: ${deadCount}` : 'Pokazený generátor'}, chýba energia ${lacking(s)}`,
+      text: `Stanica chladne. Oprava ${deadCount > 1 ? 'jedného ' : ''}stojí ${Math.ceil(repairCost(s, dead))} materiálu.`,
       urgent,
     };
   if (used > made && s.warmth < 97)

@@ -55,14 +55,14 @@ export function openOffer(s: Station) {
   s.cards.unshift(s.offer.id);
   s.offer = null;
 }
-/** Kedy má príhoda zmysel; bez podmienky vždy. */
+/** Kedy má príhoda zmysel; bez podmienky vždy. V poslednej vrstve sa už neobchoduje, patrí príbehu a šetreniu. */
 export const FITS: Partial<Record<(typeof EVENTS)[number], (s: Station) => boolean>> = {
-  neighbour: (s) => s.material < 110 && s.fuel > 30,
+  neighbour: (s) => s.layer < 2 && s.material < 110 && s.fuel > 30,
   pipe: (s) => s.layer === 0,
-  trader: (s) => s.material < 90 || s.fuel < 90,
+  trader: (s) => s.layer < 2 && (s.material < 90 || s.fuel < 90),
   birthday: (s) => s.warmth < 75,
   volunteers: (s) => s.layer > 0 && s.choices.volunteers !== 0,
-  guest: (s) => s.material < 110 && !season(s).winter,
+  guest: (s) => s.layer < 2 && s.material < 110 && !season(s).winter,
   voice: (s) => s.material < 110,
   tanker: (s) => s.fuel < 110,
   pilot: (s) => s.material < 110 || s.fuel < 110,

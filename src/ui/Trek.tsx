@@ -96,7 +96,7 @@ export function TrekSetup({ s, onStart, onClose }: SetupProps) {
       <div className="go">
         <p className={heat < 2 * depth(s, target) ? 'way lack' : 'way'}>
           Cesta k cieľu a späť stojí aspoň {2 * depth(s, target)} tepla, máte {heat}.
-          {heat < 2 * depth(s, target) && ' Vezmite kachle, Ninu, alebo dúfajte v teplý vývar.'}
+          {heat < 2 * depth(s, target) && ' Vezmite kachle, Ninu, alebo dúfajte v teplý výver.'}
         </p>
         <button
           type="button"

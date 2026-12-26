@@ -5,7 +5,7 @@
 - Druhá a tretia zima berú viac energie na kúrenie. Teplý prameň pomôže, ale už nevyrieši všetko.
 - Po každom zostupe sa výťah minútu rozmŕza, potom môže ísť ďalšia dvojica.
 - Neskoršie zostupy vedú inými chodbami: raz cez závaly, raz cez trhliny. Dozvieš sa to pred výberom dvojice.
-- Každý ďalší teplý vývar počas jedného zostupu zohreje o niečo menej.
+- Každý ďalší teplý výver počas jedného zostupu zohreje o niečo menej.
 - (príbeh) Kto nesie človeka, neberie zásoby, a hra to už hovorí správne.
 - (príbeh) Kov zapojený v sieti môžeš odpojiť, keď zistíš, na čo je. Stojí to 4 energie.
 - (príbeh) Karol, Nina aj Oskar za tebou počas vŕtania raz prídu. Oplatí sa ich počúvať skôr, než niekoho obviníš.
@@ -16,6 +16,7 @@
 - (príbeh) Pribudli listy rodín, ktoré sa dajú prečítať výprave. Hodia sa na ne voľní ľudia.
 - (príbeh) Keď otras vystraší výpravu, hra to povie. Záver vysvetlí, prečo nám niektorí neverili.
 - Ministerstvo už nepýta to isté lietadlo druhýkrát.
+- V poslednej kapitole už nechodia obchodné ponuky, so zásobami treba vyjsť.
 - Mapa chodieb je na telefóne prehľadnejšia, štítky menej zakrývajú miestnosti.
 - Neskoré zostupy sú ťažšie, pokojné chodby sa po šiestom už neobjavia.
 - Keď mrzneme, úloha povie, kde sa budova vypína a vylepšuje.

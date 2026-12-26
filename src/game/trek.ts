@@ -314,7 +314,7 @@ export function step(s: Station, id: number): boolean {
 
 /** Kto nesie človeka, neunesie už zásoby. */
 export const handsFree = (t: Trek) => !(t.target === 'people' && t.hasRelic);
-/** Koľko zohreje ďalší vývar, ak ich už `found` našli; každý ďalší menej. */
+/** Koľko zohreje ďalší výver, ak ich už `found` našli; každý ďalší menej. */
 export const warmth = (found: number) => Math.max(1, TREK.warm - found);
 export const warmFound = (t: Trek) =>
   t.rooms.filter((room) => room.kind === 'warm' && room.visited).length;
