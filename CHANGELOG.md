@@ -10,6 +10,7 @@
 - (príbeh) Kov zapojený v sieti môžeš odpojiť, keď zistíš, na čo je. Stojí to 4 energie.
 - Mapa chodieb je na telefóne prehľadnejšia, štítky menej zakrývajú miestnosti.
 - Neskoré zostupy sú ťažšie, pokojné chodby sa po šiestom už neobjavia.
+- Keď mrzneme, úloha povie, kde sa budova vypína a vylepšuje.
 - Pomoc, na ktorú nemáš voľných ľudí, sa už nedá prisľúbiť.
 - Novinky, ktoré prezrádzajú príbeh, sú skryté, kým si ich nevyžiadaš.
 - Pred zostupom vidíš, koľko tepla najmenej stojí cesta k cieľu a späť.
@@ -35,7 +36,7 @@
 - Zostup na telefóne má menší panel a viac miesta pre mapu.
 - Výťah počas zostupu treba potvrdiť, ak ešte nemáš cieľ a teplo ti ostáva.
 - (príbeh) Záznam o prerezaných lanách je kratší a prehľadnejší.
-- Na vrt môžeš za 40 materiálu poslať druhú zmenu a skrátiť čakanie. Ponúkne sa v poslednej kapitole, alebo skôr, keď máš plný sklad.
+- Na vrt môžeš za 40 materiálu poslať druhú zmenu a skrátiť čakanie. Ponúkne sa v poslednej kapitole, alebo skôr, keď máš materiálu nadbytok.
 - (príbeh) Dvojica, ktorú necháš v ľade, na konci naozaj chýba. Doteraz sa vedela zarátať medzi zachránených.
 - (príbeh) Predpoveď záchrany ráta aj s tým, či má dvere kto podržať.
 - Pri každom rozhodnutí vidíš, koľko máš materiálu a paliva.

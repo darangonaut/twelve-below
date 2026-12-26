@@ -328,7 +328,7 @@ export function CardDialog({
       {contact(s) && isStory(id) && <p className="trust">{trustText(s)}</p>}
       {options.length > 1 && (
         <p className="stock">
-          Máme {Math.floor(s.material)} z {RULES.store} materiálu a {Math.floor(s.fuel)} z{' '}
+          Máme {Math.floor(s.material)} z {RULES.store} materiálu a {Math.ceil(s.fuel)} z{' '}
           {RULES.store} paliva. Voľní ľudia: {Math.max(0, crew(s).free)}.
         </p>
       )}

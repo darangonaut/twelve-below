@@ -602,8 +602,8 @@ export function App() {
                   >
                     Druhá zmena
                     <small>
-                      −{RULES.shift.material} materiálu, {RULES.shift.seconds} s dvojnásobná
-                      rýchlosť
+                      −{RULES.shift.material} materiálu, vrt pôjde {RULES.shift.seconds} sekúnd
+                      dvakrát rýchlejšie
                     </small>
                   </button>
                 )}

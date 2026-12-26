@@ -70,7 +70,7 @@ export const RULES = {
   /** Koľko sekúnd sa dajú dvere na konci ešte udržať, kým sa pripravia postele. */
   doorWait: 90,
   /** Druhá zmena na vrte: cena, trvanie a zrýchlenie. `rich` = od koľkých zásob sa ponúka skôr, `least` stráži najkratšiu hru. */
-  shift: { material: 40, rich: 110, seconds: 40, speed: 2, least: 1260 },
+  shift: { material: 40, rich: 85, seconds: 40, speed: 2, least: 1260 },
   /** Koľko materiálu stojí zakliniť dvere; má to byť obeta, na ktorú sa šetrí. */
   wedge: 70,
   strayTime: 120,

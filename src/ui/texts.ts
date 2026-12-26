@@ -1142,7 +1142,7 @@ export function threat(s: Station): Task | null {
   if (used > made && s.warmth < 97)
     return {
       title: `Mrzneme, chýba energia ${lacking(s)}`,
-      text: 'Pridaj zdroj, vylepši ten, čo máš, alebo niečo vypni.',
+      text: 'Klikni na budovu: tam ju vypneš alebo vylepšíš. Pomôže aj nový zdroj energie.',
       urgent,
     };
   const rig = s.buildings.find((b) => b.type === 'drill' && b.wear >= 1);
